@@ -61,7 +61,7 @@ tags:
   - open-redirect
 
 # === RUNTIME ===
-severity: ["medium","high","critical","unknown"]
+severity: ["info","low","medium","high","critical","unknown"]
 rate-limit: 200
 concurrency: 100
 retries: 1

@@ -1,61 +1,89 @@
-#!/usr/bin/env bash
-# Usage:
-#   TARGET_URL=https://example.com JOB_ID=job-123 OUTPUT_DIR=/tmp ./profiles/run-owasp-top10.sh
-#   TARGET_LIST=/path/to/targets.txt JOB_ID=job-456 OUTPUT_DIR=/tmp ./profiles/run-owasp-top10.sh
-#   EXTRA_ARGS='-rl 50 -s high,critical' TARGET_URL=https://example.com ./profiles/run-owasp-top10.sh
+#!/bin/bash
+# Lean OWASP Top-10 runner that emits your "Security Results" schema
+set -eo pipefail
 
-set -euo pipefail
+# ---- inputs ----
+TARGET_URL="${TARGET_URL:-}"              # e.g. http://hackazon.webscantest.com
+TARGETS_FILE="${TARGETS_FILE:-}"          # optional: file of targets (one per line)
+ORG_ID="${ORG_ID:-wanaware-local}"
+SECURITY_SCAN_ID="${SECURITY_SCAN_ID:-owasp-top10}"
+SCAN_RUN_ID="${SCAN_RUN_ID:-owasp-$(date +%Y%m%d-%H%M%S)}"
 
-# Resolve paths relative to this script, no matter where it's called from
-SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" >/dev/null 2>&1 && pwd)"
+# ---- paths ----
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
-CONFIG="$REPO_ROOT/profiles/owasp-top10.config.yaml"
+CONFIG_FILE="$REPO_ROOT/profiles/owasp-top10.config.yaml"
+OUT_DIR="$REPO_ROOT/out"
+RAW="$OUT_DIR/$SCAN_RUN_ID.raw.jsonl"
+RESULTS="$OUT_DIR/$SCAN_RUN_ID.security_results.jsonl"
+ERRORS="$OUT_DIR/$SCAN_RUN_ID.errors.log"
+mkdir -p "$OUT_DIR"
 
-JOB_ID="${JOB_ID:-owasp-$(date +%s)}"
-OUTPUT_DIR="${OUTPUT_DIR:-$REPO_ROOT/out}"
-mkdir -p "$OUTPUT_DIR"
+# ---- sanity ----
+command -v nuclei >/dev/null || { echo "[ERROR] nuclei not found"; exit 1; }
+command -v jq >/dev/null || { echo "[ERROR] jq not found (brew install jq)"; exit 1; }
+[ -n "$TARGET_URL" ] || [ -n "$TARGETS_FILE" ] || { echo "[ERROR] Provide TARGET_URL or TARGETS_FILE"; exit 1; }
 
-OUT_FILE="$OUTPUT_DIR/${JOB_ID}.nuclei.jsonl"
-STATS_FILE="$OUTPUT_DIR/${JOB_ID}.stats.json"
-
-ARGS=(
-  -config "$CONFIG"          # use our OWASP Top 10 profile
-  -jsonl                     # line-delimited JSON for easy ingestion
-  -o "$OUT_FILE"             # write results here (JSONL because -jsonl is set)
-  -stats                     # print stats periodically to stderr
-  -sj                        # same as -stats-json: stats in JSONL to stdout
-  -project                   # resumable on-disk state
-  -project-path "$OUTPUT_DIR/.nuclei-state-$JOB_ID"
-  -ni                        # disable interactsh/OAST by default (safer)
-  -silent                    # optional: quieter console output (remove if you want verbose)
-  -nc                        # optional: no ANSI colors
-)
-
-# Prefer TARGET_LIST if provided; else fall back to TARGET_URL
-if [[ -n "${TARGET_LIST:-}" ]]; then
-  ARGS+=(-l "$TARGET_LIST")
-elif [[ -n "${TARGET_URL:-}" ]]; then
-  ARGS+=(-u "$TARGET_URL")
+# ---- nuclei args ----
+NUCLEI_ARGS=(-config "$CONFIG_FILE" -jsonl -o "$RAW" -silent -stats -stats-interval 5)
+if [ -n "$TARGET_URL" ]; then
+  NUCLEI_ARGS=(-u "$TARGET_URL" "${NUCLEI_ARGS[@]}")
 else
-  echo "Provide TARGET_URL or TARGET_LIST" >&2
-  exit 2
+  NUCLEI_ARGS=(-l "$TARGETS_FILE" "${NUCLEI_ARGS[@]}")
 fi
 
-# Optional extra args passthrough, e.g. EXTRA_ARGS='-H "Authorization: Bearer X" -rl 50 -s high,critical'
-if [[ -n "${EXTRA_ARGS:-}" ]]; then
-  # shellcheck disable=SC2206
-  ARGS+=(${EXTRA_ARGS})
-fi
+# ---- run nuclei ----
+echo ">> Running nuclei… (raw -> $RAW, errors -> $ERRORS)"
+nuclei "${NUCLEI_ARGS[@]}" 2> "$ERRORS"
 
-# Run scan
-nuclei "${ARGS[@]}"
+# ---- reshape to Security Results schema ----
+# Fields we can fill from nuclei; others left null/default
+echo ">> Shaping results -> $RESULTS"
+jq -cr --arg org "$ORG_ID" --arg scan "$SECURITY_SCAN_ID" --arg run "$SCAN_RUN_ID" '
+  . as $r
+  | {
+      organization_id: $org,
+      security_scan_id: $scan,
+      scan_run_id: $run,
 
-# Minimal stats drop (since -sj prints to stdout, we just record pointers)
-if command -v jq >/dev/null 2>&1; then
-  printf '{"job_id":"%s","results":"%s"}\n' "$JOB_ID" "$OUT_FILE" > "$STATS_FILE"
-else
-  echo "{\"job_id\":\"$JOB_ID\",\"results\":\"$OUT_FILE\"}" > "$STATS_FILE"
-fi
+      target_id: ($r["host"] // $r["matched-at"] // ""),
+      target: ($r["url"] // $r["matched-at"] // ""),
 
-echo "Results: $OUT_FILE"
-echo "Stats:   $STATS_FILE"
+      nuclei_template_id: ($r["template-id"] // $r["template"] // ""),
+      finding_id: (
+        (($r["template-id"] // "") + "|" + ($r["matched-at"] // $r["host"] // ""))
+      ),
+
+      title: ($r.info.name // ""),
+      severity: ($r.info.severity // ""),
+      cvss: (try ($r.info.classification["cvss-score"]) catch null),
+
+      tags: ( ($r.info.tags // []) | join(",") ),
+      description: ($r.info.description // ""),
+      evidence_ref: ( ($r["extracted-results"] // []) | join(",") ),
+
+      first_seen: ($r.timestamp // now),
+      last_seen:  ($r.timestamp // now),
+      times_seen: 1,
+      status: "Open",
+
+      asset_risk_score: null,
+      service: ($r.type // ""),
+      port: (try ($r.port|tonumber) catch null),
+      protocol: (
+        if ($r.url // "" | startswith("https")) then "https"
+        elif ($r.url // "" | startswith("http")) then "http"
+        else ($r.type // "")
+        end
+      ),
+
+      request_id: ($r["request-id"] // ""),
+      error_message: null,
+      created_at: (now | strflocaltime("%Y-%m-%dT%H:%M:%S%z"))
+    }
+' "$RAW" > "$RESULTS"
+
+echo ">> Done"
+echo "Findings (raw):     $RAW"
+echo "Security Results:   $RESULTS"
+echo "Errors/Warn (stderr): $ERRORS"
