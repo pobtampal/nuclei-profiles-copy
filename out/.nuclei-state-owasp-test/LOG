@@ -1,0 +1,8 @@
+=============== Aug 13, 2025 (EDT) ===============
+12:42:45.974619 log@legend F·NumFile S·FileSize N·Entry C·BadEntry B·BadBlock Ke·KeyError D·DroppedEntry L·Level Q·SeqNum T·TimeElapsed
+12:42:45.982576 db@open opening
+12:42:45.982867 version@stat F·[] S·0B[] Sc·[]
+12:42:45.985591 db@janitor F·2 G·0
+12:42:45.985612 db@open done T·3.018083ms
+12:43:18.388470 db@close closing
+12:43:18.389071 db@close done T·600.292µs

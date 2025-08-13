@@ -1,0 +1,73 @@
+# Run:
+#   nuclei -u https://target -config ./profiles/owasp-top10.config.yaml
+# or:
+#   nuclei -l ./targets.txt -config ./profiles/owasp-top10.config.yaml
+
+# === TEMPLATE SOURCES (broken up by OWASP A0#) ===
+templates:
+  # A01: Broken Access Control
+  - ../nuclei-templates/http/vulnerabilities/authorization
+  - ../nuclei-templates/http/exposed-panels
+  - ../nuclei-templates/http/exposures/tokens
+
+  # A02: Cryptographic Failures
+  - ../nuclei-templates/http/misconfiguration/ssl
+  - ../nuclei-templates/ssl
+
+  # A03: Injection
+  - ../nuclei-templates/http/vulnerabilities/sqli
+  - ../nuclei-templates/http/vulnerabilities/xss
+  - ../nuclei-templates/http/vulnerabilities/ssti
+  - ../nuclei-templates/http/vulnerabilities/command-injection
+
+  # A04 / A05: Insecure Design / Security Misconfiguration
+  - ../nuclei-templates/http/misconfiguration
+  - ../nuclei-templates/http/exposures
+
+  # A06: Vulnerable & Outdated Components
+  - ../nuclei-templates/cves
+
+  # A07: Identification & Authentication Failures
+  - ../nuclei-templates/http/vulnerabilities/auth-bypass
+  - ../nuclei-templates/http/default-logins
+
+  # A08: Software & Data Integrity Failures
+  - ../nuclei-templates/http/misconfiguration/ci-cd
+  - ../nuclei-templates/http/exposures/configs
+
+  # A09: Security Logging & Monitoring Failures
+  # (covered indirectly via misconfiguration/exposures; include if you add specific templates later)
+
+  # A10: Server-Side Request Forgery (SSRF)
+  - ../nuclei-templates/http/vulnerabilities/ssrf
+
+# === FILTERS ===
+# Keep results on-target. You can add/remove tags anytime at the CLI without editing this file.
+tags:
+  - auth
+  - authorization
+  - default-login
+  - misconfig
+  - exposure
+  - leak
+  - ssl
+  - sqli
+  - xss
+  - ssti
+  - ssrf
+  - rce
+  - lfi
+  - path-traversal
+  - open-redirect
+
+# === RUNTIME ===
+severity: ["medium","high","critical","unknown"]
+rate-limit: 200
+concurrency: 100
+retries: 1
+timeout: 7
+project: true
+no-color: true
+silent: true
+stats: true
+stats-interval: 5
