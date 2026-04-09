@@ -98,11 +98,11 @@ stats: true
 stats-interval: 5
 
 # === SEVERITY OVERRIDES ===
-# Uncomment to reclassify community template findings that are more impactful
+# Reclassify community template findings that are more impactful
 # in WanAware's context than the community rating suggests.
-#
-# severity-override:
-#   prometheus-metrics: high          # exposed /metrics = internal data leak
-#   graphql-introspection: high       # full API schema = attack surface mapping
-#   tech-detect: info                 # always info — no change needed
-#   http-missing-security-headers: low  # low in isolation, medium if CSP missing on auth pages
+
+severity-override:
+  prometheus-metrics: high          # exposed /metrics = internal data leak
+  graphql-introspection: high       # full API schema = attack surface mapping
+  tech-detect: info                 # always info — no change needed
+  http-missing-security-headers: low  # low in isolation, medium if CSP missing on auth pages
