@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WanAware Security Scanning — How It Works</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:        #0f1117;
+      --surface:   #1a1d27;
+      --surface2:  #22263a;
+      --border:    #2e3350;
+      --accent:    #4f8ef7;
+      --accent2:   #7c5cfc;
+      --green:     #3ecf8e;
+      --yellow:    #f5a623;
+      --red:       #f76f6f;
+      --text:      #e8eaf0;
+      --muted:     #7a7f9a;
+      --radius:    14px;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 16px;
+      line-height: 1.7;
+    }
+
+    /* ── Layout ── */
+    .page { max-width: 960px; margin: 0 auto; padding: 60px 24px 100px; }
+
+    /* ── Header ── */
+    header {
+      text-align: center;
+      padding: 64px 32px 56px;
+      background: linear-gradient(135deg, #0f1117 0%, #181c2e 60%, #1a1527 100%);
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 64px;
+    }
+    .logo-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+    .logo-icon {
+      width: 48px; height: 48px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 24px;
+    }
+    .logo-text { font-size: 22px; font-weight: 700; color: var(--text); letter-spacing: -0.5px; }
+    header h1 {
+      font-size: clamp(28px, 5vw, 44px);
+      font-weight: 800;
+      letter-spacing: -1px;
+      background: linear-gradient(135deg, #fff 30%, #a0b4ff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 16px;
+    }
+    header p {
+      font-size: 18px;
+      color: var(--muted);
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    /* ── Section titles ── */
+    .section { margin-bottom: 72px; }
+    .section-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 10px;
+    }
+    .section-title {
+      font-size: clamp(22px, 3vw, 30px);
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      margin-bottom: 12px;
+    }
+    .section-desc { color: var(--muted); font-size: 16px; max-width: 680px; }
+
+    /* ── Cards ── */
+    .card-grid { display: grid; gap: 16px; margin-top: 32px; }
+    .card-grid.cols-2 { grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+    .card-grid.cols-3 { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px;
+      transition: border-color .2s, transform .2s;
+    }
+    .card:hover { border-color: var(--accent); transform: translateY(-2px); }
+    .card-icon { font-size: 28px; margin-bottom: 14px; display: block; }
+    .card h3 { font-size: 17px; font-weight: 700; margin-bottom: 8px; }
+    .card p { color: var(--muted); font-size: 14px; line-height: 1.6; }
+
+    /* ── Timeline ── */
+    .timeline { margin-top: 36px; position: relative; padding-left: 32px; }
+    .timeline::before {
+      content: "";
+      position: absolute;
+      left: 11px; top: 0; bottom: 0;
+      width: 2px;
+      background: linear-gradient(to bottom, var(--accent), var(--accent2));
+      border-radius: 2px;
+      opacity: 0.4;
+    }
+    .tl-item { position: relative; margin-bottom: 36px; }
+    .tl-dot {
+      position: absolute;
+      left: -32px; top: 4px;
+      width: 22px; height: 22px;
+      border-radius: 50%;
+      background: var(--surface2);
+      border: 2px solid var(--accent);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 11px; font-weight: 700; color: var(--accent);
+    }
+    .tl-item h3 { font-size: 16px; font-weight: 700; margin-bottom: 6px; }
+    .tl-item p { color: var(--muted); font-size: 14px; }
+
+    /* ── Severity pills ── */
+    .pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 4px 12px;
+      border-radius: 100px;
+      font-size: 12px; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.5px;
+    }
+    .pill.critical { background: rgba(247,111,111,.15); color: var(--red); border: 1px solid rgba(247,111,111,.3); }
+    .pill.high     { background: rgba(245,166,35,.15); color: var(--yellow); border: 1px solid rgba(245,166,35,.3); }
+    .pill.medium   { background: rgba(79,142,247,.15); color: var(--accent); border: 1px solid rgba(79,142,247,.3); }
+    .pill.low      { background: rgba(62,207,142,.15); color: var(--green); border: 1px solid rgba(62,207,142,.3); }
+    .pill.info     { background: rgba(122,127,154,.15); color: var(--muted); border: 1px solid rgba(122,127,154,.3); }
+
+    /* ── Severity table ── */
+    .sev-grid { display: grid; gap: 12px; margin-top: 28px; }
+    .sev-row {
+      display: grid;
+      grid-template-columns: 100px 1fr 120px;
+      gap: 16px;
+      align-items: center;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 20px;
+    }
+    .sev-desc { font-size: 14px; color: var(--muted); }
+    .sev-action { font-size: 13px; font-weight: 600; text-align: right; }
+    .sev-action.act   { color: var(--green); }
+    .sev-action.noact { color: var(--muted); }
+
+    /* ── Scanner modes ── */
+    .mode-grid { display: grid; gap: 14px; margin-top: 28px; }
+    .mode-card {
+      display: grid;
+      grid-template-columns: 52px 1fr auto;
+      gap: 16px;
+      align-items: center;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px 24px;
+      transition: border-color .2s;
+    }
+    .mode-card:hover { border-color: var(--accent); }
+    .mode-emoji { font-size: 28px; text-align: center; }
+    .mode-name { font-size: 15px; font-weight: 700; margin-bottom: 4px; }
+    .mode-desc { font-size: 13px; color: var(--muted); }
+    .mode-speed {
+      font-size: 12px; font-weight: 700; padding: 6px 14px;
+      border-radius: 100px; text-align: center; white-space: nowrap;
+    }
+    .speed-fast   { background: rgba(62,207,142,.15); color: var(--green); }
+    .speed-normal { background: rgba(79,142,247,.15); color: var(--accent); }
+    .speed-slow   { background: rgba(245,166,35,.15); color: var(--yellow); }
+    .speed-delta  { background: rgba(124,92,252,.15); color: var(--accent2); }
+
+    /* ── Template categories ── */
+    .cat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-top: 28px; }
+    .cat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+    }
+    .cat-card .emoji { font-size: 24px; margin-bottom: 10px; display: block; }
+    .cat-card h4 { font-size: 14px; font-weight: 700; margin-bottom: 6px; }
+    .cat-card ul { list-style: none; }
+    .cat-card ul li {
+      font-size: 12px; color: var(--muted);
+      padding: 3px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .cat-card ul li:last-child { border-bottom: none; }
+
+    /* ── Highlight box ── */
+    .highlight {
+      background: linear-gradient(135deg, rgba(79,142,247,.08), rgba(124,92,252,.08));
+      border: 1px solid rgba(79,142,247,.25);
+      border-radius: var(--radius);
+      padding: 28px 32px;
+      margin-top: 28px;
+    }
+    .highlight h3 { font-size: 17px; font-weight: 700; margin-bottom: 10px; }
+    .highlight p, .highlight li { color: var(--muted); font-size: 14px; line-height: 1.7; }
+    .highlight ul { padding-left: 20px; }
+
+    /* ── Stats row ── */
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 16px;
+      margin-top: 32px;
+    }
+    .stat {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px 20px;
+      text-align: center;
+    }
+    .stat-num {
+      font-size: 36px; font-weight: 800;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      display: block; line-height: 1.1;
+    }
+    .stat-label { font-size: 12px; color: var(--muted); margin-top: 6px; }
+
+    /* ── Footer ── */
+    footer {
+      text-align: center;
+      padding: 40px 24px;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 13px;
+      margin-top: 80px;
+    }
+
+    /* ── Responsive ── */
+    @media (max-width: 600px) {
+      .sev-row { grid-template-columns: 90px 1fr; }
+      .sev-action { display: none; }
+      .mode-card { grid-template-columns: 44px 1fr; }
+      .mode-speed { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="logo-row">
+    <div class="logo-icon">&#x1F6E1;&#xFE0F;</div>
+    <span class="logo-text">WanAware</span>
+  </div>
+  <h1>Automated Security Scanning</h1>
+  <p>How WanAware automatically checks customer websites and servers for security weaknesses &mdash; explained without jargon.</p>
+</header>
+
+<div class="page">
+
+<!-- WHAT IS IT -->
+<div class="section">
+  <div class="section-label">Overview</div>
+  <h2 class="section-title">What does this do?</h2>
+  <p class="section-desc">Think of it like a home security inspector &mdash; but automated, and for websites.</p>
+
+  <div class="card-grid cols-3">
+    <div class="card">
+      <span class="card-icon">&#x1F50D;</span>
+      <h3>It checks for weaknesses</h3>
+      <p>The scanner visits a customer's website or server and tries thousands of known security tests &mdash; the same checks a professional hacker would run.</p>
+    </div>
+    <div class="card">
+      <span class="card-icon">&#x1F4CB;</span>
+      <h3>It reports what it finds</h3>
+      <p>Every finding is saved as a structured record with a severity rating, a description of the problem, and concrete steps to fix it.</p>
+    </div>
+    <div class="card">
+      <span class="card-icon">&#x26A1;</span>
+      <h3>It runs automatically</h3>
+      <p>No manual work required. Point it at a target, and it handles everything &mdash; scanning, categorising findings, and writing the output files.</p>
+    </div>
+  </div>
+</div>
+
+<!-- HOW IT WORKS -->
+<div class="section">
+  <div class="section-label">The Process</div>
+  <h2 class="section-title">How a scan works, step by step</h2>
+  <p class="section-desc">Every scan follows the same four steps, from start to saved results.</p>
+
+  <div class="timeline">
+    <div class="tl-item">
+      <div class="tl-dot">1</div>
+      <h3>Fingerprint the target</h3>
+      <p>Before running any checks, the scanner figures out what technology the website is built on &mdash; WordPress? A Java app? Running on AWS? This step takes about 10 seconds and means we only run relevant tests next, saving time and reducing noise.</p>
+    </div>
+    <div class="tl-item">
+      <div class="tl-dot">2</div>
+      <h3>Run the security checks</h3>
+      <p>The scanner sends carefully crafted requests to the target &mdash; checking for exposed admin panels, weak configurations, outdated software, open databases, and hundreds of other known issues. It never tries to break anything or alter data; it only reads and observes.</p>
+    </div>
+    <div class="tl-item">
+      <div class="tl-dot">3</div>
+      <h3>Collect evidence</h3>
+      <p>For every problem found, the scanner saves proof &mdash; the exact response that confirmed the issue, version numbers of affected software, or sample data that was exposed. This evidence goes into the report so customers can see exactly what was found.</p>
+    </div>
+    <div class="tl-item">
+      <div class="tl-dot">4</div>
+      <h3>Write the results</h3>
+      <p>Findings are saved into structured files that feed directly into the WanAware database. Each result is labelled with a severity rating and an &ldquo;actionable&rdquo; flag so customers know which problems to fix first.</p>
+    </div>
+  </div>
+</div>
+
+<!-- WHAT IT CHECKS -->
+<div class="section">
+  <div class="section-label">Coverage</div>
+  <h2 class="section-title">What the scanner looks for</h2>
+  <p class="section-desc">Checks are organised into three areas, covering websites, APIs, and network services.</p>
+
+  <div class="cat-grid">
+    <div class="cat-card">
+      <span class="emoji">&#x1F310;</span>
+      <h4>Website checks</h4>
+      <ul>
+        <li>Exposed admin login pages</li>
+        <li>Open file &amp; folder listings</li>
+        <li>Debug mode left on in production</li>
+        <li>Missing browser security settings</li>
+        <li>Unprotected redirects (phishing risk)</li>
+        <li>Leaked source code files</li>
+        <li>Cloud credential exposure</li>
+      </ul>
+    </div>
+    <div class="cat-card">
+      <span class="emoji">&#x1F50C;</span>
+      <h4>API checks</h4>
+      <ul>
+        <li>API schema exposed publicly</li>
+        <li>Swagger / OpenAPI docs accessible</li>
+        <li>API keys visible in URLs or responses</li>
+        <li>Broken authentication (JWT bypass)</li>
+        <li>Cross-origin access misconfiguration</li>
+        <li>GraphQL schema fully exposed</li>
+      </ul>
+    </div>
+    <div class="cat-card">
+      <span class="emoji">&#x1F5A7;</span>
+      <h4>Network service checks</h4>
+      <ul>
+        <li>Databases open with no password</li>
+        <li>Redis, MongoDB, Elasticsearch exposed</li>
+        <li>Docker API exposed to the internet</li>
+        <li>Kubernetes control plane exposed</li>
+        <li>Outdated SSH server versions</li>
+      </ul>
+    </div>
+    <div class="cat-card">
+      <span class="emoji">&#x1F4DA;</span>
+      <h4>Community library</h4>
+      <ul>
+        <li>~12,900 checks from ProjectDiscovery</li>
+        <li>All major CVEs covered</li>
+        <li>WordPress, Drupal, Joomla specific</li>
+        <li>SSL/TLS misconfigurations</li>
+        <li>Updated weekly</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="stats-row">
+    <div class="stat">
+      <span class="stat-num">12.9k+</span>
+      <div class="stat-label">Security checks available</div>
+    </div>
+    <div class="stat">
+      <span class="stat-num">19</span>
+      <div class="stat-label">WanAware custom checks</div>
+    </div>
+    <div class="stat">
+      <span class="stat-num">10</span>
+      <div class="stat-label">OWASP categories covered</div>
+    </div>
+    <div class="stat">
+      <span class="stat-num">3&ndash;5&times;</span>
+      <div class="stat-label">Faster with smart routing</div>
+    </div>
+  </div>
+</div>
+
+<!-- SEVERITY -->
+<div class="section">
+  <div class="section-label">Findings</div>
+  <h2 class="section-title">How findings are rated</h2>
+  <p class="section-desc">Every finding gets a severity rating. Anything medium or above is flagged as &ldquo;actionable&rdquo; &mdash; something a customer should fix.</p>
+
+  <div class="sev-grid">
+    <div class="sev-row">
+      <div><span class="pill critical">&#x25CF; Critical</span></div>
+      <div class="sev-desc">Immediate risk of data breach or system takeover. Examples: open database with no password, unauthenticated Docker API, cloud credential exposure.</div>
+      <div class="sev-action act">Fix immediately</div>
+    </div>
+    <div class="sev-row">
+      <div><span class="pill high">&#x25CF; High</span></div>
+      <div class="sev-desc">Significant security gap an attacker could exploit with moderate effort. Examples: debug mode on, API keys in responses, outdated vulnerable software.</div>
+      <div class="sev-action act">Fix this week</div>
+    </div>
+    <div class="sev-row">
+      <div><span class="pill medium">&#x25CF; Medium</span></div>
+      <div class="sev-desc">Real issue but requires more conditions to exploit. Examples: CORS misconfiguration, exposed admin panel, open redirect, directory listing.</div>
+      <div class="sev-action act">Fix this sprint</div>
+    </div>
+    <div class="sev-row">
+      <div><span class="pill low">&#x25CF; Low</span></div>
+      <div class="sev-desc">Minor exposure with limited direct impact. Examples: Swagger UI accessible, source maps exposed, outdated SSH banner.</div>
+      <div class="sev-action noact">Track &amp; plan</div>
+    </div>
+    <div class="sev-row">
+      <div><span class="pill info">&#x25CF; Info</span></div>
+      <div class="sev-desc">Informational only &mdash; no vulnerability, just useful context. Examples: which web server is running, SSL certificate details. Filtered from customer reports by default.</div>
+      <div class="sev-action noact">Not shown</div>
+    </div>
+  </div>
+</div>
+
+<!-- SCAN MODES -->
+<div class="section">
+  <div class="section-label">Scan Profiles</div>
+  <h2 class="section-title">Choosing the right scan type</h2>
+  <p class="section-desc">Different situations call for different levels of intensity. We have four modes.</p>
+
+  <div class="mode-grid">
+    <div class="mode-card">
+      <div class="mode-emoji">&#x1F52C;</div>
+      <div>
+        <div class="mode-name">Standard External</div>
+        <div class="mode-desc">The default for customer asset scans. Comprehensive but safe &mdash; will not disrupt the target site. Covers all OWASP Top 10 categories plus WanAware custom checks.</div>
+      </div>
+      <div class="mode-speed speed-normal">50 req/sec</div>
+    </div>
+    <div class="mode-card">
+      <div class="mode-emoji">&#x1F977;</div>
+      <div>
+        <div class="mode-name">Stealth External</div>
+        <div class="mode-desc">Used for sensitive targets and bug bounty programs. Runs slowly with randomised delays to avoid triggering alerts or rate limits. Only safe, read-only checks.</div>
+      </div>
+      <div class="mode-speed speed-slow">12 req/sec</div>
+    </div>
+    <div class="mode-card">
+      <div class="mode-emoji">&#x1F4A5;</div>
+      <div>
+        <div class="mode-name">Aggressive Internal</div>
+        <div class="mode-desc">For scanning WanAware&rsquo;s own internal infrastructure only. Full speed, every check enabled. <strong style="color:var(--red)">Never use against customer targets.</strong></div>
+      </div>
+      <div class="mode-speed speed-fast">200 req/sec</div>
+    </div>
+    <div class="mode-card">
+      <div class="mode-emoji">&#x1F504;</div>
+      <div>
+        <div class="mode-name">Continuous Delta</div>
+        <div class="mode-desc">For weekly scheduled monitoring. Only runs checks that are new or updated since the last scan &mdash; typically 50&ndash;200 checks instead of 12,900. Finishes in seconds.</div>
+      </div>
+      <div class="mode-speed speed-delta">30 req/sec</div>
+    </div>
+  </div>
+</div>
+
+<!-- SMART WORKFLOW -->
+<div class="section">
+  <div class="section-label">Smart Routing</div>
+  <h2 class="section-title">Why we don&rsquo;t run every check on every site</h2>
+  <p class="section-desc">Running 12,900 checks against every target would be slow and wasteful. Our smart workflow fixes this.</p>
+
+  <div class="highlight">
+    <h3>The analogy</h3>
+    <p>Imagine a doctor who, before ordering every test in the hospital, first asks a few quick questions to figure out what kind of specialist you need. If you come in with a broken arm, they send you to orthopaedics &mdash; not cardiology. Our smart scan works the same way.</p>
+  </div>
+
+  <div class="card-grid cols-3">
+    <div class="card">
+      <span class="card-icon">&#x1F50E;</span>
+      <h3>Step 1: Identify the tech</h3>
+      <p>In about 10 seconds, the scanner identifies what the site is built on &mdash; WordPress? Django? Spring Boot? Running on AWS? Nginx or Apache?</p>
+    </div>
+    <div class="card">
+      <span class="card-icon">&#x1F5FA;&#xFE0F;</span>
+      <h3>Step 2: Route to relevant checks</h3>
+      <p>WordPress site? Run WordPress-specific CVEs. Java app? Run Spring Boot checks. We skip thousands of irrelevant tests automatically.</p>
+    </div>
+    <div class="card">
+      <span class="card-icon">&#x2705;</span>
+      <h3>Step 3: Always-on hygiene</h3>
+      <p>Regardless of tech stack, we always check the basics: SSL configuration, missing security headers, cookie flags, and CORS settings.</p>
+    </div>
+  </div>
+
+  <div class="highlight" style="margin-top: 24px;">
+    <h3>The result</h3>
+    <ul>
+      <li>A typical full scan: ~1,500 checks, ~2 minutes per target</li>
+      <li>Smart scan: ~200&ndash;400 relevant checks, ~30&ndash;40 seconds per target</li>
+      <li>For customers with hundreds of assets, this makes continuous monitoring practical</li>
+    </ul>
+  </div>
+</div>
+
+<!-- DASHBOARD -->
+<div class="section">
+  <div class="section-label">Dashboard</div>
+  <h2 class="section-title">See results and launch scans from the browser</h2>
+  <p class="section-desc">A built-in web dashboard lets any team member explore scan results and start new scans &mdash; no terminal required.</p>
+
+  <div class="card-grid cols-3">
+    <div class="card">
+      <span class="card-icon">&#x25B6;&#xFE0F;</span>
+      <h3>Run Scan page</h3>
+      <p>Choose a scan type, enter a target URL, and click Launch. The scanner runs in real time with live output streaming to the browser. When it finishes, one click takes you straight to the results.</p>
+    </div>
+    <div class="card">
+      <span class="card-icon">&#x1F4CA;</span>
+      <h3>Overview &amp; charts</h3>
+      <p>At-a-glance stats across all runs: total findings, severity breakdown, and a stacked bar chart showing how results have changed over time.</p>
+    </div>
+    <div class="card">
+      <span class="card-icon">&#x1F50E;</span>
+      <h3>Search &amp; filter</h3>
+      <p>Every finding across every scan run is searchable and filterable by severity, scan type, host, or keyword. Expand any row for the full description, CWE, CVSS, and evidence.</p>
+    </div>
+  </div>
+</div>
+
+<!-- OUTPUT -->
+<div class="section">
+  <div class="section-label">Output</div>
+  <h2 class="section-title">What gets saved after a scan</h2>
+  <p class="section-desc">Every scan produces three files that feed into the WanAware platform.</p>
+
+  <div class="card-grid cols-3">
+    <div class="card">
+      <span class="card-icon">&#x1F4C4;</span>
+      <h3>Raw results</h3>
+      <p>Every single thing the scanner found, in full detail. This is the complete audit trail &mdash; one record per finding.</p>
+    </div>
+    <div class="card">
+      <span class="card-icon">&#x1F4CA;</span>
+      <h3>Categorised summary</h3>
+      <p>For OWASP scans: exactly 10 rows, one per category. Shows the worst finding in each category and whether any action is required. This goes into the customer dashboard.</p>
+    </div>
+    <div class="card">
+      <span class="card-icon">&#x1FAB5;</span>
+      <h3>Error log</h3>
+      <p>Anything that went wrong during the scan &mdash; connection timeouts, unreachable hosts, scanner warnings. Used for troubleshooting, not shown to customers.</p>
+    </div>
+  </div>
+
+  <div class="highlight" style="margin-top: 24px;">
+    <h3>The &ldquo;actionable&rdquo; flag</h3>
+    <p>Every row in the output has an <code style="background:var(--surface2);padding:2px 6px;border-radius:4px;font-family:monospace;color:var(--accent)">actionable</code> field. If it&rsquo;s <strong>true</strong>, the severity is medium, high, or critical &mdash; something the customer should fix. If it&rsquo;s <strong>false</strong>, it&rsquo;s informational background noise. This lets the platform surface only what matters without discarding the full data.</p>
+  </div>
+</div>
+
+<!-- KEEPING IT FRESH -->
+<div class="section">
+  <div class="section-label">Maintenance</div>
+  <h2 class="section-title">Staying up to date</h2>
+  <p class="section-desc">New security vulnerabilities are discovered every day. Here&rsquo;s how we keep pace.</p>
+
+  <div class="card-grid cols-2">
+    <div class="card">
+      <span class="card-icon">&#x1F504;</span>
+      <h3>Weekly template updates</h3>
+      <p>The community check library (12,900+ checks from ProjectDiscovery) is updated weekly. Every new CVE published gets a check written within days &mdash; our weekly pull brings those in automatically.</p>
+    </div>
+    <div class="card">
+      <span class="card-icon">&#x1F9EA;</span>
+      <h3>Custom WanAware checks</h3>
+      <p>We write and maintain checks specific to what our customers encounter &mdash; API misconfigurations, cloud credential leaks, and exposed developer tooling that generic libraries don&rsquo;t cover as well.</p>
+    </div>
+    <div class="card">
+      <span class="card-icon">&#x1F6AB;</span>
+      <h3>Noise suppression</h3>
+      <p>Not every finding is meaningful. We maintain a list of checks that consistently produce false alarms (like CDN wildcard SSL certificates) and filter them out before results reach customers.</p>
+    </div>
+    <div class="card">
+      <span class="card-icon">&#x1F4C5;</span>
+      <h3>Delta scanning</h3>
+      <p>For customers on continuous monitoring, we only re-run checks that are new or changed since the last scan. This makes weekly scans fast enough to be practical even across hundreds of assets.</p>
+    </div>
+  </div>
+</div>
+
+<!-- SAFETY -->
+<div class="section">
+  <div class="section-label">Safety</div>
+  <h2 class="section-title">What the scanner will never do</h2>
+  <p class="section-desc">Security scanning can go too far. We have guardrails in every profile.</p>
+
+  <div class="card-grid cols-3">
+    <div class="card">
+      <span class="card-icon">&#x1F6AB;</span>
+      <h3>No data modification</h3>
+      <p>The scanner only reads and observes. It does not write to databases, submit forms with malicious data, or alter any content on the target.</p>
+    </div>
+    <div class="card">
+      <span class="card-icon">&#x1F512;</span>
+      <h3>No brute-force on customer targets</h3>
+      <p>Password guessing and brute-force attacks are disabled in all external scan profiles. We never risk locking out legitimate users.</p>
+    </div>
+    <div class="card">
+      <span class="card-icon">&#x26D4;</span>
+      <h3>No DoS-style requests</h3>
+      <p>Checks that could overwhelm or crash a service are excluded from external profiles. Rate limits are enforced so scanning traffic doesn&rsquo;t impact normal users.</p>
+    </div>
+    <div class="card">
+      <span class="card-icon">&#x1F4CB;</span>
+      <h3>Explicit deny list</h3>
+      <p>A hard-coded list of hosts that must never be scanned &mdash; payment processors, SSO providers, shared CDN infrastructure &mdash; regardless of what targets are provided.</p>
+    </div>
+    <div class="card">
+      <span class="card-icon">&#x1F3F7;&#xFE0F;</span>
+      <h3>Identified traffic</h3>
+      <p>Every request carries a <code style="background:var(--surface2);padding:2px 6px;border-radius:4px;font-family:monospace;color:var(--accent)">WanAware-Scanner</code> header so customers and their WAFs can recognise and allowlist our traffic.</p>
+    </div>
+    <div class="card">
+      <span class="card-icon">&#x1F9F1;</span>
+      <h3>Separation of profiles</h3>
+      <p>The aggressive profile (high-speed, all checks) is physically separate from external profiles and labelled with a clear warning. It can only be used intentionally.</p>
+    </div>
+  </div>
+</div>
+
+</div><!-- /page -->
+
+<footer>
+  WanAware Security Scanning Infrastructure &nbsp;&middot;&nbsp; nuclei-profiles/
+  &nbsp;&middot;&nbsp; Built on <a href="https://github.com/projectdiscovery/nuclei" style="color:var(--accent);text-decoration:none;">ProjectDiscovery Nuclei</a>
+</footer>
+
+</body>
+</html>

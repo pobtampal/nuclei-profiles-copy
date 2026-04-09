@@ -1,0 +1,6 @@
+>> Running nuclei…
+>> Building OWASP rollup -> /Users/stacyking/Desktop/nuclei-profiles/out/owasp-20250813-185507.by_owasp.jsonl
+>> Done
+Raw:     /Users/stacyking/Desktop/nuclei-profiles/out/owasp-20250813-185507.raw.jsonl
+By-OWASP:/Users/stacyking/Desktop/nuclei-profiles/out/owasp-20250813-185507.by_owasp.jsonl
+Errors:  /Users/stacyking/Desktop/nuclei-profiles/out/owasp-20250813-185507.errors.log

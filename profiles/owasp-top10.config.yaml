@@ -3,46 +3,71 @@
 # or:
 #   nuclei -l ./targets.txt -config ./profiles/owasp-top10.config.yaml
 
-# === TEMPLATE SOURCES (broken up by OWASP A0#) ===
 templates:
-  # A01: Broken Access Control
+  # === A01: Broken Access Control ===
   - ../nuclei-templates/http/vulnerabilities/authorization
+  - ../nuclei-templates/http/vulnerabilities/idor
   - ../nuclei-templates/http/exposed-panels
   - ../nuclei-templates/http/exposures/tokens
+  - ../nuclei-templates/http/exposures/files
+  - ../nuclei-templates/http/exposures/directories
 
-  # A02: Cryptographic Failures
+  # === A02: Cryptographic Failures ===
   - ../nuclei-templates/http/misconfiguration/ssl
   - ../nuclei-templates/ssl
+  - ../nuclei-templates/http/misconfiguration/cookies       # httponly/secure, same-site
+  - ../nuclei-templates/http/misconfiguration/hsts
+  - ../nuclei-templates/http/exposures/keys                 # exposed API/private keys
 
-  # A03: Injection
+  # === A03: Injection ===
   - ../nuclei-templates/http/vulnerabilities/sqli
   - ../nuclei-templates/http/vulnerabilities/xss
   - ../nuclei-templates/http/vulnerabilities/ssti
   - ../nuclei-templates/http/vulnerabilities/command-injection
+  - ../nuclei-templates/http/vulnerabilities/xxe
+  - ../nuclei-templates/http/vulnerabilities/xpath-injection
+  - ../nuclei-templates/http/vulnerabilities/deserialization
+  - ../nuclei-templates/headless                               # DOM-XSS, JS-driven issues
 
-  # A04 / A05: Insecure Design / Security Misconfiguration
+  # === A04 / A05: Insecure Design / Security Misconfiguration ===
   - ../nuclei-templates/http/misconfiguration
+  - ../nuclei-templates/http/misconfiguration/business-logic
   - ../nuclei-templates/http/exposures
-
-  # A06: Vulnerable & Outdated Components
-  - ../nuclei-templates/cves
-
-  # A07: Identification & Authentication Failures
-  - ../nuclei-templates/http/vulnerabilities/auth-bypass
   - ../nuclei-templates/http/default-logins
+  - ../nuclei-templates/http/exposures/admin-panels
 
-  # A08: Software & Data Integrity Failures
+  # === A06: Vulnerable & Outdated Components ===
+  - ../nuclei-templates/cves
+  - ../nuclei-templates/http/technologies                      # fingerprint tech, guide CVEs
+
+  # === A07: Identification & Authentication Failures ===
+  - ../nuclei-templates/http/vulnerabilities/auth-bypass
+  - ../nuclei-templates/http/misconfiguration/jwt             # alg=none, weak signing
+  - ../nuclei-templates/http/exposures/oauth
+  - ../nuclei-templates/http/exposures/session                # session fixation, cookies
+  - ../nuclei-templates/http/default-logins                   # common creds
+
+  # === A08: Software & Data Integrity Failures ===
   - ../nuclei-templates/http/misconfiguration/ci-cd
+  - ../nuclei-templates/http/exposures/ci
   - ../nuclei-templates/http/exposures/configs
+  - ../nuclei-templates/http/exposures/package                # package.json, composer.lock, etc.
+  - ../nuclei-templates/http/exposures/git                    # .git leaks
+  - ../nuclei-templates/http/exposures/npm                    # npm/yarn lockfiles
+  - ../nuclei-templates/http/exposures/github-workflows       # supply chain configs
 
-  # A09: Security Logging & Monitoring Failures
-  # (covered indirectly via misconfiguration/exposures; include if you add specific templates later)
+  # === A09: Security Logging & Monitoring Failures ===
+  - ../nuclei-templates/http/misconfiguration/rate-limit
+  # Indirect: keep misconfiguration/exposures as they also surface logging gaps
 
-  # A10: Server-Side Request Forgery (SSRF)
+  # === A10: Server-Side Request Forgery (SSRF) ===
   - ../nuclei-templates/http/vulnerabilities/ssrf
 
+  # === Curated Workflows ===
+  - ../nuclei-templates/workflows/owasp-top-10.yaml           # OWASP-focused workflow if present
+  - ../nuclei-templates/workflows/cwe-top25.yaml              # covers common weakness mappings
+
 # === FILTERS ===
-# Keep results on-target. You can add/remove tags anytime at the CLI without editing this file.
 tags:
   - auth
   - authorization
@@ -62,12 +87,22 @@ tags:
 
 # === RUNTIME ===
 severity: ["info","low","medium","high","critical","unknown"]
-rate-limit: 200
-concurrency: 100
+rate-limit: 50                # safer default for external scans (200 → 50)
+concurrency: 50               # reduced from 100
 retries: 1
-timeout: 7
+timeout: 15                   # bumped up for slow HTTPS
 project: true
 no-color: true
 silent: true
 stats: true
 stats-interval: 5
+
+# === SEVERITY OVERRIDES ===
+# Uncomment to reclassify community template findings that are more impactful
+# in WanAware's context than the community rating suggests.
+#
+# severity-override:
+#   prometheus-metrics: high          # exposed /metrics = internal data leak
+#   graphql-introspection: high       # full API schema = attack surface mapping
+#   tech-detect: info                 # always info — no change needed
+#   http-missing-security-headers: low  # low in isolation, medium if CSP missing on auth pages

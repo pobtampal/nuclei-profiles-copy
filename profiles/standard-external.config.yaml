@@ -1,0 +1,129 @@
+# standard-external.config.yaml
+# Use case: Regular customer asset scans (external-facing targets).
+# Extends owasp-top10 behaviour with WanAware custom templates included.
+# DoS, brute-force, and fuzzing templates are excluded to protect customer services.
+#
+# Run examples:
+#   TARGET_URL="https://customer-app.example.com" \
+#     nuclei -config profiles/standard-external.config.yaml
+#   TARGETS_FILE=profiles/targets.txt \
+#     nuclei -l profiles/targets.txt -config profiles/standard-external.config.yaml
+
+# === TEMPLATE SOURCES ===
+templates:
+  # === A01: Broken Access Control ===
+  - ../nuclei-templates/http/vulnerabilities/authorization
+  - ../nuclei-templates/http/vulnerabilities/idor
+  - ../nuclei-templates/http/exposed-panels
+  - ../nuclei-templates/http/exposures/tokens
+  - ../nuclei-templates/http/exposures/files
+  - ../nuclei-templates/http/exposures/directories
+
+  # === A02: Cryptographic Failures ===
+  - ../nuclei-templates/http/misconfiguration/ssl
+  - ../nuclei-templates/ssl
+  - ../nuclei-templates/http/misconfiguration/cookies
+  - ../nuclei-templates/http/misconfiguration/hsts
+  - ../nuclei-templates/http/exposures/keys
+
+  # === A03: Injection ===
+  - ../nuclei-templates/http/vulnerabilities/sqli
+  - ../nuclei-templates/http/vulnerabilities/xss
+  - ../nuclei-templates/http/vulnerabilities/ssti
+  - ../nuclei-templates/http/vulnerabilities/command-injection
+  - ../nuclei-templates/http/vulnerabilities/xxe
+  - ../nuclei-templates/http/vulnerabilities/xpath-injection
+  - ../nuclei-templates/http/vulnerabilities/deserialization
+  - ../nuclei-templates/headless
+
+  # === A04 / A05: Insecure Design / Security Misconfiguration ===
+  - ../nuclei-templates/http/misconfiguration
+  - ../nuclei-templates/http/exposures
+  - ../nuclei-templates/http/default-logins
+  - ../nuclei-templates/http/exposures/admin-panels
+
+  # === A06: Vulnerable & Outdated Components ===
+  - ../nuclei-templates/cves
+  - ../nuclei-templates/http/technologies
+
+  # === A07: Authentication Failures ===
+  - ../nuclei-templates/http/vulnerabilities/auth-bypass
+  - ../nuclei-templates/http/misconfiguration/jwt
+  - ../nuclei-templates/http/exposures/oauth
+  - ../nuclei-templates/http/exposures/session
+  - ../nuclei-templates/http/default-logins
+
+  # === A08: Software & Data Integrity Failures ===
+  - ../nuclei-templates/http/misconfiguration/ci-cd
+  - ../nuclei-templates/http/exposures/ci
+  - ../nuclei-templates/http/exposures/configs
+  - ../nuclei-templates/http/exposures/package
+  - ../nuclei-templates/http/exposures/git
+  - ../nuclei-templates/http/exposures/npm
+
+  # === A09: Logging & Monitoring ===
+  - ../nuclei-templates/http/misconfiguration/rate-limit
+
+  # === A10: SSRF ===
+  - ../nuclei-templates/http/vulnerabilities/ssrf
+
+  # === WanAware Custom Templates ===
+  - ../API
+  - ../Web
+  - ../Network
+
+# === EXCLUSIONS ===
+exclude-templates:
+  - ../nuclei-templates/http/brute-force
+  - ../nuclei-templates/http/fuzzing
+  - ../nuclei-templates/**/dos*
+  - ../nuclei-templates/**/*-dos.yaml
+  - ../nuclei-templates/http/vulnerabilities/file-upload
+  - ../nuclei-templates/http/takeovers
+  - ../nuclei-templates/**/oast*
+
+exclude-tags:
+  - dos
+  - brute-force
+  - fuzz
+  - fuzzing
+  - takeover
+
+# === FILTERS ===
+tags:
+  - auth
+  - authorization
+  - default-login
+  - misconfig
+  - exposure
+  - leak
+  - ssl
+  - sqli
+  - xss
+  - ssti
+  - ssrf
+  - rce
+  - lfi
+  - path-traversal
+  - open-redirect
+  - ci-cd
+  - idor
+  - jwt
+  - oauth
+
+# === RUNTIME ===
+severity: ["info","low","medium","high","critical","unknown"]
+rate-limit: 50
+concurrency: 50
+retries: 1
+timeout: 15
+headless: true
+project: true
+no-color: true
+silent: true
+stats: true
+stats-interval: 5
+
+header:
+  - "User-Agent: WanAware-Scanner/1.0"
+  - "X-Scan-Source: wanaware-standard-external"

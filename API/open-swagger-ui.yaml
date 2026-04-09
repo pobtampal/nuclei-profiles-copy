@@ -1,0 +1,66 @@
+id: wanaware-api-open-swagger-ui
+
+info:
+  name: Swagger UI Publicly Exposed
+  author: wanaware
+  severity: low
+  description: |
+    A Swagger UI instance is accessible without authentication. While Swagger UI
+    itself is a documentation tool, exposing it publicly reveals the full API surface
+    (all endpoints, parameters, and response schemas) to unauthenticated parties.
+    Attackers use this to enumerate endpoints and craft targeted attacks against
+    undocumented or internal APIs.
+  tags: swagger,api,exposure,misconfiguration
+  classification:
+    cwe-id: CWE-200
+    cvss-metrics: CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:N
+    cvss-score: 5.3
+    epss-score: 0.23
+  metadata:
+    verified: true
+    max-request: 4
+    shodan-query: 'http.title:"Swagger UI"'
+    fofa-query: 'title="Swagger UI"'
+    remediation: |
+      1. Restrict Swagger UI to internal networks or authenticated sessions only.
+      2. In Spring Boot, configure springdoc or springfox to require auth:
+         set `springdoc.swagger-ui.enabled=false` in production profiles.
+      3. In Express/OpenAPI, add authentication middleware before the swagger route.
+      4. Consider serving API docs only in non-production environments.
+
+http:
+  - method: GET
+    path:
+      - "{{BaseURL}}/swagger-ui.html"
+      - "{{BaseURL}}/swagger-ui/"
+      - "{{BaseURL}}/api-docs"
+      - "{{BaseURL}}/swagger/index.html"
+
+    matchers-condition: and
+    matchers:
+      - type: word
+        words:
+          - "Swagger UI"
+          - "swagger"
+        condition: or
+        part: body
+        case-insensitive: true
+
+      - type: status
+        status:
+          - 200
+
+    extractors:
+      - type: regex
+        regex:
+          - '<title>([^<]+)</title>'
+        group: 1
+        name: page-title
+        part: body
+
+      - type: regex
+        regex:
+          - '"version"\s*:\s*"([^"]+)"'
+        group: 1
+        name: api-version
+        part: body

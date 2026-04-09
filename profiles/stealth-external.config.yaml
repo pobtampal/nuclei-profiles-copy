@@ -1,0 +1,107 @@
+# stealth-external.config.yaml
+# Use case: Sensitive targets and bug bounty programs where rate/noise matters.
+# Safe templates only — no active exploitation, brute-force, or DoS-adjacent checks.
+# Randomized delays between requests to blend with normal traffic.
+#
+# Run examples:
+#   TARGET_URL="https://target.bugbounty.example.com" \
+#     nuclei -config profiles/stealth-external.config.yaml
+#   TARGETS_FILE=profiles/targets.txt \
+#     nuclei -l profiles/targets.txt -config profiles/stealth-external.config.yaml
+
+# === TEMPLATE SOURCES (safe, read-only checks only) ===
+templates:
+  # Fingerprinting & tech detection
+  - ../nuclei-templates/http/technologies
+  - ../nuclei-templates/http/exposed-panels
+
+  # Exposure checks (read-only)
+  - ../nuclei-templates/http/exposures/headers
+  - ../nuclei-templates/http/exposures/files
+  - ../nuclei-templates/http/exposures/tokens
+  - ../nuclei-templates/http/exposures/configs
+  - ../nuclei-templates/http/exposures/git
+  - ../nuclei-templates/http/exposures/npm
+  - ../nuclei-templates/http/exposures/package
+  - ../nuclei-templates/http/exposures/source-code
+
+  # SSL/TLS misconfigurations
+  - ../nuclei-templates/ssl
+  - ../nuclei-templates/http/misconfiguration/ssl
+  - ../nuclei-templates/http/misconfiguration/hsts
+  - ../nuclei-templates/http/misconfiguration/cookies
+  - ../nuclei-templates/http/misconfiguration/headers
+
+  # WanAware safe custom templates
+  - ../API/graphql-introspection.yaml
+  - ../API/open-swagger-ui.yaml
+  - ../API/open-openapi-spec.yaml
+  - ../API/cors-misconfiguration.yaml
+  - ../API/api-key-in-url.yaml
+  - ../Web/exposed-admin-panel.yaml
+  - ../Web/directory-listing.yaml
+  - ../Web/source-map-exposed.yaml
+  - ../Web/missing-security-headers.yaml
+  - ../Network/default-ssh-banner.yaml
+
+# === EXCLUSIONS (nothing active or disruptive) ===
+exclude-templates:
+  - ../nuclei-templates/http/brute-force
+  - ../nuclei-templates/http/fuzzing
+  - ../nuclei-templates/http/vulnerabilities/sqli
+  - ../nuclei-templates/http/vulnerabilities/xss
+  - ../nuclei-templates/http/vulnerabilities/ssti
+  - ../nuclei-templates/http/vulnerabilities/command-injection
+  - ../nuclei-templates/http/vulnerabilities/rce
+  - ../nuclei-templates/http/vulnerabilities/deserialization
+  - ../nuclei-templates/http/vulnerabilities/file-upload
+  - ../nuclei-templates/http/takeovers
+  - ../nuclei-templates/http/default-logins
+  - ../nuclei-templates/**/dos*
+  - ../nuclei-templates/**/oast*
+
+exclude-tags:
+  - dos
+  - brute-force
+  - fuzz
+  - fuzzing
+  - takeover
+  - sqli
+  - xss
+  - rce
+  - deserialization
+
+# === FILTERS ===
+tags:
+  - exposure
+  - misconfig
+  - ssl
+  - headers
+  - leak
+  - disclosure
+  - cors
+  - jwt
+  - safe
+
+# === RUNTIME (slow and quiet) ===
+severity: ["info","low","medium","high","critical","unknown"]
+rate-limit: 12                # 10-15 RPS — conservative for sensitive targets
+concurrency: 10
+bulk-size: 5
+retries: 1
+timeout: 20                   # longer timeout to avoid connection errors at low rate
+random-agent: true            # randomize User-Agent header each request
+headless: false               # no headless for stealth — reduces fingerprint
+project: true
+no-color: true
+silent: true
+stats: true
+stats-interval: 30
+
+# Pause 500-2000ms between requests (Nuclei supports this via -rnd flag at CLI)
+# Use: nuclei -config profiles/stealth-external.config.yaml -rnd 2000
+
+header:
+  - "Accept: text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8"
+  - "Accept-Language: en-US,en;q=0.5"
+  - "X-Scan-Source: wanaware-stealth"

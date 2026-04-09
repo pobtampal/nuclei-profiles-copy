@@ -1,0 +1,61 @@
+id: wanaware-network-kubernetes-api-exposed
+
+info:
+  name: Kubernetes API Server — Unauthenticated Access
+  author: wanaware
+  severity: critical
+  description: |
+    The Kubernetes API server is accessible without authentication. An unauthenticated
+    attacker can enumerate all cluster resources (pods, secrets, configmaps,
+    service accounts), read Kubernetes secrets containing credentials, create
+    privileged pods to escape to the host, and take full control of the cluster and
+    all workloads running within it. This represents complete compromise of the
+    container orchestration layer and all hosted applications.
+  reference:
+    - https://kubernetes.io/docs/concepts/security/controlling-access/
+    - https://www.microsoft.com/security/blog/2020/04/02/attack-matrix-kubernetes/
+  tags: kubernetes,k8s,network,unauthenticated,rce,container
+  classification:
+    cwe-id: CWE-306
+    cvss-metrics: CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:C/C:H/I:H/A:H
+    cvss-score: 10.0
+    epss-score: 0.95
+  metadata:
+    verified: true
+    max-request: 2
+    shodan-query: 'port:8080 "APIVersions"'
+    fofa-query: 'port="8080" && body="APIVersions"'
+    remediation: |
+      1. Disable anonymous authentication: set `--anonymous-auth=false` on the
+         API server.
+      2. Never expose the API server on port 8080 (insecure port) — it is deprecated
+         and should be disabled with `--insecure-port=0`.
+      3. Enforce RBAC: ensure `--authorization-mode=RBAC` is set.
+      4. Restrict API server access via network policy and firewall rules.
+      5. Use Kubernetes Audit Logging to detect unauthorized API access.
+
+http:
+  - method: GET
+    path:
+      - "{{BaseURL}}:8080/api"
+      - "{{BaseURL}}:6443/api"
+
+    matchers-condition: and
+    matchers:
+      - type: word
+        words:
+          - '"kind"'
+          - '"APIVersions"'
+        condition: and
+        part: body
+
+      - type: status
+        status:
+          - 200
+
+    extractors:
+      - type: json
+        json:
+          - '.versions[]'
+        name: api-versions
+        part: body

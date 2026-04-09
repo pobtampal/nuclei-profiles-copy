@@ -1,0 +1,41 @@
+# false-positives.yaml
+# Template IDs to suppress from scan results — CDN/infra noise and informational-only checks.
+# These are routinely triggered but represent expected infrastructure behaviour, not findings
+# that require customer action.
+#
+# Usage: reference this file in scan scripts or post-processing jq pipelines to filter output.
+
+suppress:
+  # ── SSL / TLS ──────────────────────────────────────────────────────────────
+  - template-id: wildcard-tls
+    reason: "CDN-issued wildcard certs are expected for Cloudflare/AWS/Fastly targets"
+
+  - template-id: ssl-issuer
+    reason: "Informational only — certificate issuer is not a vulnerability"
+
+  - template-id: ssl-dns-names
+    reason: "Informational only — SANs in a cert are not a vulnerability"
+
+  - template-id: ssl-certificate-expiry
+    reason: "Monitored separately by infrastructure team; suppress from security findings"
+
+  # ── Technology fingerprinting ──────────────────────────────────────────────
+  - template-id: tech-detect
+    reason: "Technology detection is informational — used internally for routing, not a finding"
+
+  - template-id: wappalyzer
+    reason: "Technology fingerprinting template — informational, no customer action required"
+
+  # ── HTTP headers (info-level) ──────────────────────────────────────────────
+  - template-id: http-missing-security-headers
+    reason: "Generic header check often fires on CDN-fronted origins — use wanaware-web-missing-security-headers instead for actionable output"
+
+  - template-id: x-content-type-options-missing
+    reason: "Low-signal alone; only actionable in conjunction with content injection findings"
+
+  # ── DNS / subdomain ────────────────────────────────────────────────────────
+  - template-id: dns-waf-detect
+    reason: "WAF detection is informational — useful for scan planning, not a customer finding"
+
+  - template-id: nameserver-fingerprint
+    reason: "Informational — DNS provider disclosure is not a vulnerability"

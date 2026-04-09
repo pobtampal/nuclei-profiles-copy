@@ -1,0 +1,66 @@
+id: wanaware-network-elasticsearch-unauthenticated
+
+info:
+  name: Elasticsearch — Unauthenticated Access
+  author: wanaware
+  severity: critical
+  description: |
+    An Elasticsearch instance is accessible without authentication. Unauthenticated
+    Elasticsearch exposes all indexed data, cluster configuration, and index metadata
+    to anonymous requests. This commonly results in mass data breaches — millions of
+    records have been exposed through misconfigured Elasticsearch clusters in publicly
+    reported incidents. The /_cat/indices and /_search endpoints allow full data
+    extraction without credentials.
+  reference:
+    - https://www.elastic.co/guide/en/elasticsearch/reference/current/secure-cluster.html
+    - https://www.zdnet.com/article/540-million-facebook-records-exposed-on-amazon-cloud/
+  tags: elasticsearch,network,unauthenticated,database,exposure
+  classification:
+    cwe-id: CWE-306
+    cvss-metrics: CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H
+    cvss-score: 9.8
+    epss-score: 0.92
+  metadata:
+    verified: true
+    max-request: 2
+    shodan-query: 'port:9200 "cluster_name"'
+    fofa-query: 'port="9200" && body="cluster_name"'
+    remediation: |
+      1. Enable Elasticsearch security (X-Pack): set `xpack.security.enabled: true`
+         in elasticsearch.yml and configure built-in users.
+      2. Bind Elasticsearch to private interfaces: `network.host: _local_`.
+      3. Block ports 9200 and 9300 at the firewall/security group for all external IPs.
+      4. Use Kibana with authentication rather than exposing Elasticsearch directly.
+      5. If running on AWS, use Amazon OpenSearch Service's fine-grained access control.
+
+http:
+  - method: GET
+    path:
+      - "{{BaseURL}}:9200/"
+      - "{{BaseURL}}:9200/_cat/indices"
+
+    matchers-condition: and
+    matchers:
+      - type: word
+        words:
+          - '"cluster_name"'
+          - '"version"'
+        condition: and
+        part: body
+
+      - type: status
+        status:
+          - 200
+
+    extractors:
+      - type: json
+        json:
+          - '.cluster_name'
+        name: cluster-name
+        part: body
+
+      - type: json
+        json:
+          - '.version.number'
+        name: elasticsearch-version
+        part: body

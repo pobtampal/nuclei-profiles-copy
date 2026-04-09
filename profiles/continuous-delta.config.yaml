@@ -1,0 +1,51 @@
+# continuous-delta.config.yaml
+# Use case: Scheduled recurring / monitoring scans.
+# Runs ONLY templates added or modified since the last scan run (delta mode).
+# Designed to be used with run-delta-scan.sh which pre-computes the template list.
+# This makes weekly scans finish in seconds rather than minutes per target.
+#
+# Run examples (via the companion script):
+#   TARGET_URL="https://app.example.com" ./profiles/run-delta-scan.sh
+#   TARGETS_FILE=profiles/targets.txt DELTA_DAYS=7 ./profiles/run-delta-scan.sh
+#
+# Direct usage (if template list already computed):
+#   nuclei -l profiles/targets.txt -list /tmp/delta-templates.txt \
+#     -config profiles/continuous-delta.config.yaml
+
+# === TEMPLATE SOURCES ===
+# Intentionally left without a `templates:` block — the companion script
+# (run-delta-scan.sh) dynamically generates a -list of changed templates and
+# passes it to nuclei. This config provides runtime settings only.
+
+# === EXCLUSIONS (same safety rules as standard-external) ===
+exclude-templates:
+  - ../nuclei-templates/http/brute-force
+  - ../nuclei-templates/http/fuzzing
+  - ../nuclei-templates/**/dos*
+  - ../nuclei-templates/**/*-dos.yaml
+  - ../nuclei-templates/http/vulnerabilities/file-upload
+  - ../nuclei-templates/http/takeovers
+  - ../nuclei-templates/**/oast*
+
+exclude-tags:
+  - dos
+  - brute-force
+  - fuzz
+  - fuzzing
+  - takeover
+
+# === RUNTIME ===
+severity: ["info","low","medium","high","critical","unknown"]
+rate-limit: 30                # 30 RPS — moderate, suitable for scheduled jobs
+concurrency: 30
+retries: 1
+timeout: 15
+project: true
+no-color: true
+silent: true
+stats: true
+stats-interval: 10
+
+header:
+  - "User-Agent: WanAware-DeltaScan/1.0"
+  - "X-Scan-Source: wanaware-continuous-delta"

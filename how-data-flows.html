@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WanAware &mdash; How the Dashboard Gets Its Data</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:       #0f1117;
+      --surface:  #1a1d27;
+      --surface2: #22263a;
+      --border:   #2e3350;
+      --accent:   #4f8ef7;
+      --accent2:  #7c5cfc;
+      --green:    #3ecf8e;
+      --yellow:   #f5a623;
+      --red:      #f76f6f;
+      --text:     #e8eaf0;
+      --muted:    #7a7f9a;
+      --radius:   14px;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 15px;
+      line-height: 1.75;
+    }
+
+    main {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 60px 32px 100px;
+    }
+
+    @media (max-width: 600px) { main { padding: 36px 20px 80px; } }
+
+    /* ── Header ── */
+    .page-header { margin-bottom: 56px; }
+    .page-header h1 {
+      font-size: clamp(24px, 5vw, 38px);
+      font-weight: 800;
+      letter-spacing: -1px;
+      background: linear-gradient(135deg, #fff 30%, #a0b4ff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 12px;
+    }
+    .page-header p { font-size: 15px; color: var(--muted); max-width: 560px; }
+
+    /* ── Section ── */
+    .section { margin-bottom: 56px; }
+    .section-title {
+      font-size: 19px; font-weight: 800; letter-spacing: -0.3px;
+      margin-bottom: 6px;
+      display: flex; align-items: center; gap: 10px;
+    }
+    .section-sub { color: var(--muted); font-size: 14px; margin-bottom: 22px; }
+
+    p { font-size: 14px; color: var(--muted); margin-bottom: 14px; }
+    p:last-child { margin-bottom: 0; }
+    strong { color: var(--text); }
+
+    /* ── Flow diagram ── */
+    .flow {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      margin: 28px 0;
+    }
+
+    .flow-step {
+      display: flex;
+      align-items: flex-start;
+      gap: 20px;
+      position: relative;
+    }
+
+    .flow-left {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      flex-shrink: 0;
+      width: 56px;
+    }
+
+    .flow-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      flex-shrink: 0;
+      position: relative;
+      z-index: 1;
+    }
+    .flow-icon.scan    { background: rgba(124,92,252,.18); border: 1px solid rgba(124,92,252,.4); }
+    .flow-icon.file    { background: rgba(79,142,247,.18); border: 1px solid rgba(79,142,247,.4); }
+    .flow-icon.server  { background: rgba(245,166,35,.18); border: 1px solid rgba(245,166,35,.4); }
+    .flow-icon.browser { background: rgba(62,207,142,.18); border: 1px solid rgba(62,207,142,.4); }
+
+    .flow-connector {
+      width: 2px;
+      flex: 1;
+      min-height: 28px;
+      background: linear-gradient(to bottom, var(--border), transparent);
+      margin: 4px auto 0;
+    }
+    .flow-step:last-child .flow-connector { display: none; }
+
+    .flow-body {
+      flex: 1;
+      padding-bottom: 32px;
+    }
+    .flow-step:last-child .flow-body { padding-bottom: 0; }
+
+    .flow-label {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 4px;
+      margin-top: 12px;
+    }
+    .flow-desc { font-size: 13.5px; color: var(--muted); line-height: 1.65; }
+
+    .flow-tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 100px;
+      margin-top: 8px;
+      letter-spacing: 0.04em;
+    }
+    .tag-purple { background: rgba(124,92,252,.15); color: #a47fff; border: 1px solid rgba(124,92,252,.35); }
+    .tag-blue   { background: rgba(79,142,247,.15);  color: var(--accent); border: 1px solid rgba(79,142,247,.35); }
+    .tag-yellow { background: rgba(245,166,35,.15);  color: var(--yellow); border: 1px solid rgba(245,166,35,.35); }
+    .tag-green  { background: rgba(62,207,142,.15);  color: var(--green);  border: 1px solid rgba(62,207,142,.35); }
+
+    /* ── Analogy card ── */
+    .analogy {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent2);
+      border-radius: var(--radius);
+      padding: 22px 24px;
+      margin: 28px 0;
+    }
+    .analogy-label {
+      font-size: 11px; font-weight: 700; letter-spacing: 1.2px;
+      text-transform: uppercase; color: #a47fff; margin-bottom: 8px;
+    }
+    .analogy p { font-size: 14px; color: var(--muted); margin: 0; }
+
+    /* ── Info cards ── */
+    .card-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin: 22px 0;
+    }
+    @media (max-width: 520px) { .card-grid { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+    .card-icon { font-size: 22px; margin-bottom: 10px; display: block; }
+    .card h4 { font-size: 14px; font-weight: 700; margin-bottom: 6px; color: var(--text); }
+    .card p  { font-size: 13px; margin: 0; }
+
+    /* ── File box ── */
+    .file-box {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 20px;
+      margin: 14px 0;
+      font-size: 13px;
+    }
+    .file-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .file-row:last-child { border-bottom: none; padding-bottom: 0; }
+    .file-row:first-child { padding-top: 0; }
+    .file-icon { font-size: 18px; flex-shrink: 0; margin-top: 1px; }
+    .file-name { font-family: "SF Mono","Fira Code",monospace; font-size: 12px; color: var(--accent); margin-bottom: 3px; }
+    .file-desc { font-size: 12.5px; color: var(--muted); }
+
+    /* ── Callout ── */
+    .callout {
+      border-radius: var(--radius);
+      padding: 18px 22px;
+      margin: 22px 0;
+      border-left: 3px solid;
+    }
+    .callout.tip  { background: rgba(79,142,247,.07); border-color: var(--accent); }
+    .callout.note { background: rgba(62,207,142,.07); border-color: var(--green); }
+    .callout-label { font-size: 11px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 6px; }
+    .callout.tip  .callout-label { color: var(--accent); }
+    .callout.note .callout-label { color: var(--green); }
+    .callout p { font-size: 13.5px; margin: 0; }
+
+    /* ── Summary table ── */
+    .summary-table { width: 100%; border-collapse: collapse; margin: 18px 0; font-size: 13.5px; }
+    .summary-table th {
+      text-align: left; font-size: 11px; font-weight: 700;
+      letter-spacing: 1px; text-transform: uppercase;
+      color: var(--muted); padding: 8px 14px;
+      border-bottom: 1px solid var(--border);
+    }
+    .summary-table td { padding: 12px 14px; border-bottom: 1px solid rgba(46,51,80,.5); vertical-align: top; }
+    .summary-table tr:last-child td { border-bottom: none; }
+    .summary-table tr:hover td { background: var(--surface); }
+    .td-label { font-weight: 600; color: var(--text); }
+    .td-muted  { color: var(--muted); }
+
+    /* ── Footer ── */
+    footer {
+      border-top: 1px solid var(--border);
+      padding-top: 28px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+<main>
+
+  <div class="page-header">
+    <h1>How the Dashboard Gets Its Data</h1>
+    <p>A plain-English explanation of how running a scan produces results you can browse in the web dashboard &mdash; no technical knowledge needed.</p>
+  </div>
+
+  <!-- ═══════════ THE BIG PICTURE ═══════════ -->
+  <div class="section">
+    <div class="section-title"><span>&#x1F5FA;&#xFE0F;</span> The big picture</div>
+    <div class="section-sub">Three things work together: the scanner, the files it creates, and the dashboard that reads them.</div>
+
+    <div class="flow">
+
+      <div class="flow-step">
+        <div class="flow-left">
+          <div class="flow-icon scan">&#x1F50D;</div>
+          <div class="flow-connector"></div>
+        </div>
+        <div class="flow-body">
+          <div class="flow-label">Step 1 &mdash; You run a scan</div>
+          <div class="flow-desc">You run one of the four scan scripts from the terminal &mdash; for example the OWASP scan pointing at a customer&rsquo;s website. The scanner goes off and tests the target.</div>
+          <span class="flow-tag tag-purple">Scanner runs in terminal</span>
+        </div>
+      </div>
+
+      <div class="flow-step">
+        <div class="flow-left">
+          <div class="flow-icon file">&#x1F4C2;</div>
+          <div class="flow-connector"></div>
+        </div>
+        <div class="flow-body">
+          <div class="flow-label">Step 2 &mdash; Results are saved as files</div>
+          <div class="flow-desc">When the scan finishes, it writes its findings into the <strong>out/</strong> folder as structured text files &mdash; one file per scan run. These files sit on your computer&rsquo;s disk.</div>
+          <span class="flow-tag tag-blue">Files saved to out/</span>
+        </div>
+      </div>
+
+      <div class="flow-step">
+        <div class="flow-left">
+          <div class="flow-icon server">&#x1F5A5;&#xFE0F;</div>
+          <div class="flow-connector"></div>
+        </div>
+        <div class="flow-body">
+          <div class="flow-label">Step 3 &mdash; A small local server reads the files</div>
+          <div class="flow-desc">When the dashboard is running (<strong>npm run dev</strong>), a lightweight background program called the API server watches for those files. Whenever the browser asks for scan data, it reads the files and sends back the results.</div>
+          <span class="flow-tag tag-yellow">API server translates files into data</span>
+        </div>
+      </div>
+
+      <div class="flow-step">
+        <div class="flow-left">
+          <div class="flow-icon browser">&#x1F4BB;</div>
+          <div class="flow-connector"></div>
+        </div>
+        <div class="flow-body">
+          <div class="flow-label">Step 4 &mdash; The browser shows you the results</div>
+          <div class="flow-desc">The React dashboard (the web page you open at <strong>localhost:5173</strong>) asks the API server for data and draws it as charts, tables, and cards. You click around &mdash; no scan data ever leaves your computer.</div>
+          <span class="flow-tag tag-green">Dashboard displays results in browser</span>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="analogy">
+      <div class="analogy-label">&#x1F4AC; Simple analogy</div>
+      <p>Think of it like a receipt printer at a restaurant. The scanner is the kitchen &mdash; it does the work. The files it writes are the paper receipts &mdash; a permanent record of what happened. The API server is the waiter &mdash; it picks up the receipts and brings them to you. The dashboard is the table where you sit and read them.</p>
+    </div>
+  </div>
+
+  <!-- ═══════════ THE FILES ═══════════ -->
+  <div class="section">
+    <div class="section-title"><span>&#x1F4C4;</span> The files in the out/ folder</div>
+    <div class="section-sub">Every scan produces two files the dashboard cares about, plus a log for troubleshooting.</div>
+
+    <div class="file-box">
+      <div class="file-row">
+        <div class="file-icon">&#x1F4CB;</div>
+        <div>
+          <div class="file-name">owasp-20260404-143000.by_owasp.jsonl</div>
+          <div class="file-desc"><strong>The summary file.</strong> Contains exactly 10 rows &mdash; one for each OWASP Top 10 category. Each row says whether that category passed or has an open issue, plus the worst severity found. This is what powers the category grid in Scan Detail.</div>
+        </div>
+      </div>
+      <div class="file-row">
+        <div class="file-icon">&#x1F4CA;</div>
+        <div>
+          <div class="file-name">owasp-20260404-143000.raw.clean.jsonl</div>
+          <div class="file-desc"><strong>The detail file.</strong> Contains one row for every individual issue the scanner found &mdash; including full descriptions, CWE codes, CVSS scores, and evidence. This is what powers the expandable findings table.</div>
+        </div>
+      </div>
+      <div class="file-row">
+        <div class="file-icon">&#x1FAB5;</div>
+        <div>
+          <div class="file-name">owasp-20260404-143000.errors.log</div>
+          <div class="file-desc"><strong>The log file.</strong> Records anything that went wrong &mdash; unreachable hosts, timeouts, warnings. The dashboard does not display this; it&rsquo;s for troubleshooting only.</div>
+        </div>
+      </div>
+    </div>
+
+    <p>TCP and UDP scans follow exactly the same pattern but use <strong>.by_tcp.jsonl</strong> and <strong>.by_udp.jsonl</strong> instead. The delta scan uses <strong>.by_delta.jsonl</strong>.</p>
+
+    <div class="callout tip">
+      <div class="callout-label">&#x1F4A1; No database needed</div>
+      <p>There is no database. The files <em>are</em> the storage. The API server reads them fresh on every request, so a new scan run shows up the moment you refresh the browser page &mdash; nothing needs to be imported or synced.</p>
+    </div>
+  </div>
+
+  <!-- ═══════════ THE API SERVER ═══════════ -->
+  <div class="section">
+    <div class="section-title"><span>&#x1F5A5;&#xFE0F;</span> What the API server does</div>
+    <div class="section-sub">The API server is the translator between raw files and the browser. It runs invisibly in the background whenever the dashboard is open.</div>
+
+    <p>When you open a page in the dashboard, the browser asks the API server specific questions. Here is what each page asks and where the answer comes from:</p>
+
+    <table class="summary-table">
+      <thead>
+        <tr>
+          <th>Dashboard page</th>
+          <th>What it asks for</th>
+          <th>Where it comes from</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="td-label">Overview</td>
+          <td class="td-muted">A summary of all scan runs &mdash; counts, severities, dates</td>
+          <td class="td-muted">Reads every <strong>.by_*.jsonl</strong> file in <strong>out/</strong></td>
+        </tr>
+        <tr>
+          <td class="td-label">Scan Runs</td>
+          <td class="td-muted">A list of all runs with their status and finding counts</td>
+          <td class="td-muted">Same &mdash; one summary entry built per file</td>
+        </tr>
+        <tr>
+          <td class="td-label">Scan Detail</td>
+          <td class="td-muted">The category grid and every individual finding for one specific run</td>
+          <td class="td-muted">Reads the matching <strong>.by_*.jsonl</strong> for categories, then streams the <strong>.raw.clean.jsonl</strong> for findings</td>
+        </tr>
+        <tr>
+          <td class="td-label">All Findings</td>
+          <td class="td-muted">Every finding across all runs, filtered by severity or search term</td>
+          <td class="td-muted">Streams all <strong>.raw.clean.jsonl</strong> files at once, then applies your filters</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="analogy">
+      <div class="analogy-label">&#x1F4AC; Simple analogy</div>
+      <p>The API server is like a librarian. The files in <strong>out/</strong> are books on a shelf. When the browser walks in and says &ldquo;show me everything critical from last week,&rdquo; the librarian goes to the shelf, finds the right pages, and returns with just the answer &mdash; the browser never touches the raw files directly.</p>
+    </div>
+  </div>
+
+  <!-- ═══════════ THE DASHBOARD ═══════════ -->
+  <div class="section">
+    <div class="section-title"><span>&#x1F4BB;</span> What the dashboard does with that data</div>
+    <div class="section-sub">The browser takes the data from the API server and turns it into something you can read and interact with.</div>
+
+    <div class="card-grid">
+      <div class="card">
+        <span class="card-icon">&#x1F4CA;</span>
+        <h4>Draws charts</h4>
+        <p>The stacked bar chart on the Overview page is drawn from severity counts the API returns. Nothing is pre-generated &mdash; the chart renders live from the data each time you load the page.</p>
+      </div>
+      <div class="card">
+        <span class="card-icon">&#x1F5C2;&#xFE0F;</span>
+        <h4>Builds tables</h4>
+        <p>The findings tables are built row by row from the individual records returned by the API. Sorting by severity, filtering by type &mdash; all of this happens in the browser instantly, with no extra file reads.</p>
+      </div>
+      <div class="card">
+        <span class="card-icon">&#x1F50D;</span>
+        <h4>Searches</h4>
+        <p>When you type in the search box on All Findings, the browser sends your search term to the API server, which re-reads the files and returns only matching rows.</p>
+      </div>
+      <div class="card">
+        <span class="card-icon">&#x1F4AC;</span>
+        <h4>Expands detail</h4>
+        <p>Clicking a finding row expands it to show description, CWE code, CVSS score, and evidence. All of that came in the same API response &mdash; it was just hidden until you clicked.</p>
+      </div>
+    </div>
+
+    <div class="callout note">
+      <div class="callout-label">&#x1F512; Everything stays local</div>
+      <p>The browser, the API server, and the files are all on your own computer. No scan data is sent to any external service. The dashboard only talks to <strong>localhost</strong> &mdash; a name that always means &ldquo;this machine, right here.&rdquo;</p>
+    </div>
+  </div>
+
+  <!-- ═══════════ ONE-LINE SUMMARY ═══════════ -->
+  <div class="section">
+    <div class="section-title"><span>&#x2705;</span> One-sentence summary</div>
+    <p style="font-size:15px; color: var(--text); line-height: 1.8;">
+      You run a scan &rarr; it writes files into <strong>out/</strong> &rarr; the API server reads those files when asked &rarr; the dashboard draws them as charts and tables in your browser &mdash; and the only thing you have to do after the first setup is run the scan and refresh the page.
+    </p>
+  </div>
+
+  <footer>
+    WanAware Security Scanning &nbsp;&middot;&nbsp; nuclei-profiles/ &nbsp;&middot;&nbsp; How the Dashboard Gets Its Data
+  </footer>
+
+</main>
+</body>
+</html>

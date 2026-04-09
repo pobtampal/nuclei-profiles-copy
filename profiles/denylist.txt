@@ -1,0 +1,5 @@
+accounts.google.com
+login.microsoftonline.com
+paypal.com
+*.akamaihd.net
+*.cloudfront.net

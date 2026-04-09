@@ -1,0 +1,80 @@
+id: wanaware-web-exposed-admin-panel
+
+info:
+  name: Exposed Admin Panel — Unauthenticated Access
+  author: wanaware
+  severity: medium
+  description: |
+    An administrative panel or management interface is reachable without authentication.
+    Admin panels typically expose user management, system configuration, database access,
+    and file management functionality. Unauthenticated exposure allows an attacker to
+    enumerate users, modify system configuration, or pivot to higher-severity attacks
+    such as remote code execution via template uploads or plugin installation.
+  reference:
+    - https://owasp.org/www-project-top-ten/2017/A5_2017-Broken_Access_Control
+  tags: admin,panel,exposure,access-control,misconfiguration
+  classification:
+    cwe-id: CWE-284
+    cvss-metrics: CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:L/A:N
+    cvss-score: 6.5
+    epss-score: 0.42
+  metadata:
+    verified: true
+    max-request: 7
+    shodan-query: 'http.title:"Admin Panel"'
+    fofa-query: 'title="Admin Panel" || title="Dashboard" || title="Administration"'
+    remediation: |
+      1. Restrict admin panels to internal network ranges (VPN or private subnet).
+      2. Require multi-factor authentication for all admin accounts.
+      3. Implement IP allowlisting at the load balancer or WAF level.
+      4. Use a separate subdomain (admin.internal.example.com) not resolvable publicly.
+      5. If public access is required, add rate limiting and account lockout on the
+         login form.
+
+http:
+  - method: GET
+    path:
+      - "{{BaseURL}}/admin"
+      - "{{BaseURL}}/admin/"
+      - "{{BaseURL}}/wp-admin/"
+      - "{{BaseURL}}/administrator/"
+      - "{{BaseURL}}/manage/"
+      - "{{BaseURL}}/dashboard/"
+      - "{{BaseURL}}/control-panel/"
+
+    matchers-condition: and
+    matchers:
+      - type: status
+        status:
+          - 200
+
+      - type: word
+        words:
+          - "admin"
+          - "dashboard"
+          - "administration"
+          - "management console"
+          - "control panel"
+          - "wp-admin"
+        condition: or
+        part: body
+        case-insensitive: true
+
+      # Exclude cases where the page is a login redirect (not direct access)
+      - type: word
+        words:
+          - "302"
+          - "location: /login"
+          - "location: /signin"
+        condition: or
+        part: header
+        negative: true
+        case-insensitive: true
+
+    extractors:
+      - type: regex
+        regex:
+          - '<title>([^<]+)</title>'
+        group: 1
+        name: page-title
+        part: body

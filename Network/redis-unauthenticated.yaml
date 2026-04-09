@@ -1,0 +1,58 @@
+id: wanaware-network-redis-unauthenticated
+
+info:
+  name: Redis — Unauthenticated Access
+  author: wanaware
+  severity: critical
+  description: |
+    A Redis instance is accepting connections without authentication. Unauthenticated
+    Redis allows an attacker to read all cached data (sessions, tokens, PII),
+    overwrite cache entries to poison application state, enumerate the keyspace,
+    and — in many deployment configurations — achieve remote code execution by
+    writing SSH authorized_keys, cron jobs, or Redis modules to disk. This is a
+    common path to full server compromise in cloud environments.
+  reference:
+    - https://redis.io/topics/security
+    - https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2022-0543
+  tags: redis,network,unauthenticated,database,rce
+  classification:
+    cwe-id: CWE-306
+    cvss-metrics: CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H
+    cvss-score: 9.8
+    epss-score: 0.93
+  metadata:
+    verified: true
+    max-request: 1
+    shodan-query: 'port:6379 "+PONG"'
+    fofa-query: 'port="6379" && protocol="redis"'
+    remediation: |
+      1. Enable Redis authentication: set `requirepass <strong-password>` in
+         redis.conf and restart the service.
+      2. Bind Redis to 127.0.0.1 or a private network interface only:
+         set `bind 127.0.0.1` in redis.conf.
+      3. Use firewall rules (iptables, security groups) to block external access
+         to port 6379.
+      4. Enable Redis ACL (Redis 6+) to restrict which commands each user can run.
+      5. Run Redis with TLS enabled for encrypted connections.
+
+network:
+  - inputs:
+      - data: "PING\r\n"
+    host:
+      - "{{Hostname}}"
+    port: "6379"
+    read-size: 2048
+
+    matchers:
+      - type: word
+        words:
+          - "+PONG"
+        part: raw
+
+    extractors:
+      - type: regex
+        regex:
+          - 'redis_version:([0-9\.]+)'
+        group: 1
+        name: redis-version
+        part: raw

@@ -1,0 +1,2 @@
+[[1;31mFTL[0m] given config file '/Users/stacyking/Desktop/nuclei-profiles/profiles/nmap-top1k-tcp.strict.config.yaml' does not exist
+[!] nuclei exited with a non-zero status

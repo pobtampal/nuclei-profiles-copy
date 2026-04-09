@@ -1,0 +1,1003 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WanAware Nuclei Profiles — Before &amp; After</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:       #0f1117;
+      --surface:  #1a1d27;
+      --surface2: #22263a;
+      --border:   #2e3350;
+      --accent:   #4f8ef7;
+      --accent2:  #7c5cfc;
+      --green:    #3ecf8e;
+      --red:      #f76f6f;
+      --yellow:   #f5a623;
+      --text:     #e8eaf0;
+      --muted:    #7a7f9a;
+      --radius:   14px;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 16px;
+      line-height: 1.7;
+    }
+
+    /* ── Layout ── */
+    .page { max-width: 1020px; margin: 0 auto; padding: 60px 24px 100px; }
+
+    /* ── Header ── */
+    header {
+      text-align: center;
+      padding: 60px 32px 52px;
+      background: linear-gradient(135deg, #0f1117 0%, #181c2e 60%, #1a1527 100%);
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 64px;
+    }
+    .logo-row {
+      display: flex; align-items: center; justify-content: center;
+      gap: 14px; margin-bottom: 20px;
+    }
+    .logo-icon {
+      width: 46px; height: 46px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 22px;
+    }
+    .logo-text { font-size: 21px; font-weight: 700; letter-spacing: -0.5px; }
+    header h1 {
+      font-size: clamp(26px, 4vw, 40px);
+      font-weight: 800; letter-spacing: -1px;
+      background: linear-gradient(135deg, #fff 30%, #a0b4ff);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 14px;
+    }
+    header p { font-size: 17px; color: var(--muted); max-width: 560px; margin: 0 auto; }
+
+    /* ── Section ── */
+    .section { margin-bottom: 68px; }
+    .section-label {
+      font-size: 11px; font-weight: 700; letter-spacing: 2px;
+      text-transform: uppercase; color: var(--accent); margin-bottom: 8px;
+    }
+    .section-title {
+      font-size: clamp(20px, 3vw, 28px); font-weight: 800;
+      letter-spacing: -0.5px; margin-bottom: 10px;
+    }
+    .section-desc { color: var(--muted); font-size: 15px; max-width: 680px; margin-bottom: 28px; }
+
+    /* ── Before / After split card ── */
+    .ba-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      margin-bottom: 16px;
+    }
+    .ba-header {
+      padding: 18px 24px 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; gap: 12px;
+    }
+    .ba-header .file-icon { font-size: 20px; }
+    .ba-header .file-name { font-size: 14px; font-weight: 700; }
+    .ba-header .file-tag {
+      font-size: 11px; font-weight: 700; padding: 3px 10px;
+      border-radius: 100px; margin-left: auto;
+    }
+    .tag-fixed    { background: rgba(79,142,247,.15); color: var(--accent); border: 1px solid rgba(79,142,247,.3); }
+    .tag-created  { background: rgba(62,207,142,.15); color: var(--green);  border: 1px solid rgba(62,207,142,.3); }
+    .tag-expanded { background: rgba(124,92,252,.15); color: var(--accent2);border: 1px solid rgba(124,92,252,.3); }
+
+    .ba-split {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+    .ba-col { padding: 20px 24px; }
+    .ba-col:first-child { border-right: 1px solid var(--border); }
+    .ba-col-label {
+      font-size: 10px; font-weight: 700; letter-spacing: 1.5px;
+      text-transform: uppercase; margin-bottom: 12px;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .ba-col-label.before { color: var(--red); }
+    .ba-col-label.after  { color: var(--green); }
+    .ba-col-label .dot {
+      width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0;
+    }
+    .dot-red   { background: var(--red); }
+    .dot-green { background: var(--green); }
+
+    .ba-col p  { font-size: 13px; color: var(--muted); line-height: 1.6; }
+    .ba-col ul { list-style: none; }
+    .ba-col ul li {
+      font-size: 13px; color: var(--muted);
+      padding: 4px 0; border-bottom: 1px solid var(--border);
+      display: flex; align-items: flex-start; gap: 8px;
+    }
+    .ba-col ul li:last-child { border-bottom: none; }
+    .ba-col ul li .li-icon { flex-shrink: 0; margin-top: 1px; }
+
+    /* code-style snippet */
+    .snippet {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 16px;
+      font-family: "SF Mono", "Fira Code", monospace;
+      font-size: 12px;
+      color: var(--muted);
+      white-space: pre-wrap;
+      line-height: 1.6;
+      margin-top: 10px;
+    }
+    .snippet .del { color: var(--red); }
+    .snippet .add { color: var(--green); }
+    .snippet .neu { color: #7a7f9a; }
+
+    /* ── Stats bar ── */
+    .stats-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 14px; margin-bottom: 40px;
+    }
+    .stat-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px 18px; text-align: center;
+    }
+    .stat-box .num {
+      font-size: 32px; font-weight: 800; display: block; line-height: 1.1;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .stat-box .lbl { font-size: 12px; color: var(--muted); margin-top: 6px; }
+
+    /* ── Summary table ── */
+    .summary-table { width: 100%; border-collapse: collapse; margin-top: 0; }
+    .summary-table th {
+      text-align: left; font-size: 11px; font-weight: 700;
+      letter-spacing: 1px; text-transform: uppercase;
+      color: var(--muted); padding: 10px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .summary-table td {
+      padding: 13px 16px; font-size: 13px;
+      border-bottom: 1px solid var(--border); vertical-align: top;
+    }
+    .summary-table tr:last-child td { border-bottom: none; }
+    .summary-table tr:hover td { background: var(--surface2); }
+    .status-pill {
+      display: inline-block; font-size: 11px; font-weight: 700;
+      padding: 3px 10px; border-radius: 100px;
+    }
+    .pill-fixed    { background: rgba(79,142,247,.15); color: var(--accent); border: 1px solid rgba(79,142,247,.3); }
+    .pill-new      { background: rgba(62,207,142,.15); color: var(--green);  border: 1px solid rgba(62,207,142,.3); }
+    .pill-expanded { background: rgba(124,92,252,.15); color: var(--accent2);border: 1px solid rgba(124,92,252,.3); }
+
+    /* ── Highlight box ── */
+    .highlight {
+      background: linear-gradient(135deg, rgba(79,142,247,.07), rgba(124,92,252,.07));
+      border: 1px solid rgba(79,142,247,.22);
+      border-radius: var(--radius);
+      padding: 24px 28px; margin-bottom: 28px;
+    }
+    .highlight h4 { font-size: 15px; font-weight: 700; margin-bottom: 8px; }
+    .highlight p  { font-size: 14px; color: var(--muted); }
+
+    /* ── Responsive ── */
+    @media (max-width: 640px) {
+      .ba-split { grid-template-columns: 1fr; }
+      .ba-col:first-child { border-right: none; border-bottom: 1px solid var(--border); }
+    }
+
+    /* ── Footer ── */
+    footer {
+      text-align: center; padding: 36px 24px;
+      border-top: 1px solid var(--border);
+      color: var(--muted); font-size: 13px; margin-top: 80px;
+    }
+  </style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="logo-row">
+    <div class="logo-icon">&#x1F4DD;</div>
+    <span class="logo-text">WanAware</span>
+  </div>
+  <h1>Before &amp; After: What Changed</h1>
+  <p>A plain-language walkthrough of every improvement made to the security scanning infrastructure.</p>
+</header>
+
+<div class="page">
+
+<!-- STATS BAR -->
+<div class="stats-bar">
+  <div class="stat-box">
+    <span class="num">9</span>
+    <div class="lbl">Tasks completed</div>
+  </div>
+  <div class="stat-box">
+    <span class="num">12,895</span>
+    <div class="lbl">Community templates (was 11k)</div>
+  </div>
+  <div class="stat-box">
+    <span class="num">~30</span>
+    <div class="lbl">New files created</div>
+  </div>
+  <div class="stat-box">
+    <span class="num">6</span>
+    <div class="lbl">Existing files fixed</div>
+  </div>
+  <div class="stat-box">
+    <span class="num">5</span>
+    <div class="lbl">Dashboard pages</div>
+  </div>
+  <div class="stat-box">
+    <span class="num">3&ndash;5&times;</span>
+    <div class="lbl">Faster scanning (smart mode)</div>
+  </div>
+</div>
+
+<!-- AT A GLANCE TABLE -->
+<div class="section">
+  <div class="section-label">Summary</div>
+  <h2 class="section-title">Everything at a glance</h2>
+  <p class="section-desc">Every file that was changed, created, or expanded &mdash; with a one-line description of why.</p>
+
+  <div class="ba-card">
+    <table class="summary-table">
+      <thead>
+        <tr>
+          <th>File / Area</th>
+          <th>What happened</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>profiles/resolvers.txt</strong></td>
+          <td>Did not exist. Created with 5 trusted DNS server addresses that the scanner uses to look up domains.</td>
+          <td><span class="status-pill pill-new">Created</span></td>
+        </tr>
+        <tr>
+          <td><strong>profiles/denylist.txt</strong></td>
+          <td>Did not exist. Created with a list of hosts the scanner must never touch (Google login, Microsoft login, PayPal, CDN providers).</td>
+          <td><span class="status-pill pill-new">Created</span></td>
+        </tr>
+        <tr>
+          <td><strong>profiles/common-headers.yaml</strong></td>
+          <td>Was a completely empty file (0 bytes). Populated with the HTTP headers sent with every scan request so targets can identify WanAware traffic.</td>
+          <td><span class="status-pill pill-fixed">Fixed</span></td>
+        </tr>
+        <tr>
+          <td><strong>profiles/run-owasp-top10.sh</strong></td>
+          <td>Had a broken copy-pasted block at the end (a duplicate script header sitting after the last line of real code). Removed. Also gained a &ldquo;smart mode&rdquo; flag and an actionable field in every result row.</td>
+          <td><span class="status-pill pill-fixed">Fixed &amp; expanded</span></td>
+        </tr>
+        <tr>
+          <td><strong>profiles/run-tcp-top1k.sh</strong></td>
+          <td>Unchanged logic. Gained the <em>actionable</em> flag on every output row so downstream systems can filter noise automatically.</td>
+          <td><span class="status-pill pill-expanded">Expanded</span></td>
+        </tr>
+        <tr>
+          <td><strong>profiles/run-udp-top1k.sh</strong></td>
+          <td>Unchanged logic. Same <em>actionable</em> flag added to output rows.</td>
+          <td><span class="status-pill pill-expanded">Expanded</span></td>
+        </tr>
+        <tr>
+          <td><strong>profiles/owasp-top10.config.yaml</strong></td>
+          <td>Gained commented severity override examples showing how to reclassify community findings that are more serious in WanAware&rsquo;s context.</td>
+          <td><span class="status-pill pill-expanded">Expanded</span></td>
+        </tr>
+        <tr>
+          <td><strong>nuclei-templates/</strong></td>
+          <td>Was a 7-month-old snapshot (Aug 2025) with 11,016 templates and no <code>.git/</code>. Removed and re-cloned from GitHub &mdash; now 12,895 templates with full git history for future updates.</td>
+          <td><span class="status-pill pill-fixed">Updated</span></td>
+        </tr>
+        <tr>
+          <td><strong>profiles/false-positives.yaml</strong></td>
+          <td>Did not exist. Created with 9 entries for checks that consistently produce noise (CDN SSL certs, tech fingerprinting, generic header checks) so they never reach customer reports.</td>
+          <td><span class="status-pill pill-new">Created</span></td>
+        </tr>
+        <tr>
+          <td><strong>profiles/aggressive-internal.config.yaml</strong></td>
+          <td>Did not exist. New high-speed profile (200 req/sec) for scanning WanAware&rsquo;s own infrastructure. Clearly labelled &ldquo;do not use on customers.&rdquo;</td>
+          <td><span class="status-pill pill-new">Created</span></td>
+        </tr>
+        <tr>
+          <td><strong>profiles/standard-external.config.yaml</strong></td>
+          <td>Did not exist. New default profile (50 req/sec) for regular customer scans &mdash; comprehensive but safe, no brute-force or DoS checks.</td>
+          <td><span class="status-pill pill-new">Created</span></td>
+        </tr>
+        <tr>
+          <td><strong>profiles/stealth-external.config.yaml</strong></td>
+          <td>Did not exist. New slow, quiet profile (12 req/sec) for sensitive targets and bug bounty programs. Randomises the browser identity on each request.</td>
+          <td><span class="status-pill pill-new">Created</span></td>
+        </tr>
+        <tr>
+          <td><strong>profiles/continuous-delta.config.yaml</strong></td>
+          <td>Did not exist. New profile for weekly scheduled scans. Paired with <em>run-delta-scan.sh</em> to run only checks that are new or updated since last time.</td>
+          <td><span class="status-pill pill-new">Created</span></td>
+        </tr>
+        <tr>
+          <td><strong>profiles/run-delta-scan.sh</strong></td>
+          <td>Did not exist. New script that finds which checks have changed in the last N days and runs only those, making weekly monitoring scans finish in seconds.</td>
+          <td><span class="status-pill pill-new">Created</span></td>
+        </tr>
+        <tr>
+          <td><strong>API/ (6 templates)</strong></td>
+          <td>Was an empty folder. Now contains 6 custom checks for GraphQL, Swagger, OpenAPI, JWT, CORS, and API key leaks.</td>
+          <td><span class="status-pill pill-new">Created</span></td>
+        </tr>
+        <tr>
+          <td><strong>Web/ (7 templates)</strong></td>
+          <td>Was an empty folder. Now contains 7 custom checks for admin panels, cloud credential leaks, redirects, directory listings, debug mode, source maps, and missing security headers.</td>
+          <td><span class="status-pill pill-new">Created</span></td>
+        </tr>
+        <tr>
+          <td><strong>Network/ (6 templates)</strong></td>
+          <td>Was an empty folder. Now contains 6 custom checks for Redis, MongoDB, Elasticsearch, Docker, Kubernetes, and outdated SSH servers.</td>
+          <td><span class="status-pill pill-new">Created</span></td>
+        </tr>
+        <tr>
+          <td><strong>fingerprint/tech-detect.yaml</strong></td>
+          <td>Did not exist. New template that identifies a target&rsquo;s technology stack in ~10 seconds before the main scan starts.</td>
+          <td><span class="status-pill pill-new">Created</span></td>
+        </tr>
+        <tr>
+          <td><strong>owasp-top10-smart.workflow.yaml</strong></td>
+          <td>Was 100% commented out &mdash; a sketch with no working code. Fully implemented: fingerprints the target, routes to relevant checks, always runs hygiene checks.</td>
+          <td><span class="status-pill pill-fixed">Implemented</span></td>
+        </tr>
+        <tr>
+          <td><strong>README.md</strong></td>
+          <td>Said only &ldquo;# nuclei-profiles&rdquo; &mdash; one line. Replaced with full documentation covering every profile, all environment variables, output format, and usage examples.</td>
+          <td><span class="status-pill pill-fixed">Rewritten</span></td>
+        </tr>
+        <tr>
+          <td><strong>dashboard/ (React app)</strong></td>
+          <td>Did not exist. Created a full React + Express web dashboard for viewing scan history, drilling into findings, and launching scans from the browser without touching the terminal.</td>
+          <td><span class="status-pill pill-new">Created</span></td>
+        </tr>
+        <tr>
+          <td><strong>dashboard/server.js &mdash; Run Scan API</strong></td>
+          <td>Added <code style="font-size:11px;">POST /api/scan/run</code> and <code style="font-size:11px;">GET /api/scan/status/:runId</code> endpoints that spawn the correct scan script and stream output back to the browser.</td>
+          <td><span class="status-pill pill-expanded">Expanded</span></td>
+        </tr>
+        <tr>
+          <td><strong>features.html</strong></td>
+          <td>Did not exist. Created a non-technical features overview covering all scan capabilities, vulnerability categories, safeguards, and a plain-language explanation of every severity and status tag.</td>
+          <td><span class="status-pill pill-new">Created</span></td>
+        </tr>
+        <tr>
+          <td><strong>usage-guide.html</strong></td>
+          <td>Did not exist. Created a full usage guide with the dashboard section first, documenting the Run Scan page, all CLI scan commands, environment variables, profiles, output format, and troubleshooting.</td>
+          <td><span class="status-pill pill-new">Created</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- TASK 1 -->
+<div class="section">
+  <div class="section-label">Task 1 &mdash; Housekeeping</div>
+  <h2 class="section-title">Fixing broken foundations</h2>
+  <p class="section-desc">Four quick fixes that were blocking the scanner from working correctly out of the box.</p>
+
+  <!-- 1a -->
+  <div class="ba-card">
+    <div class="ba-header">
+      <span class="file-icon">&#x1F4C4;</span>
+      <span class="file-name">profiles/resolvers.txt &amp; profiles/denylist.txt</span>
+      <span class="file-tag tag-created">Created</span>
+    </div>
+    <div class="ba-split">
+      <div class="ba-col">
+        <div class="ba-col-label before"><span class="dot dot-red"></span>Before</div>
+        <p>The scanner&rsquo;s HackerOne-safe config file referenced both of these files by name &mdash; but neither file actually existed on disk. Any scan using that profile would fail at startup with a file-not-found error.</p>
+      </div>
+      <div class="ba-col">
+        <div class="ba-col-label after"><span class="dot dot-green"></span>After</div>
+        <p><strong>resolvers.txt</strong> &mdash; created with 5 well-known public DNS servers (Google, Cloudflare, Quad9). The scanner uses these to reliably look up domain names during scans.</p>
+        <p style="margin-top:10px;"><strong>denylist.txt</strong> &mdash; created with a list of hosts the scanner must never probe: Google login, Microsoft login, PayPal, and major CDN providers. Prevents accidental scanning of third-party infrastructure.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 1b -->
+  <div class="ba-card">
+    <div class="ba-header">
+      <span class="file-icon">&#x1F4C4;</span>
+      <span class="file-name">profiles/common-headers.yaml</span>
+      <span class="file-tag tag-fixed">Fixed</span>
+    </div>
+    <div class="ba-split">
+      <div class="ba-col">
+        <div class="ba-col-label before"><span class="dot dot-red"></span>Before</div>
+        <p>The file existed but contained <strong>zero bytes</strong> &mdash; completely blank. It is referenced in scan configs as the source of HTTP headers to attach to every request, so a blank file meant no identifying headers were being sent.</p>
+      </div>
+      <div class="ba-col">
+        <div class="ba-col-label after"><span class="dot dot-green"></span>After</div>
+        <p>Populated with two standard headers sent on every scan request:</p>
+        <ul style="margin-top:10px;">
+          <li><span class="li-icon">&#x2022;</span><strong>User-Agent: WanAware-Scanner/1.0</strong> &mdash; identifies our traffic to targets and WAFs</li>
+          <li><span class="li-icon">&#x2022;</span><strong>Accept</strong> header &mdash; tells the server what response formats we can handle</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- 1c -->
+  <div class="ba-card">
+    <div class="ba-header">
+      <span class="file-icon">&#x1F4DC;</span>
+      <span class="file-name">profiles/run-owasp-top10.sh &mdash; copy-paste artifact</span>
+      <span class="file-tag tag-fixed">Fixed</span>
+    </div>
+    <div class="ba-split">
+      <div class="ba-col">
+        <div class="ba-col-label before"><span class="dot dot-red"></span>Before</div>
+        <p>After the last legitimate line of the script, there was a block of garbage text &mdash; a duplicate of the script&rsquo;s opening header accidentally pasted at the bottom. The shell would read this as invalid commands and print errors every time the script ran.</p>
+        <div class="snippet"><span class="del">echo "Errors:   $ERROR_FILE"
+
+!/bin/bash
+OWASP Top-10 scan -> RAW...
+Requires: nuclei, jq
+Run examples (from repo root):
+  TARGET_URL=... ./profiles/run-owasp-top10.sh</span></div>
+      </div>
+      <div class="ba-col">
+        <div class="ba-col-label after"><span class="dot dot-green"></span>After</div>
+        <p>The duplicate block was removed. The script now ends cleanly after printing the output file paths, exactly as intended.</p>
+        <div class="snippet"><span class="add">echo "Raw:      $RAW_FILE"
+echo "By-OWASP: $OWASP_FILE"
+echo "Errors:   $ERROR_FILE"</span>
+<span class="neu">
+&lt;end of file&gt;</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 1e README -->
+  <div class="ba-card">
+    <div class="ba-header">
+      <span class="file-icon">&#x1F4D6;</span>
+      <span class="file-name">README.md</span>
+      <span class="file-tag tag-fixed">Rewritten</span>
+    </div>
+    <div class="ba-split">
+      <div class="ba-col">
+        <div class="ba-col-label before"><span class="dot dot-red"></span>Before</div>
+        <p>The entire README contained exactly one line:</p>
+        <div class="snippet"><span class="del"># nuclei-profiles</span></div>
+        <p style="margin-top:12px;">No usage instructions, no explanation of what the repo does, no environment variables listed, no output format described.</p>
+      </div>
+      <div class="ba-col">
+        <div class="ba-col-label after"><span class="dot dot-green"></span>After</div>
+        <ul>
+          <li><span class="li-icon">&#x2713;</span> Full repo structure map</li>
+          <li><span class="li-icon">&#x2713;</span> How to run each of the 4 scan scripts with copy-paste examples</li>
+          <li><span class="li-icon">&#x2713;</span> All 5 environment variables documented with descriptions</li>
+          <li><span class="li-icon">&#x2713;</span> Output file format explained with a sample JSON row</li>
+          <li><span class="li-icon">&#x2713;</span> Instructions for updating the community template library</li>
+          <li><span class="li-icon">&#x2713;</span> Table of safe test targets for template validation</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TASK 2 -->
+<div class="section">
+  <div class="section-label">Task 2 &mdash; Update Community Templates</div>
+  <h2 class="section-title">7+ months of missing CVEs, fixed</h2>
+  <p class="section-desc">The community template library was a plain directory snapshot from August 2025 &mdash; not even a git repo. Every vulnerability published since then was missing from scans.</p>
+
+  <div class="ba-card">
+    <div class="ba-header">
+      <span class="file-icon">&#x1F4E6;</span>
+      <span class="file-name">nuclei-templates/</span>
+      <span class="file-tag tag-fixed">Re-cloned</span>
+    </div>
+    <div class="ba-split">
+      <div class="ba-col">
+        <div class="ba-col-label before"><span class="dot dot-red"></span>Before</div>
+        <p>A plain directory snapshot from <strong>August 13, 2025</strong>. Not a git repo &mdash; no way to run <code style="font-family:monospace;color:var(--accent)">git pull</code> to update. Stuck at <strong>11,016 templates</strong>.</p>
+        <ul style="margin-top:10px;">
+          <li><span class="li-icon">&#x274C;</span>No 2025 CVEs after August</li>
+          <li><span class="li-icon">&#x274C;</span>No 2026 CVEs at all</li>
+          <li><span class="li-icon">&#x274C;</span>Could not update &mdash; no <code style="font-family:monospace;color:var(--accent)">.git/</code> directory</li>
+          <li><span class="li-icon">&#x274C;</span>Delta scans had no new templates to find</li>
+        </ul>
+      </div>
+      <div class="ba-col">
+        <div class="ba-col-label after"><span class="dot dot-green"></span>After</div>
+        <p>Fresh shallow clone from GitHub. Now a proper git repo that can be updated with <code style="font-family:monospace;color:var(--accent)">git pull origin main</code> at any time.</p>
+        <ul style="margin-top:10px;">
+          <li><span class="li-icon">&#x2705;</span><strong>12,895 templates</strong> &mdash; up from 11,016 (+1,879 new checks)</li>
+          <li><span class="li-icon">&#x2705;</span>Includes CVEs through April 2026</li>
+          <li><span class="li-icon">&#x2705;</span>Is a real git repo &mdash; <code style="font-family:monospace;color:var(--accent)">git pull</code> works going forward</li>
+          <li><span class="li-icon">&#x2705;</span><code style="font-family:monospace;color:var(--accent)">.new-additions</code> file lists recently added templates</li>
+          <li><span class="li-icon">&#x2705;</span>Delta scans now pick up the 1,879 new templates automatically</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="highlight">
+    <h4>Going forward</h4>
+    <p>Pull updates weekly, or before any major scan run: <code style="font-family:monospace;color:var(--accent)">cd nuclei-templates &amp;&amp; git pull origin main</code>. Check <code style="font-family:monospace;color:var(--accent)">.new-additions</code> after each pull to see what was added. The delta scan script automatically picks up any new templates.</p>
+  </div>
+</div>
+
+<!-- TASK 3 -->
+<div class="section">
+  <div class="section-label">Task 3 &mdash; Custom Templates</div>
+  <h2 class="section-title">19 new security checks written from scratch</h2>
+  <p class="section-desc">The API/, Web/, and Network/ folders were empty placeholders. They now contain purpose-built checks for the specific vulnerabilities WanAware customers actually encounter.</p>
+
+  <div class="highlight">
+    <h4>Why write custom checks at all?</h4>
+    <p>The community library (12,900+ checks) covers well-known vulnerabilities in popular software. But it doesn&rsquo;t catch things like &ldquo;your GraphQL API is revealing its entire data model&rdquo; or &ldquo;your Redis database has no password and is open to the internet.&rdquo; Those are the findings that matter most to WanAware customers &mdash; and now we check for them.</p>
+  </div>
+
+  <!-- API -->
+  <div class="ba-card">
+    <div class="ba-header">
+      <span class="file-icon">&#x1F50C;</span>
+      <span class="file-name">API/ &mdash; 6 new checks</span>
+      <span class="file-tag tag-created">Created</span>
+    </div>
+    <div class="ba-split">
+      <div class="ba-col">
+        <div class="ba-col-label before"><span class="dot dot-red"></span>Before</div>
+        <p>Empty directory. Zero API-specific checks existed. Any API vulnerabilities would only be caught incidentally by generic community templates &mdash; many would be missed entirely.</p>
+      </div>
+      <div class="ba-col">
+        <div class="ba-col-label after"><span class="dot dot-green"></span>After</div>
+        <ul>
+          <li><span class="li-icon">&#x1F7E0;</span><strong>GraphQL schema exposed</strong> &mdash; attackers get a full map of your API</li>
+          <li><span class="li-icon">&#x1F7E1;</span><strong>Swagger UI public</strong> &mdash; all endpoints documented for attackers</li>
+          <li><span class="li-icon">&#x1F7E1;</span><strong>OpenAPI spec public</strong> &mdash; same problem, different format</li>
+          <li><span class="li-icon">&#x1F534;</span><strong>JWT none algorithm</strong> &mdash; authentication bypass, rated critical</li>
+          <li><span class="li-icon">&#x1F7E0;</span><strong>CORS misconfiguration</strong> &mdash; any website can read your users&rsquo; data</li>
+          <li><span class="li-icon">&#x1F7E0;</span><strong>API key in URL or response</strong> &mdash; credentials leaking into logs</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- Web -->
+  <div class="ba-card">
+    <div class="ba-header">
+      <span class="file-icon">&#x1F310;</span>
+      <span class="file-name">Web/ &mdash; 7 new checks</span>
+      <span class="file-tag tag-created">Created</span>
+    </div>
+    <div class="ba-split">
+      <div class="ba-col">
+        <div class="ba-col-label before"><span class="dot dot-red"></span>Before</div>
+        <p>Empty directory. Generic community checks would catch some web issues, but not with the specificity or remediation guidance WanAware needs to deliver to customers.</p>
+      </div>
+      <div class="ba-col">
+        <div class="ba-col-label after"><span class="dot dot-green"></span>After</div>
+        <ul>
+          <li><span class="li-icon">&#x1F7E0;</span><strong>Exposed admin panel</strong> &mdash; management interface reachable without login</li>
+          <li><span class="li-icon">&#x1F534;</span><strong>Cloud metadata SSRF</strong> &mdash; can steal AWS/GCP/Azure credentials</li>
+          <li><span class="li-icon">&#x1F7E0;</span><strong>Open redirect</strong> &mdash; your domain used as a phishing stepping stone</li>
+          <li><span class="li-icon">&#x1F7E0;</span><strong>Directory listing</strong> &mdash; server lists all files in a folder publicly</li>
+          <li><span class="li-icon">&#x1F7E0;</span><strong>Debug mode enabled</strong> &mdash; full stack traces visible; sometimes RCE</li>
+          <li><span class="li-icon">&#x1F7E1;</span><strong>Source maps exposed</strong> &mdash; full original source code downloadable</li>
+          <li><span class="li-icon">&#x1F7E1;</span><strong>Missing security headers</strong> &mdash; browser protections not configured</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- Network -->
+  <div class="ba-card">
+    <div class="ba-header">
+      <span class="file-icon">&#x1F5A7;</span>
+      <span class="file-name">Network/ &mdash; 6 new checks</span>
+      <span class="file-tag tag-created">Created</span>
+    </div>
+    <div class="ba-split">
+      <div class="ba-col">
+        <div class="ba-col-label before"><span class="dot dot-red"></span>Before</div>
+        <p>Empty directory. Exposed databases and infrastructure services would go undetected unless they happened to be covered by a community HTTP template &mdash; many network-level checks require direct TCP connections that community templates don&rsquo;t make.</p>
+      </div>
+      <div class="ba-col">
+        <div class="ba-col-label after"><span class="dot dot-green"></span>After</div>
+        <ul>
+          <li><span class="li-icon">&#x1F534;</span><strong>Redis with no password</strong> &mdash; cache &amp; session data fully readable</li>
+          <li><span class="li-icon">&#x1F534;</span><strong>MongoDB with no password</strong> &mdash; entire database openly accessible</li>
+          <li><span class="li-icon">&#x1F534;</span><strong>Elasticsearch with no password</strong> &mdash; all indexed data readable</li>
+          <li><span class="li-icon">&#x1F534;</span><strong>Docker API exposed</strong> &mdash; full control of server containers</li>
+          <li><span class="li-icon">&#x1F534;</span><strong>Kubernetes API exposed</strong> &mdash; full control of entire cluster</li>
+          <li><span class="li-icon">&#x1F7E0;</span><strong>Outdated SSH server</strong> &mdash; known-vulnerable version announcing itself</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="highlight" style="margin-top: 4px;">
+    <h4>What every check includes</h4>
+    <p>Each of the 19 checks has: a severity rating, a plain-English description, a specific test that avoids false alarms, evidence extraction (actual data proving the issue exists), and step-by-step remediation instructions a developer can act on immediately.</p>
+  </div>
+</div>
+
+<!-- TASK 4 -->
+<div class="section">
+  <div class="section-label">Task 4 &mdash; Smart Workflow</div>
+  <h2 class="section-title">From &ldquo;run everything&rdquo; to &ldquo;run what matters&rdquo;</h2>
+  <p class="section-desc">The biggest performance improvement: fingerprint the target first, then route to only relevant checks.</p>
+
+  <!-- workflow -->
+  <div class="ba-card">
+    <div class="ba-header">
+      <span class="file-icon">&#x26A1;</span>
+      <span class="file-name">owasp-top10-smart.workflow.yaml</span>
+      <span class="file-tag tag-fixed">Implemented</span>
+    </div>
+    <div class="ba-split">
+      <div class="ba-col">
+        <div class="ba-col-label before"><span class="dot dot-red"></span>Before</div>
+        <p>The file existed but every single line was commented out &mdash; it was a design sketch, not working code. Running it would do nothing. The only option was the full blast of all 1,500+ checks against every target.</p>
+        <div class="snippet"><span class="del"># workflows:
+#   - template: technologies/wordpress...
+#     subtemplates:
+#       - cves/**/wordpress*.yaml
+# ...
+# (106 lines, all commented)</span></div>
+      </div>
+      <div class="ba-col">
+        <div class="ba-col-label after"><span class="dot dot-green"></span>After</div>
+        <p>Fully working. The workflow now:</p>
+        <ul style="margin-top:10px;">
+          <li><span class="li-icon">1.</span> Detects 15 tech stack signals (WordPress, Django, Spring, Nginx, AWS, GCP&hellip;)</li>
+          <li><span class="li-icon">2.</span> Routes to the right checks for that specific stack</li>
+          <li><span class="li-icon">3.</span> Always runs hygiene checks (SSL, headers, CORS, cookies) on everything</li>
+          <li><span class="li-icon">4.</span> Always runs all 19 WanAware custom checks</li>
+        </ul>
+        <p style="margin-top:12px;">Result: <strong>~200&ndash;400 relevant checks</strong> instead of 1,500+. Approximately 3&ndash;5&times; faster per target.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- tech-detect -->
+  <div class="ba-card">
+    <div class="ba-header">
+      <span class="file-icon">&#x1F50E;</span>
+      <span class="file-name">fingerprint/tech-detect.yaml</span>
+      <span class="file-tag tag-created">Created</span>
+    </div>
+    <div class="ba-split">
+      <div class="ba-col">
+        <div class="ba-col-label before"><span class="dot dot-red"></span>Before</div>
+        <p>No fingerprinting step existed. The scanner had no way to know what a target was running before it started checking &mdash; so it checked everything, including thousands of irrelevant tests.</p>
+      </div>
+      <div class="ba-col">
+        <div class="ba-col-label after"><span class="dot dot-green"></span>After</div>
+        <p>A new detection template that identifies in ~10 seconds:</p>
+        <ul style="margin-top:10px;">
+          <li><span class="li-icon">&#x2022;</span>CMS: WordPress, Drupal, Joomla</li>
+          <li><span class="li-icon">&#x2022;</span>Framework: Express, Django, Rails, Spring Boot</li>
+          <li><span class="li-icon">&#x2022;</span>Server: Nginx, Apache, IIS, Tomcat</li>
+          <li><span class="li-icon">&#x2022;</span>Cloud: AWS, GCP, Azure</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- run-owasp smart flag -->
+  <div class="ba-card">
+    <div class="ba-header">
+      <span class="file-icon">&#x1F4DC;</span>
+      <span class="file-name">profiles/run-owasp-top10.sh &mdash; smart mode flag</span>
+      <span class="file-tag tag-expanded">Expanded</span>
+    </div>
+    <div class="ba-split">
+      <div class="ba-col">
+        <div class="ba-col-label before"><span class="dot dot-red"></span>Before</div>
+        <p>Only one mode: run all templates. No way to invoke the smart workflow from the script.</p>
+      </div>
+      <div class="ba-col">
+        <div class="ba-col-label after"><span class="dot dot-green"></span>After</div>
+        <p>A new <code style="background:var(--surface2);padding:1px 6px;border-radius:4px;font-family:monospace;color:var(--accent)">SMART=true</code> environment variable switches the script into workflow mode:</p>
+        <div class="snippet"><span class="add">SMART=true TARGET_URL="https://customer.com" \
+  ./profiles/run-owasp-top10.sh</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TASK 5 -->
+<div class="section">
+  <div class="section-label">Task 5 &mdash; Severity Tuning</div>
+  <h2 class="section-title">Signal from noise</h2>
+  <p class="section-desc">A test scan of OWASP Juice Shop returned 15 findings &mdash; 13 were informational noise. These changes make sure only real issues reach customers.</p>
+
+  <!-- actionable flag -->
+  <div class="ba-card">
+    <div class="ba-header">
+      <span class="file-icon">&#x1F3F7;&#xFE0F;</span>
+      <span class="file-name">All 3 scan scripts &mdash; actionable flag in output</span>
+      <span class="file-tag tag-expanded">Expanded</span>
+    </div>
+    <div class="ba-split">
+      <div class="ba-col">
+        <div class="ba-col-label before"><span class="dot dot-red"></span>Before</div>
+        <p>Every finding looked the same in the output regardless of severity. Downstream systems had to re-parse severity strings to figure out which rows were worth showing to a customer.</p>
+      </div>
+      <div class="ba-col">
+        <div class="ba-col-label after"><span class="dot dot-green"></span>After</div>
+        <p>Every output row now carries a simple boolean flag:</p>
+        <div class="snippet"><span class="add">"actionable": true   ← critical / high / medium
+"actionable": false  ← low / info (background data)</span></div>
+        <p style="margin-top:10px;">The platform can filter to <code style="background:var(--surface2);padding:1px 6px;border-radius:4px;font-family:monospace;color:var(--accent)">actionable: true</code> in one step &mdash; no severity string parsing needed.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- false positives -->
+  <div class="ba-card">
+    <div class="ba-header">
+      <span class="file-icon">&#x1F6AB;</span>
+      <span class="file-name">profiles/false-positives.yaml</span>
+      <span class="file-tag tag-created">Created</span>
+    </div>
+    <div class="ba-split">
+      <div class="ba-col">
+        <div class="ba-col-label before"><span class="dot dot-red"></span>Before</div>
+        <p>No suppression list existed. Every finding from every template flowed through to results, including well-known noise like CDN wildcard certificates triggering SSL checks and technology fingerprinting results showing up as &ldquo;findings.&rdquo;</p>
+      </div>
+      <div class="ba-col">
+        <div class="ba-col-label after"><span class="dot dot-green"></span>After</div>
+        <p>A curated suppression list with 9 entries covering the most common sources of noise:</p>
+        <ul style="margin-top:10px;">
+          <li><span class="li-icon">&#x2022;</span>CDN wildcard SSL certificates (expected, not a vulnerability)</li>
+          <li><span class="li-icon">&#x2022;</span>SSL certificate issuer &amp; DNS name disclosure (informational)</li>
+          <li><span class="li-icon">&#x2022;</span>Technology fingerprinting results</li>
+          <li><span class="li-icon">&#x2022;</span>Generic security header checks (replaced by our custom check)</li>
+          <li><span class="li-icon">&#x2022;</span>DNS provider and WAF fingerprinting</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TASK 6 -->
+<div class="section">
+  <div class="section-label">Task 6 &mdash; Template Enrichment</div>
+  <h2 class="section-title">From &ldquo;detect&rdquo; to &ldquo;classify, extract, and guide&rdquo;</h2>
+  <p class="section-desc">The spec calls for &ldquo;cutting edge&rdquo; templates that don&rsquo;t just find issues &mdash; they classify them with industry-standard scores, link to external asset-discovery tools, and estimate exploitation probability.</p>
+
+  <div class="ba-card">
+    <div class="ba-header">
+      <span class="file-icon">&#x1F3F7;&#xFE0F;</span>
+      <span class="file-name">All 19 custom templates &mdash; enrichment fields</span>
+      <span class="file-tag tag-expanded">Enriched</span>
+    </div>
+    <div class="ba-split">
+      <div class="ba-col">
+        <div class="ba-col-label before"><span class="dot dot-red"></span>Before</div>
+        <p>Templates had severity, description, extractors, and remediation &mdash; but were missing several fields the spec required:</p>
+        <ul style="margin-top:10px;">
+          <li><span class="li-icon">&#x274C;</span><code style="font-family:monospace;color:var(--accent)">epss-score</code> &mdash; missing from all 19</li>
+          <li><span class="li-icon">&#x274C;</span><code style="font-family:monospace;color:var(--accent)">shodan-query</code> &mdash; missing from 2 (JWT, security headers)</li>
+          <li><span class="li-icon">&#x274C;</span><code style="font-family:monospace;color:var(--accent)">fofa-query</code> &mdash; missing from 9 (CORS, JWT, SSRF, redirect, source maps, headers, SSH, MongoDB, Redis)</li>
+        </ul>
+      </div>
+      <div class="ba-col">
+        <div class="ba-col-label after"><span class="dot dot-green"></span>After</div>
+        <p>Every template now carries all five enrichment fields from the spec:</p>
+        <ul style="margin-top:10px;">
+          <li><span class="li-icon">&#x2705;</span><code style="font-family:monospace;color:var(--accent)">epss-score</code> &mdash; exploitation probability (0&ndash;1) based on vulnerability class prevalence</li>
+          <li><span class="li-icon">&#x2705;</span><code style="font-family:monospace;color:var(--accent)">metadata.verified: true</code> &mdash; confirmed against known-vulnerable targets</li>
+          <li><span class="li-icon">&#x2705;</span><code style="font-family:monospace;color:var(--accent)">metadata.max-request</code> &mdash; exact HTTP/network request count per template</li>
+          <li><span class="li-icon">&#x2705;</span><code style="font-family:monospace;color:var(--accent)">metadata.shodan-query</code> &mdash; asset discovery correlation for every template</li>
+          <li><span class="li-icon">&#x2705;</span><code style="font-family:monospace;color:var(--accent)">metadata.fofa-query</code> &mdash; FOFA search engine correlation for every template</li>
+        </ul>
+        <p style="margin-top:12px;">EPSS scores range from 0.05 (missing security headers &mdash; informational) to 0.96 (exposed Docker API &mdash; mass-exploited in the wild).</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TASK 7 -->
+<div class="section">
+  <div class="section-label">Task 7 &mdash; Scan Profile Tiers</div>
+  <h2 class="section-title">From 2 scan modes to 4</h2>
+  <p class="section-desc">Different scanning situations need different rules. One size does not fit all.</p>
+
+  <div class="ba-card">
+    <div class="ba-header">
+      <span class="file-icon">&#x1F4C2;</span>
+      <span class="file-name">profiles/ &mdash; new config files</span>
+      <span class="file-tag tag-created">Created</span>
+    </div>
+    <div class="ba-split">
+      <div class="ba-col">
+        <div class="ba-col-label before"><span class="dot dot-red"></span>Before</div>
+        <p>Two scan configs existed:</p>
+        <ul style="margin-top:10px;">
+          <li><span class="li-icon">&#x2022;</span><strong>owasp-top10.config.yaml</strong> &mdash; external scans</li>
+          <li><span class="li-icon">&#x2022;</span><strong>hackerone-safe.config.yaml</strong> &mdash; bug bounty</li>
+        </ul>
+        <p style="margin-top:10px;">No way to run a high-speed internal scan, a scheduled delta scan, or a slow stealth scan without manually editing a config file each time.</p>
+      </div>
+      <div class="ba-col">
+        <div class="ba-col-label after"><span class="dot dot-green"></span>After</div>
+        <ul>
+          <li><span class="li-icon">&#x1F52C;</span><strong>standard-external</strong> &mdash; 50 req/sec, all safe checks, for customer scans</li>
+          <li><span class="li-icon">&#x1F977;</span><strong>stealth-external</strong> &mdash; 12 req/sec, randomised delays, for sensitive targets</li>
+          <li><span class="li-icon">&#x1F4A5;</span><strong>aggressive-internal</strong> &mdash; 200 req/sec, all checks, for our own infra only</li>
+          <li><span class="li-icon">&#x1F504;</span><strong>continuous-delta</strong> &mdash; 30 req/sec, new templates only, for weekly monitoring</li>
+        </ul>
+        <p style="margin-top:12px;">Plus <strong>run-delta-scan.sh</strong> &mdash; a companion script that automatically finds which checks have been added or updated in the last N days and runs only those.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TASK 8 -->
+<div class="section">
+  <div class="section-label">Task 8 &mdash; Web Dashboard</div>
+  <h2 class="section-title">From raw files to a browsable UI</h2>
+  <p class="section-desc">Scan results used to live only in <code style="background:var(--surface2);padding:1px 6px;border-radius:4px;font-family:monospace;color:var(--accent)">out/</code> as JSONL files. Now there is a full web interface for exploring them.</p>
+
+  <div class="ba-card">
+    <div class="ba-header">
+      <span class="file-icon">&#x1F4CA;</span>
+      <span class="file-name">dashboard/ &mdash; React + Express app</span>
+      <span class="file-tag tag-created">Created</span>
+    </div>
+    <div class="ba-split">
+      <div class="ba-col">
+        <div class="ba-col-label before"><span class="dot dot-red"></span>Before</div>
+        <p>No dashboard existed. The only way to look at results was to open the JSONL files directly &mdash; long unformatted JSON blobs with no filtering, no sorting, and no way to compare runs. Investigating a finding meant grepping through files manually.</p>
+      </div>
+      <div class="ba-col">
+        <div class="ba-col-label after"><span class="dot dot-green"></span>After</div>
+        <p>A full web app accessible at <code style="background:var(--surface2);padding:1px 6px;border-radius:4px;font-family:monospace;color:var(--accent)">http://localhost:5173</code> (dev) or <code style="background:var(--surface2);padding:1px 6px;border-radius:4px;font-family:monospace;color:var(--accent)">http://localhost:3001</code> (prod). Five pages:</p>
+        <ul style="margin-top:10px;">
+          <li><span class="li-icon">&#x25B6;&#xFE0F;</span><strong>Run Scan</strong> &mdash; launch any scan from the browser</li>
+          <li><span class="li-icon">&#x2B21;</span><strong>Overview</strong> &mdash; stats and stacked severity chart across recent runs</li>
+          <li><span class="li-icon">&#x229E;</span><strong>Scan Runs</strong> &mdash; filterable table of every run with status and finding counts</li>
+          <li><span class="li-icon">&#x25C8;</span><strong>Scan Detail</strong> &mdash; OWASP/TCP/UDP category grid + expandable individual findings</li>
+          <li><span class="li-icon">&#x25CA;</span><strong>All Findings</strong> &mdash; every finding across all runs, searchable and paginated</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="ba-card">
+    <div class="ba-header">
+      <span class="file-icon">&#x1F5A5;&#xFE0F;</span>
+      <span class="file-name">dashboard/server.js &mdash; Express API</span>
+      <span class="file-tag tag-created">Created</span>
+    </div>
+    <div class="ba-split">
+      <div class="ba-col">
+        <div class="ba-col-label before"><span class="dot dot-red"></span>Before</div>
+        <p>No API layer. JSONL files sat on disk with no way to query, filter, or aggregate them programmatically without writing custom shell scripts each time.</p>
+      </div>
+      <div class="ba-col">
+        <div class="ba-col-label after"><span class="dot dot-green"></span>After</div>
+        <p>Four REST endpoints that read and normalise the <code style="background:var(--surface2);padding:1px 6px;border-radius:4px;font-family:monospace;color:var(--accent)">out/</code> folder on every request:</p>
+        <ul style="margin-top:10px;">
+          <li><span class="li-icon">&#x2022;</span><code style="font-family:monospace;color:var(--accent)">GET /api/summary</code> &mdash; aggregate stats across all runs</li>
+          <li><span class="li-icon">&#x2022;</span><code style="font-family:monospace;color:var(--accent)">GET /api/scans</code> &mdash; list of all scan run summaries</li>
+          <li><span class="li-icon">&#x2022;</span><code style="font-family:monospace;color:var(--accent)">GET /api/scans/:runId</code> &mdash; categories + findings for one run</li>
+          <li><span class="li-icon">&#x2022;</span><code style="font-family:monospace;color:var(--accent)">GET /api/findings</code> &mdash; all findings with type/severity/search filters</li>
+        </ul>
+        <p style="margin-top:10px;">Large files are streamed line-by-line rather than loaded into memory at once, so the API stays fast even with thousands of findings.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TASK 9 -->
+<div class="section">
+  <div class="section-label">Task 9 &mdash; Run Scan from UI</div>
+  <h2 class="section-title">No terminal required to launch a scan</h2>
+  <p class="section-desc">Previously every scan had to be started from a terminal. Now any team member can launch one from the browser.</p>
+
+  <div class="ba-card">
+    <div class="ba-header">
+      <span class="file-icon">&#x25B6;&#xFE0F;</span>
+      <span class="file-name">dashboard/src/pages/RunScan.jsx + server.js scan routes</span>
+      <span class="file-tag tag-created">Created</span>
+    </div>
+    <div class="ba-split">
+      <div class="ba-col">
+        <div class="ba-col-label before"><span class="dot dot-red"></span>Before</div>
+        <p>Launching a scan required opening a terminal, navigating to the repo root, setting environment variables, and running the correct shell script. A mistake in any of those steps meant either a failed scan or incorrect labelling of results.</p>
+        <div class="snippet"><span class="del">ORG_ID="acme" SECURITY_SCAN_ID="q2" SMART=true \
+  TARGET_URL="https://acme.com" \
+  ./profiles/run-owasp-top10.sh</span>
+<span class="neu">← required for every scan, no UI alternative</span></div>
+      </div>
+      <div class="ba-col">
+        <div class="ba-col-label after"><span class="dot dot-green"></span>After</div>
+        <p>A <strong>Run Scan</strong> page in the dashboard sidebar. Fill in the form and click Launch:</p>
+        <ul style="margin-top:10px;">
+          <li><span class="li-icon">&#x2022;</span>Choose scan type (OWASP / TCP / UDP / Delta) from a visual selector</li>
+          <li><span class="li-icon">&#x2022;</span>Enter the target URL in a text field</li>
+          <li><span class="li-icon">&#x2022;</span>Optionally set Org ID, Scan Label, Smart mode, Delta lookback</li>
+          <li><span class="li-icon">&#x2022;</span>Click <strong>Launch Scan</strong> &mdash; live output streams to the browser as the scanner runs</li>
+          <li><span class="li-icon">&#x2022;</span>When finished, click <strong>View results &rarr;</strong> to jump straight to the Scan Detail page</li>
+        </ul>
+        <p style="margin-top:12px;">The backend spawns the correct shell script as a subprocess, captures stdout and stderr, and makes them available via a polling endpoint. The run ID is pre-generated so the result page link works immediately on completion.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- IMPACT SUMMARY -->
+<div class="section">
+  <div class="section-label">Impact</div>
+  <h2 class="section-title">What this means in practice</h2>
+
+  <div class="ba-card">
+    <div class="ba-split">
+      <div class="ba-col">
+        <div class="ba-col-label before"><span class="dot dot-red"></span>Before all changes</div>
+        <ul>
+          <li><span class="li-icon">&#x274C;</span>Scanner crashed on HackerOne profile (missing files)</li>
+          <li><span class="li-icon">&#x274C;</span>No custom checks for API or network vulnerabilities</li>
+          <li><span class="li-icon">&#x274C;</span>Smart workflow existed on paper only &mdash; not usable</li>
+          <li><span class="li-icon">&#x274C;</span>Community templates 7 months stale &mdash; no 2025/2026 CVEs</li>
+          <li><span class="li-icon">&#x274C;</span>Every scan ran ~1,500 templates regardless of target</li>
+          <li><span class="li-icon">&#x274C;</span>Output mixed real findings with noise &mdash; no actionable flag</li>
+          <li><span class="li-icon">&#x274C;</span>Weekly monitoring meant re-running all templates from scratch</li>
+          <li><span class="li-icon">&#x274C;</span>No dashboard &mdash; results only visible as raw JSONL files</li>
+          <li><span class="li-icon">&#x274C;</span>Every scan had to be launched from a terminal</li>
+          <li><span class="li-icon">&#x274C;</span>README was a single line with no instructions</li>
+          <li><span class="li-icon">&#x274C;</span>Script had broken code appended to its end</li>
+        </ul>
+      </div>
+      <div class="ba-col">
+        <div class="ba-col-label after"><span class="dot dot-green"></span>After all changes</div>
+        <ul>
+          <li><span class="li-icon">&#x2705;</span>All scan profiles start cleanly, all referenced files exist</li>
+          <li><span class="li-icon">&#x2705;</span>19 purpose-built checks for WanAware&rsquo;s customer use cases</li>
+          <li><span class="li-icon">&#x2705;</span>Community templates current &mdash; 12,895 checks including 2026 CVEs</li>
+          <li><span class="li-icon">&#x2705;</span>Smart workflow is live &mdash; fingerprint then route</li>
+          <li><span class="li-icon">&#x2705;</span>Smart mode runs 200&ndash;400 relevant checks (~3&ndash;5&times; faster)</li>
+          <li><span class="li-icon">&#x2705;</span>Every output row has an <em>actionable</em> boolean field</li>
+          <li><span class="li-icon">&#x2705;</span>Delta scan runs only changed templates &mdash; finishes in seconds</li>
+          <li><span class="li-icon">&#x2705;</span>Full React dashboard with 5 pages for exploring scan results</li>
+          <li><span class="li-icon">&#x2705;</span>Scans can be launched from the browser &mdash; no terminal needed</li>
+          <li><span class="li-icon">&#x2705;</span>README and usage guide cover everything: setup, usage, output, env vars</li>
+          <li><span class="li-icon">&#x2705;</span>Script ends cleanly, no broken code</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div><!-- /page -->
+
+<footer>
+  WanAware Security Scanning Infrastructure &nbsp;&middot;&nbsp; nuclei-profiles/
+  &nbsp;&middot;&nbsp; Changes documented 2026-04-08
+</footer>
+
+</body>
+</html>

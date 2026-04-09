@@ -1,0 +1,83 @@
+id: wanaware-web-missing-security-headers
+
+info:
+  name: Missing HTTP Security Headers
+  author: wanaware
+  severity: low
+  description: |
+    One or more important HTTP security headers are absent from the server response.
+    Security headers instruct browsers on how to handle content, preventing common
+    client-side attacks. Missing headers increase exposure to clickjacking
+    (X-Frame-Options), MIME-sniffing attacks (X-Content-Type-Options), protocol
+    downgrade attacks (Strict-Transport-Security), and content injection
+    (Content-Security-Policy).
+  reference:
+    - https://owasp.org/www-project-secure-headers/
+  tags: headers,security-headers,misconfiguration,hygiene
+  classification:
+    cwe-id: CWE-693
+    cvss-metrics: CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:L/I:N/A:N
+    cvss-score: 4.3
+    epss-score: 0.05
+  metadata:
+    verified: true
+    max-request: 1
+    shodan-query: '-http.headers:"Strict-Transport-Security"'
+    fofa-query: 'header!="Strict-Transport-Security"'
+    remediation: |
+      Add these headers to all HTTP responses:
+      1. Strict-Transport-Security: max-age=31536000; includeSubDomains; preload
+      2. X-Frame-Options: DENY  (or SAMEORIGIN if framing by same origin is needed)
+      3. X-Content-Type-Options: nosniff
+      4. Content-Security-Policy: default-src 'self'; (tune to your app's needs)
+      In Nginx: add_header directives in server/location block.
+      In Apache: use Header set directives in VirtualHost or .htaccess.
+      In Express.js: use the `helmet` middleware package.
+
+http:
+  - method: GET
+    path:
+      - "{{BaseURL}}/"
+
+    matchers-condition: or
+    matchers:
+      - type: word
+        name: missing-hsts
+        words:
+          - "Strict-Transport-Security"
+        part: header
+        negative: true
+
+      - type: word
+        name: missing-xfo
+        words:
+          - "X-Frame-Options"
+        part: header
+        negative: true
+
+      - type: word
+        name: missing-xcto
+        words:
+          - "X-Content-Type-Options"
+        part: header
+        negative: true
+
+      - type: word
+        name: missing-csp
+        words:
+          - "Content-Security-Policy"
+        part: header
+        negative: true
+
+    extractors:
+      - type: kval
+        kval:
+          - Strict-Transport-Security
+          - X-Frame-Options
+          - X-Content-Type-Options
+          - Content-Security-Policy
+          - X-XSS-Protection
+          - Referrer-Policy
+          - Permissions-Policy
+        name: present-headers
+        part: header

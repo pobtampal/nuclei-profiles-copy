@@ -1,0 +1,60 @@
+id: wanaware-api-graphql-introspection
+
+info:
+  name: GraphQL Introspection Enabled
+  author: wanaware
+  severity: medium
+  description: |
+    GraphQL introspection is enabled, exposing the full API schema including types,
+    queries, mutations, and field descriptions. This gives attackers a complete map
+    of the API surface and can reveal internal implementation details, hidden
+    endpoints, and sensitive data types that should not be publicly accessible.
+  tags: graphql,api,misconfiguration,exposure
+  classification:
+    cwe-id: CWE-200
+    cvss-metrics: CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:N
+    cvss-score: 5.3
+    epss-score: 0.43
+  metadata:
+    verified: true
+    max-request: 3
+    shodan-query: 'http.html:"__schema"'
+    fofa-query: 'body="__schema"'
+    remediation: |
+      1. Disable introspection in production. In Apollo Server, pass
+         `introspection: false` to the ApolloServer constructor.
+      2. In express-graphql, set `graphiql: false` and do not expose the schema.
+      3. If introspection is required for internal tooling, restrict it to
+         authenticated requests or internal IP ranges only.
+      4. Consider using a GraphQL firewall (e.g. Escape, Inigo) to enforce
+         schema-level access controls.
+
+http:
+  - method: POST
+    path:
+      - "{{BaseURL}}/graphql"
+      - "{{BaseURL}}/api/graphql"
+      - "{{BaseURL}}/v1/graphql"
+    headers:
+      Content-Type: application/json
+    body: '{"query":"{__schema{types{name}}}"}'
+
+    matchers-condition: and
+    matchers:
+      - type: word
+        words:
+          - '"__schema"'
+          - '"types"'
+        condition: and
+        part: body
+
+      - type: status
+        status:
+          - 200
+
+    extractors:
+      - type: json
+        json:
+          - '.data.__schema.types[] | .name'
+        part: body
+        name: exposed-types

@@ -1,0 +1,986 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WanAware Scanner &mdash; Usage Guide</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:       #0f1117;
+      --surface:  #1a1d27;
+      --surface2: #22263a;
+      --border:   #2e3350;
+      --accent:   #4f8ef7;
+      --accent2:  #7c5cfc;
+      --green:    #3ecf8e;
+      --yellow:   #f5a623;
+      --red:      #f76f6f;
+      --text:     #e8eaf0;
+      --muted:    #7a7f9a;
+      --radius:   14px;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 16px;
+      line-height: 1.7;
+    }
+
+    /* ── Sidebar layout ── */
+    .shell { display: flex; min-height: 100vh; }
+
+    nav {
+      width: 240px;
+      flex-shrink: 0;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      padding: 32px 0;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+    }
+    .nav-logo {
+      display: flex; align-items: center; gap: 10px;
+      padding: 0 20px 28px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 20px;
+    }
+    .nav-logo-icon {
+      width: 34px; height: 34px; border-radius: 9px; flex-shrink: 0;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      display: flex; align-items: center; justify-content: center;
+      font-size: 17px;
+    }
+    .nav-logo-text { font-size: 14px; font-weight: 700; }
+
+    nav a {
+      display: block; padding: 7px 20px;
+      font-size: 13px; color: var(--muted);
+      text-decoration: none; border-left: 2px solid transparent;
+      transition: color .15s, border-color .15s;
+    }
+    nav a:hover { color: var(--text); }
+    nav a.active { color: var(--accent); border-left-color: var(--accent); }
+    .nav-group-label {
+      font-size: 10px; font-weight: 700; letter-spacing: 1.5px;
+      text-transform: uppercase; color: var(--muted);
+      padding: 16px 20px 6px;
+    }
+
+    main { flex: 1; padding: 56px 48px 100px; max-width: 820px; }
+
+    @media (max-width: 720px) {
+      nav { display: none; }
+      main { padding: 32px 20px 80px; }
+    }
+
+    /* ── Typography ── */
+    .page-header { margin-bottom: 52px; }
+    .page-header h1 {
+      font-size: clamp(24px, 4vw, 36px); font-weight: 800;
+      letter-spacing: -1px;
+      background: linear-gradient(135deg, #fff 30%, #a0b4ff);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 10px;
+    }
+    .page-header p { font-size: 16px; color: var(--muted); max-width: 540px; }
+
+    .section { margin-bottom: 64px; scroll-margin-top: 40px; }
+    .section-title {
+      font-size: 20px; font-weight: 800; letter-spacing: -0.3px;
+      margin-bottom: 6px;
+      display: flex; align-items: center; gap: 10px;
+    }
+    .section-title .s-icon { font-size: 20px; }
+    .section-sub { color: var(--muted); font-size: 14px; margin-bottom: 24px; }
+
+    h3 { font-size: 15px; font-weight: 700; margin-bottom: 6px; margin-top: 24px; }
+
+    p { font-size: 14px; color: var(--muted); margin-bottom: 12px; }
+    p:last-child { margin-bottom: 0; }
+
+    /* ── Code blocks ── */
+    .code-block {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 20px;
+      font-family: "SF Mono", "Fira Code", "Cascadia Code", monospace;
+      font-size: 13px;
+      line-height: 1.7;
+      white-space: pre;
+      overflow-x: auto;
+      margin: 14px 0;
+    }
+    .code-block .comment { color: var(--muted); }
+    .code-block .key    { color: var(--accent); }
+    .code-block .val    { color: var(--green); }
+    .code-block .flag   { color: var(--yellow); }
+
+    .inline-code {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 1px 7px;
+      font-family: "SF Mono", "Fira Code", monospace;
+      font-size: 12px;
+      color: var(--accent);
+    }
+
+    /* ── Cards ── */
+    .card-row { display: grid; gap: 12px; margin: 16px 0; }
+    .card-row.cols2 { grid-template-columns: 1fr 1fr; }
+    @media (max-width: 560px) { .card-row.cols2 { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 22px;
+    }
+    .card .c-icon { font-size: 22px; margin-bottom: 10px; display: block; }
+    .card h4 { font-size: 14px; font-weight: 700; margin-bottom: 6px; }
+    .card p  { font-size: 13px; }
+
+    /* ── Var table ── */
+    .var-table { width: 100%; border-collapse: collapse; margin: 16px 0; }
+    .var-table th {
+      text-align: left; font-size: 11px; font-weight: 700;
+      letter-spacing: 1px; text-transform: uppercase;
+      color: var(--muted); padding: 8px 14px;
+      border-bottom: 1px solid var(--border);
+    }
+    .var-table td {
+      padding: 12px 14px; font-size: 13px;
+      border-bottom: 1px solid var(--border); vertical-align: top;
+    }
+    .var-table tr:last-child td { border-bottom: none; }
+    .var-table tr:hover td { background: var(--surface2); }
+    .var-name { font-family: "SF Mono","Fira Code",monospace; color: var(--accent); }
+    .var-req {
+      font-size: 11px; font-weight: 700; padding: 2px 8px;
+      border-radius: 100px; white-space: nowrap;
+    }
+    .req-yes { background: rgba(245,166,35,.15); color: var(--yellow); border: 1px solid rgba(245,166,35,.3); }
+    .req-no  { background: rgba(122,127,154,.15); color: var(--muted);  border: 1px solid rgba(122,127,154,.3); }
+
+    /* ── Profile cards ── */
+    .profile-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+    .profile-header {
+      display: flex; align-items: center; gap: 14px;
+      padding: 16px 22px; border-bottom: 1px solid var(--border);
+    }
+    .profile-emoji { font-size: 24px; }
+    .profile-name  { font-size: 15px; font-weight: 700; }
+    .profile-speed {
+      margin-left: auto; font-size: 11px; font-weight: 700;
+      padding: 3px 10px; border-radius: 100px;
+    }
+    .sp-fast   { background: rgba(247,111,111,.15); color: var(--red);    border: 1px solid rgba(247,111,111,.3); }
+    .sp-normal { background: rgba(79,142,247,.15);  color: var(--accent); border: 1px solid rgba(79,142,247,.3); }
+    .sp-slow   { background: rgba(245,166,35,.15);  color: var(--yellow); border: 1px solid rgba(245,166,35,.3); }
+    .sp-delta  { background: rgba(62,207,142,.15);  color: var(--green);  border: 1px solid rgba(62,207,142,.3); }
+    .profile-body { padding: 16px 22px; }
+    .profile-body p { font-size: 13px; margin-bottom: 10px; }
+    .profile-cmd {
+      background: var(--surface2); border: 1px solid var(--border);
+      border-radius: 8px; padding: 10px 14px;
+      font-family: "SF Mono","Fira Code",monospace; font-size: 12px;
+      color: var(--green); white-space: pre-wrap;
+    }
+    .warn-tag {
+      display: inline-block; font-size: 11px; font-weight: 700;
+      padding: 2px 9px; border-radius: 100px;
+      background: rgba(247,111,111,.12); color: var(--red);
+      border: 1px solid rgba(247,111,111,.3); margin-left: 8px;
+    }
+
+    /* ── Output section ── */
+    .output-row {
+      display: flex; gap: 14px; align-items: flex-start;
+      padding: 14px 0; border-bottom: 1px solid var(--border);
+    }
+    .output-row:last-child { border-bottom: none; }
+    .output-icon { font-size: 22px; flex-shrink: 0; margin-top: 2px; }
+    .output-file { font-family: "SF Mono","Fira Code",monospace; font-size: 12px; color: var(--accent); }
+    .output-desc { font-size: 13px; color: var(--muted); margin-top: 2px; }
+
+    /* ── Checklist ── */
+    .checklist { list-style: none; margin: 14px 0; }
+    .checklist li {
+      display: flex; gap: 10px; align-items: flex-start;
+      font-size: 14px; color: var(--muted);
+      padding: 8px 0; border-bottom: 1px solid var(--border);
+    }
+    .checklist li:last-child { border-bottom: none; }
+    .check-icon { flex-shrink: 0; font-size: 16px; margin-top: 1px; }
+
+    /* ── Troubleshoot ── */
+    .trouble-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 20px;
+      margin-bottom: 10px;
+    }
+    .trouble-q { font-size: 14px; font-weight: 700; margin-bottom: 6px; display: flex; gap: 8px; align-items: flex-start; }
+    .trouble-a { font-size: 13px; color: var(--muted); }
+
+    /* ── Callout ── */
+    .callout {
+      border-radius: var(--radius); padding: 18px 22px; margin: 18px 0;
+      border-left: 3px solid;
+    }
+    .callout.tip    { background: rgba(79,142,247,.07);  border-color: var(--accent); }
+    .callout.warn   { background: rgba(245,166,35,.07);  border-color: var(--yellow); }
+    .callout.danger { background: rgba(247,111,111,.07); border-color: var(--red); }
+    .callout-label  { font-size: 11px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 4px; }
+    .callout.tip    .callout-label { color: var(--accent); }
+    .callout.warn   .callout-label { color: var(--yellow); }
+    .callout.danger .callout-label { color: var(--red); }
+    .callout p { font-size: 13px; }
+
+    /* ── Divider ── */
+    hr { border: none; border-top: 1px solid var(--border); margin: 40px 0; }
+
+    /* ── Footer ── */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 28px 0 0;
+      font-size: 12px; color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+<div class="shell">
+
+<!-- ── Sidebar nav ── -->
+<nav>
+  <div class="nav-logo">
+    <div class="nav-logo-icon">&#x1F6E1;&#xFE0F;</div>
+    <span class="nav-logo-text">WanAware Scanner</span>
+  </div>
+
+  <div class="nav-group-label">Dashboard</div>
+  <a href="#dashboard">Setup &amp; launch</a>
+  <a href="#runscan">Run Scan page</a>
+  <a href="#dashpages">Dashboard pages</a>
+
+  <div class="nav-group-label">Getting started (CLI)</div>
+  <a href="#prereqs">Before you begin</a>
+  <a href="#concepts">Key concepts</a>
+
+  <div class="nav-group-label">Running scans (CLI)</div>
+  <a href="#owasp">OWASP scan</a>
+  <a href="#tcp">TCP port scan</a>
+  <a href="#udp">UDP port scan</a>
+  <a href="#delta">Weekly delta scan</a>
+  <a href="#smart">Smart mode</a>
+
+  <div class="nav-group-label">Configuration</div>
+  <a href="#vars">Environment variables</a>
+  <a href="#profiles">Scan profiles</a>
+  <a href="#targets">Target lists</a>
+
+  <div class="nav-group-label">Results</div>
+  <a href="#output">Output files</a>
+  <a href="#severity">Severity ratings</a>
+
+  <div class="nav-group-label">Maintenance</div>
+  <a href="#updates">Updating templates</a>
+  <a href="#trouble">Troubleshooting</a>
+</nav>
+
+<!-- ── Main content ── -->
+<main>
+
+  <div class="page-header">
+    <h1>Usage Guide</h1>
+    <p>Launch scans from the dashboard UI or the command line, and explore results &mdash; no technical background required.</p>
+  </div>
+
+  <!-- ═══════════ DASHBOARD ═══════════ -->
+  <div class="section" id="dashboard">
+    <div class="section-title"><span class="s-icon">&#x1F4CA;</span> React dashboard</div>
+    <div class="section-sub">An interactive web UI for launching scans and exploring results &mdash; no terminal needed once it&rsquo;s running.</div>
+
+    <h3>Step 1 &mdash; Install Node.js (once)</h3>
+    <p>The dashboard is built with React. Node.js must be installed to run it.</p>
+    <div class="code-block"><span class="comment"># Check whether Node is already installed</span>
+<span class="key">node</span> --version    <span class="comment"># should print v18 or higher</span>
+
+<span class="comment"># Not installed? Install via Homebrew (Mac)</span>
+<span class="key">brew</span> install node</div>
+
+    <h3>Step 2 &mdash; Install dashboard dependencies (once)</h3>
+    <div class="code-block"><span class="key">cd</span> dashboard
+<span class="key">npm install</span></div>
+    <p>This downloads React, the charting library, and the Express server. Only needed once &mdash; running it again won&rsquo;t hurt.</p>
+
+    <h3>Step 3 &mdash; Start the dashboard</h3>
+    <div class="code-block"><span class="comment"># From inside the dashboard/ folder:</span>
+<span class="key">npm run dev</span></div>
+
+    <p>Two servers start:</p>
+    <div class="code-block"><span class="comment"># React UI (frontend) — open this in your browser:</span>
+<span class="val">http://localhost:5173</span>
+
+<span class="comment"># Express API (reads out/ folder) — runs in background:</span>
+<span class="val">http://localhost:3001</span></div>
+
+    <div class="callout tip">
+      <div class="callout-label">&#x1F4A1; After running a scan</div>
+      <p>Just refresh the browser tab. The dashboard re-reads the <span class="inline-code">out/</span> folder on every page load &mdash; no restart required. New scan runs appear automatically.</p>
+    </div>
+
+    <h3>Production mode (optional)</h3>
+    <p>To run as a single server without the Vite dev tool &mdash; useful for running on a shared internal host:</p>
+    <div class="code-block"><span class="comment"># Build the frontend once</span>
+<span class="key">npm run build</span>
+
+<span class="comment"># Start the single Express server (serves UI + API on port 3001)</span>
+<span class="key">npm start</span>
+
+<span class="comment"># Open in browser</span>
+open http://localhost:3001</div>
+
+    <div class="callout tip">
+      <div class="callout-label">&#x1F4A1; Custom out/ location</div>
+      <p>By default the API reads from <span class="inline-code">../out/</span> relative to the dashboard folder. To point it elsewhere, set <span class="inline-code">OUT_DIR</span> before starting:</p>
+    </div>
+    <div class="code-block"><span class="key">OUT_DIR</span>=<span class="val">"/path/to/other/out"</span> <span class="key">npm start</span></div>
+  </div>
+
+  <!-- ═══════════ RUN SCAN PAGE ═══════════ -->
+  <div class="section" id="runscan">
+    <div class="section-title"><span class="s-icon">&#x25B6;&#xFE0F;</span> Run Scan page</div>
+    <div class="section-sub">Launch any scan directly from the browser &mdash; no terminal required. Click <strong>Run Scan</strong> in the sidebar to open it.</div>
+
+    <h3>How to run a scan from the UI</h3>
+    <ul class="checklist">
+      <li><span class="check-icon">1&#xFE0F;&#x20E3;</span>Choose a <strong>Scan Type</strong>: OWASP Top 10, TCP Ports, UDP Ports, or Delta</li>
+      <li><span class="check-icon">2&#xFE0F;&#x20E3;</span>Enter the <strong>Target URL</strong> &mdash; the site or IP to scan</li>
+      <li><span class="check-icon">3&#xFE0F;&#x20E3;</span>Optionally fill in <strong>Org ID</strong> and <strong>Scan Label</strong> to tag the results</li>
+      <li><span class="check-icon">4&#xFE0F;&#x20E3;</span>Click <strong>Launch Scan</strong></li>
+      <li><span class="check-icon">5&#xFE0F;&#x20E3;</span>Watch the live output panel on the right as the scanner runs</li>
+      <li><span class="check-icon">6&#xFE0F;&#x20E3;</span>When it finishes, click <strong>View results &rarr;</strong> to open the Scan Detail page</li>
+    </ul>
+
+    <h3>Scan type options</h3>
+    <div class="card-row cols2">
+      <div class="card">
+        <span class="c-icon">&#x1F50D;</span>
+        <h4>OWASP Top 10</h4>
+        <p>Full web application check across all 10 OWASP categories. Check <strong>Smart mode</strong> to fingerprint the target first and run 3&ndash;5&times; faster.</p>
+      </div>
+      <div class="card">
+        <span class="c-icon">&#x1F5A7;</span>
+        <h4>TCP / UDP Ports</h4>
+        <p>Maps open network ports. Use TCP for most targets. UDP is slower but catches services that TCP scans miss (DNS, SNMP, NTP).</p>
+      </div>
+      <div class="card">
+        <span class="c-icon">&#x1F504;</span>
+        <h4>Delta</h4>
+        <p>Runs only checks that are new or recently updated. Use the <strong>Delta lookback</strong> field to control how many days back to look (default: 7).</p>
+      </div>
+      <div class="card">
+        <span class="c-icon">&#x26A1;</span>
+        <h4>Smart mode (OWASP only)</h4>
+        <p>A checkbox that appears when OWASP is selected. Fingerprints the target first, then routes only relevant templates &mdash; dramatically faster on unfamiliar targets.</p>
+      </div>
+    </div>
+
+    <h3>Live output</h3>
+    <p>Once launched, a log panel appears on the right side of the page. It streams the scanner&rsquo;s output line by line and auto-scrolls as new lines arrive. The status badge at the top of the panel shows <strong>running</strong>, <strong>complete</strong>, or <strong>error</strong>.</p>
+
+    <div class="callout tip">
+      <div class="callout-label">&#x1F4A1; View results link</div>
+      <p>When the scan finishes successfully, a <strong>View results &rarr;</strong> link appears in the log panel header. Click it to jump straight to the Scan Detail page for that run.</p>
+    </div>
+
+    <div class="callout warn">
+      <div class="callout-label">&#x26A0;&#xFE0F; One target at a time</div>
+      <p>The Run Scan page accepts a single URL. To scan a list of targets at once, use the CLI scripts with a <span class="inline-code">TARGETS_FILE</span> instead. See the <a href="#targets">Target lists</a> section.</p>
+    </div>
+  </div>
+
+  <!-- ═══════════ DASHBOARD PAGES ═══════════ -->
+  <div class="section" id="dashpages">
+    <div class="section-title"><span class="s-icon">&#x1F5BC;&#xFE0F;</span> Dashboard pages</div>
+    <div class="section-sub">Everything else the dashboard shows once scans have run.</div>
+
+    <div class="card-row cols2">
+      <div class="card">
+        <span class="c-icon">&#x25B6;&#xFE0F;</span>
+        <h4>Run Scan</h4>
+        <p>Launch a scan from the browser. Choose scan type, enter a target, and watch live output. When done, jump straight to the results.</p>
+      </div>
+      <div class="card">
+        <span class="c-icon">&#x2B21;</span>
+        <h4>Overview</h4>
+        <p>At-a-glance stats: total runs, open findings, severity counts. Includes a stacked bar chart showing how severity has changed across your most recent runs.</p>
+      </div>
+      <div class="card">
+        <span class="c-icon">&#x229E;</span>
+        <h4>Scan Runs</h4>
+        <p>Table of every run in <span class="inline-code">out/</span>. Filter by scan type (OWASP / TCP / UDP / Delta) or search by run ID. Click any run to drill in.</p>
+      </div>
+      <div class="card">
+        <span class="c-icon">&#x25C8;</span>
+        <h4>Scan Detail</h4>
+        <p>For a single run: shows the category pass/fail grid (e.g. all 10 OWASP categories), then every individual finding with expandable description, CWE, CVSS score, and evidence.</p>
+      </div>
+      <div class="card">
+        <span class="c-icon">&#x25CA;</span>
+        <h4>All Findings</h4>
+        <p>Every finding across all runs in one searchable, paginated table. Filter by severity, scan type, or free-text search across title, target, and template ID.</p>
+      </div>
+    </div>
+
+    <h3>Navigating the UI</h3>
+    <p>The left sidebar is always visible. The typical flow after a scan run is:</p>
+    <ul class="checklist">
+      <li><span class="check-icon">1&#xFE0F;&#x20E3;</span><strong>Overview</strong> &mdash; glance at the severity chart to see if anything new stands out</li>
+      <li><span class="check-icon">2&#xFE0F;&#x20E3;</span><strong>Scan Runs</strong> &mdash; find the run you just completed at the top of the table (sorted newest first)</li>
+      <li><span class="check-icon">3&#xFE0F;&#x20E3;</span><strong>Scan Detail</strong> &mdash; click the run row to open it; review the category pass/fail grid, then scroll down to individual findings</li>
+      <li><span class="check-icon">4&#xFE0F;&#x20E3;</span><strong>All Findings</strong> &mdash; use this when you want to search or filter across every run at once</li>
+    </ul>
+
+    <h3>Filtering and searching</h3>
+    <p>The <strong>Scan Runs</strong> page has a scan type filter and a free-text search box. The <strong>All Findings</strong> page adds a severity filter on top of that. Use the search box to find a specific host, template ID, or keyword in a finding title.</p>
+    <div class="code-block"><span class="comment"># Example: find all "cors" findings across every scan</span>
+Search box: cors
+
+<span class="comment"># Example: show only critical and high findings from OWASP runs</span>
+Scan type: OWASP   Severity: Critical / High</div>
+
+    <div class="callout tip">
+      <div class="callout-label">&#x1F4A1; Actionable filter</div>
+      <p>The <strong>All Findings</strong> table has an <strong>Actionable</strong> toggle. Turn it on to hide info- and low-severity rows and focus only on medium, high, and critical findings.</p>
+    </div>
+
+    <h3>Interacting with findings</h3>
+    <p>Click any row in a findings table to expand it. The detail panel shows:</p>
+    <ul class="checklist">
+      <li><span class="check-icon">&#x1F4CB;</span>Full description of what was detected and why it matters</li>
+      <li><span class="check-icon">&#x1F4CB;</span>CWE classification and CVSS score (where available)</li>
+      <li><span class="check-icon">&#x1F4CB;</span>The exact URL or host that triggered the finding</li>
+      <li><span class="check-icon">&#x1F4CB;</span>Evidence extracted from the response (e.g. certificates, URLs, tokens)</li>
+    </ul>
+  </div>
+
+  <!-- ═══════════ BEFORE YOU BEGIN ═══════════ -->
+  <div class="section" id="prereqs">
+    <div class="section-title"><span class="s-icon">&#x2705;</span> Before you begin</div>
+    <div class="section-sub">Two tools must be installed on your machine. Check by opening Terminal and running these commands.</div>
+
+    <h3>Check if nuclei is installed</h3>
+    <div class="code-block"><span class="key">nuclei</span> -version</div>
+    <p>You should see a version number like <span class="inline-code">nuclei v3.x.x</span>. If you see &ldquo;command not found&rdquo;:</p>
+    <div class="code-block"><span class="comment"># Install via Homebrew (Mac)</span>
+<span class="key">brew</span> install nuclei</div>
+
+    <h3>Check if jq is installed</h3>
+    <div class="code-block"><span class="key">jq</span> --version</div>
+    <p>You should see <span class="inline-code">jq-1.x</span>. If not:</p>
+    <div class="code-block"><span class="key">brew</span> install jq</div>
+
+    <div class="callout tip">
+      <div class="callout-label">&#x1F4A1; Tip</div>
+      <p>You only need to install these once. After that, all four scan scripts work without any additional setup.</p>
+    </div>
+  </div>
+
+  <!-- ═══════════ KEY CONCEPTS ═══════════ -->
+  <div class="section" id="concepts">
+    <div class="section-title"><span class="s-icon">&#x1F4A1;</span> Key concepts</div>
+    <div class="section-sub">Three ideas you&rsquo;ll encounter throughout this guide.</div>
+
+    <div class="card-row cols2">
+      <div class="card">
+        <span class="c-icon">&#x1F3AF;</span>
+        <h4>Target</h4>
+        <p>The website or server being scanned. Either a single URL (e.g. <span class="inline-code">https://app.example.com</span>) or a text file listing many URLs, one per line.</p>
+      </div>
+      <div class="card">
+        <span class="c-icon">&#x1F4CB;</span>
+        <h4>Template</h4>
+        <p>A single security check. The scanner has 12,900+ community checks plus 19 WanAware custom checks. Each scan profile decides which ones to run.</p>
+      </div>
+      <div class="card">
+        <span class="c-icon">&#x1F4C2;</span>
+        <h4>Profile</h4>
+        <p>A configuration file that sets the scan speed, which checks to run, and which hosts to skip. Pick the right profile for the situation.</p>
+      </div>
+      <div class="card">
+        <span class="c-icon">&#x1F4CA;</span>
+        <h4>Output (JSONL)</h4>
+        <p>Results are saved as structured files in the <span class="inline-code">out/</span> folder. These feed directly into the WanAware database &mdash; one record per finding.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════ OWASP SCAN ═══════════ -->
+  <div class="section" id="owasp">
+    <div class="section-title"><span class="s-icon">&#x1F50D;</span> OWASP Top 10 scan</div>
+    <div class="section-sub">The main scan. Checks a target against the OWASP Top 10 &mdash; the industry-standard list of the most critical web security risks.</div>
+
+    <h3>Scan a single website</h3>
+    <div class="code-block"><span class="comment"># Basic scan — swap in the real URL</span>
+<span class="key">TARGET_URL</span>=<span class="val">"https://customer-site.com"</span> ./profiles/run-owasp-top10.sh</div>
+
+    <h3>Scan a list of websites</h3>
+    <div class="code-block"><span class="comment"># Add URLs to profiles/targets.txt, one per line, then:</span>
+<span class="key">TARGETS_FILE</span>=<span class="val">profiles/targets.txt</span> ./profiles/run-owasp-top10.sh</div>
+
+    <h3>Scan with customer details attached</h3>
+    <div class="code-block"><span class="comment"># Results will be labelled with the org and scan ID</span>
+<span class="key">ORG_ID</span>=<span class="val">"acme-corp"</span> \
+<span class="key">SECURITY_SCAN_ID</span>=<span class="val">"q2-audit"</span> \
+<span class="key">TARGET_URL</span>=<span class="val">"https://acme.com"</span> ./profiles/run-owasp-top10.sh</div>
+
+    <h3>Faster scan with smart routing</h3>
+    <div class="code-block"><span class="comment"># Fingerprints the target first, then runs only relevant checks</span>
+<span class="comment"># Typically 3-5x faster — recommended for large batches</span>
+<span class="key">SMART</span>=<span class="val">true</span> <span class="key">TARGET_URL</span>=<span class="val">"https://customer-site.com"</span> ./profiles/run-owasp-top10.sh</div>
+
+    <p>When the scan finishes, it prints three file paths showing where the results were saved.</p>
+  </div>
+
+  <!-- ═══════════ TCP SCAN ═══════════ -->
+  <div class="section" id="tcp">
+    <div class="section-title"><span class="s-icon">&#x1F5A7;</span> TCP port scan</div>
+    <div class="section-sub">Checks the 1,000 most common network ports for exposed services &mdash; databases, remote access tools, mail servers, and more.</div>
+
+    <div class="callout tip">
+      <div class="callout-label">&#x1F4A1; When to use</div>
+      <p>Use this when a customer wants to know what network services are visible from the internet. It goes deeper than the OWASP scan on infrastructure-level exposure.</p>
+    </div>
+
+    <div class="code-block"><span class="comment"># Scan a single IP or hostname</span>
+<span class="key">TARGET_URL</span>=<span class="val">"203.0.113.10"</span> ./profiles/run-tcp-top1k.sh
+
+<span class="comment"># Scan a list of IPs</span>
+<span class="key">TARGETS_FILE</span>=<span class="val">profiles/targets.txt</span> ./profiles/run-tcp-top1k.sh</div>
+  </div>
+
+  <!-- ═══════════ UDP SCAN ═══════════ -->
+  <div class="section" id="udp">
+    <div class="section-title"><span class="s-icon">&#x1F4E1;</span> UDP port scan</div>
+    <div class="section-sub">Checks common UDP services like DNS, SNMP, NTP, and DHCP. These are often overlooked but can expose serious vulnerabilities.</div>
+
+    <div class="code-block"><span class="comment"># Scan a single IP</span>
+<span class="key">TARGET_URL</span>=<span class="val">"192.168.1.50"</span> ./profiles/run-udp-top1k.sh
+
+<span class="comment"># Scan a list</span>
+<span class="key">TARGETS_FILE</span>=<span class="val">profiles/targets.txt</span> ./profiles/run-udp-top1k.sh</div>
+  </div>
+
+  <!-- ═══════════ DELTA SCAN ═══════════ -->
+  <div class="section" id="delta">
+    <div class="section-title"><span class="s-icon">&#x1F504;</span> Weekly delta scan</div>
+    <div class="section-sub">For scheduled monitoring. Runs only security checks that are new or updated since the last scan. Finishes in seconds instead of minutes.</div>
+
+    <div class="callout tip">
+      <div class="callout-label">&#x1F4A1; Why use delta scans?</div>
+      <p>New vulnerabilities are discovered every day. Instead of re-running all 12,900+ checks every week (slow), the delta scan only runs what&rsquo;s changed &mdash; typically 50&ndash;200 checks. Perfect for recurring monitoring of customer assets.</p>
+    </div>
+
+    <div class="code-block"><span class="comment"># Run a delta scan — checks modified in the last 7 days (default)</span>
+<span class="key">TARGET_URL</span>=<span class="val">"https://customer-site.com"</span> ./profiles/run-delta-scan.sh
+
+<span class="comment"># Change the lookback window (e.g. last 14 days)</span>
+<span class="key">DELTA_DAYS</span>=<span class="val">14</span> <span class="key">TARGET_URL</span>=<span class="val">"https://customer-site.com"</span> ./profiles/run-delta-scan.sh
+
+<span class="comment"># Scan a whole list</span>
+<span class="key">TARGETS_FILE</span>=<span class="val">profiles/targets.txt</span> ./profiles/run-delta-scan.sh</div>
+  </div>
+
+  <!-- ═══════════ SMART MODE ═══════════ -->
+  <div class="section" id="smart">
+    <div class="section-title"><span class="s-icon">&#x26A1;</span> Smart mode</div>
+    <div class="section-sub">An optional flag for the OWASP scan that makes it 3&ndash;5&times; faster by detecting the target&rsquo;s technology first.</div>
+
+    <p>Without smart mode, the scanner runs ~1,500 checks against every target &mdash; including checks for WordPress even if the site doesn&rsquo;t use WordPress, and Spring Boot checks even if the site is a Python app. Smart mode fixes this.</p>
+
+    <p>It works in two steps:</p>
+    <ul class="checklist">
+      <li><span class="check-icon">1&#xFE0F;&#x20E3;</span>Spends ~10 seconds identifying the technology stack (CMS, framework, server, cloud provider)</li>
+      <li><span class="check-icon">2&#xFE0F;&#x20E3;</span>Runs only the checks relevant to what it found, plus always-on basics like SSL and security headers</li>
+    </ul>
+
+    <div class="code-block"><span class="comment"># Add SMART=true before any OWASP scan command</span>
+<span class="key">SMART</span>=<span class="val">true</span> <span class="key">TARGET_URL</span>=<span class="val">"https://customer-site.com"</span> ./profiles/run-owasp-top10.sh
+
+<span class="comment"># Works with target lists too</span>
+<span class="key">SMART</span>=<span class="val">true</span> <span class="key">TARGETS_FILE</span>=<span class="val">profiles/targets.txt</span> ./profiles/run-owasp-top10.sh</div>
+
+    <div class="callout tip">
+      <div class="callout-label">&#x1F4A1; Recommendation</div>
+      <p>Use smart mode whenever scanning more than a handful of targets. For a single quick check, it doesn&rsquo;t make a noticeable difference. For 100+ assets, it saves significant time.</p>
+    </div>
+  </div>
+
+  <!-- ═══════════ ENVIRONMENT VARIABLES ═══════════ -->
+  <div class="section" id="vars">
+    <div class="section-title"><span class="s-icon">&#x2699;&#xFE0F;</span> Environment variables</div>
+    <div class="section-sub">All configuration is passed as variables before the script command &mdash; no config files to edit.</div>
+
+    <table class="var-table">
+      <thead>
+        <tr>
+          <th>Variable</th>
+          <th>What it does</th>
+          <th>Required?</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="var-name">TARGET_URL</td>
+          <td>The single URL or IP to scan. Use this <em>or</em> <span class="inline-code">TARGETS_FILE</span>, not both.</td>
+          <td><span class="var-req req-yes">One or other</span></td>
+        </tr>
+        <tr>
+          <td class="var-name">TARGETS_FILE</td>
+          <td>Path to a text file with one URL or IP per line. Use this <em>or</em> <span class="inline-code">TARGET_URL</span>, not both.</td>
+          <td><span class="var-req req-yes">One or other</span></td>
+        </tr>
+        <tr>
+          <td class="var-name">ORG_ID</td>
+          <td>Customer identifier attached to every row in the output. Defaults to <span class="inline-code">wanaware-local</span> if not set.</td>
+          <td><span class="var-req req-no">Optional</span></td>
+        </tr>
+        <tr>
+          <td class="var-name">SECURITY_SCAN_ID</td>
+          <td>A label for this scan type (e.g. <span class="inline-code">q2-audit</span>). Defaults to the profile name.</td>
+          <td><span class="var-req req-no">Optional</span></td>
+        </tr>
+        <tr>
+          <td class="var-name">SCAN_RUN_ID</td>
+          <td>Unique ID for this specific run. Auto-generated from the timestamp if not set.</td>
+          <td><span class="var-req req-no">Optional</span></td>
+        </tr>
+        <tr>
+          <td class="var-name">SMART</td>
+          <td>Set to <span class="inline-code">true</span> to enable smart routing on the OWASP scan. Defaults to <span class="inline-code">false</span>.</td>
+          <td><span class="var-req req-no">Optional</span></td>
+        </tr>
+        <tr>
+          <td class="var-name">DELTA_DAYS</td>
+          <td>How many days back to look for updated templates in the delta scan. Defaults to <span class="inline-code">7</span>.</td>
+          <td><span class="var-req req-no">Optional</span></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>Combining variables</h3>
+    <p>Stack as many as you need on a single line, separated by spaces:</p>
+    <div class="code-block"><span class="key">ORG_ID</span>=<span class="val">"acme"</span> <span class="key">SECURITY_SCAN_ID</span>=<span class="val">"q2"</span> <span class="key">SMART</span>=<span class="val">true</span> \
+  <span class="key">TARGET_URL</span>=<span class="val">"https://acme.com"</span> ./profiles/run-owasp-top10.sh</div>
+  </div>
+
+  <!-- ═══════════ SCAN PROFILES ═══════════ -->
+  <div class="section" id="profiles">
+    <div class="section-title"><span class="s-icon">&#x1F4C2;</span> Scan profiles</div>
+    <div class="section-sub">Profiles control scan speed, which checks run, and safety guardrails. The helper scripts pick their own profile automatically &mdash; but you can also call nuclei directly with any profile.</div>
+
+    <div class="profile-card">
+      <div class="profile-header">
+        <span class="profile-emoji">&#x1F52C;</span>
+        <div>
+          <div class="profile-name">Standard External</div>
+        </div>
+        <span class="profile-speed sp-normal">50 req / sec</span>
+      </div>
+      <div class="profile-body">
+        <p>The default for customer-facing scans. Comprehensive coverage of all OWASP Top 10 categories plus all WanAware custom checks. Brute-force and DoS-style checks are excluded so the scan never disrupts the target site.</p>
+        <div class="profile-cmd">nuclei -u https://customer.com -config profiles/standard-external.config.yaml</div>
+      </div>
+    </div>
+
+    <div class="profile-card">
+      <div class="profile-header">
+        <span class="profile-emoji">&#x1F977;</span>
+        <div>
+          <div class="profile-name">Stealth External</div>
+        </div>
+        <span class="profile-speed sp-slow">12 req / sec</span>
+      </div>
+      <div class="profile-body">
+        <p>For sensitive targets and bug bounty programs where low noise matters. Runs slowly with randomised delays between requests and a rotating browser identity. Only safe, read-only checks.</p>
+        <div class="profile-cmd">nuclei -u https://sensitive-target.com -config profiles/stealth-external.config.yaml</div>
+      </div>
+    </div>
+
+    <div class="profile-card">
+      <div class="profile-header">
+        <span class="profile-emoji">&#x1F4A5;</span>
+        <div>
+          <div class="profile-name">Aggressive Internal <span class="warn-tag">Internal only</span></div>
+        </div>
+        <span class="profile-speed sp-fast">200 req / sec</span>
+      </div>
+      <div class="profile-body">
+        <p>High-speed, all-checks-enabled profile for scanning WanAware&rsquo;s own infrastructure. <strong style="color:var(--red)">Never use against customer or external targets.</strong> Includes brute-force and fuzzing checks that could disrupt third-party services.</p>
+        <div class="profile-cmd">nuclei -u https://internal-app.corp -config profiles/aggressive-internal.config.yaml</div>
+      </div>
+    </div>
+
+    <div class="profile-card">
+      <div class="profile-header">
+        <span class="profile-emoji">&#x1F504;</span>
+        <div>
+          <div class="profile-name">Continuous Delta</div>
+        </div>
+        <span class="profile-speed sp-delta">30 req / sec</span>
+      </div>
+      <div class="profile-body">
+        <p>Used automatically by <span class="inline-code">run-delta-scan.sh</span>. Optimised for recurring monitoring &mdash; moderate speed, same safety rules as Standard External.</p>
+        <div class="profile-cmd"><span class="comment"># Use via the script, not directly:</span>
+TARGET_URL="https://customer.com" ./profiles/run-delta-scan.sh</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════ TARGET LISTS ═══════════ -->
+  <div class="section" id="targets">
+    <div class="section-title"><span class="s-icon">&#x1F4DD;</span> Target lists</div>
+    <div class="section-sub">Scanning multiple assets at once using a text file.</div>
+
+    <p>Create or edit <span class="inline-code">profiles/targets.txt</span>. Add one URL or IP per line:</p>
+    <div class="code-block"><span class="comment"># profiles/targets.txt</span>
+https://app.customer-one.com
+https://api.customer-one.com
+https://staging.customer-two.com
+203.0.113.45
+203.0.113.46</div>
+
+    <p>Then pass the file to any script:</p>
+    <div class="code-block"><span class="key">TARGETS_FILE</span>=<span class="val">profiles/targets.txt</span> ./profiles/run-owasp-top10.sh</div>
+
+    <div class="callout warn">
+      <div class="callout-label">&#x26A0;&#xFE0F; Scope check</div>
+      <p>Only add hosts that the customer has explicitly authorised for scanning. Do not add shared infrastructure, CDN origins, or third-party login providers &mdash; these are blocked by the deny list but good practice to exclude upfront.</p>
+    </div>
+  </div>
+
+  <!-- ═══════════ OUTPUT FILES ═══════════ -->
+  <div class="section" id="output">
+    <div class="section-title"><span class="s-icon">&#x1F4C4;</span> Output files</div>
+    <div class="section-sub">Every scan writes three files to the <span class="inline-code">out/</span> folder, named with the scan run ID and timestamp.</div>
+
+    <div class="output-row">
+      <div class="output-icon">&#x1F4C3;</div>
+      <div>
+        <div class="output-file">owasp-20260402-143000.raw.jsonl</div>
+        <div class="output-desc">Everything the scanner found &mdash; every template that matched, in full detail. This is the complete audit trail. One JSON record per line.</div>
+      </div>
+    </div>
+    <div class="output-row">
+      <div class="output-icon">&#x1F4CA;</div>
+      <div>
+        <div class="output-file">owasp-20260402-143000.by_owasp.jsonl</div>
+        <div class="output-desc">The summary that goes into the customer dashboard. Exactly 10 rows &mdash; one per OWASP category. Each row shows the worst finding in that category, or &ldquo;Passed&rdquo; if nothing was found.</div>
+      </div>
+    </div>
+    <div class="output-row">
+      <div class="output-icon">&#x1FAB5;</div>
+      <div>
+        <div class="output-file">owasp-20260402-143000.errors.log</div>
+        <div class="output-desc">Anything that went wrong: connection timeouts, unreachable hosts, scanner warnings. Used for troubleshooting only &mdash; not shown to customers.</div>
+      </div>
+    </div>
+
+    <h3>Understanding a result row</h3>
+    <p>The key fields in each output record:</p>
+    <div class="code-block">{
+  <span class="key">"organization_id"</span>:      <span class="val">"acme-corp"</span>,
+  <span class="key">"security_scan_id"</span>:     <span class="val">"q2-audit"</span>,
+  <span class="key">"owasp_category"</span>:       <span class="val">"A05: Security Misconfiguration"</span>,
+  <span class="key">"title"</span>:                <span class="val">"A05: Security Misconfiguration (2 findings)"</span>,
+  <span class="key">"severity"</span>:             <span class="val">"medium"</span>,
+  <span class="key">"actionable"</span>:           <span class="val">true</span>,      <span class="comment">← true = medium / high / critical</span>
+  <span class="key">"status"</span>:               <span class="val">"Open"</span>,    <span class="comment">← "Passed" means nothing found</span>
+  <span class="key">"nuclei_template_id"</span>:   <span class="val">"wanaware-api-cors-misconfiguration"</span>,
+  <span class="key">"evidence_ref"</span>:         <span class="val">"https://evil.example.com"</span>,
+  <span class="key">"target"</span>:               <span class="val">"https://acme.com/api"</span>
+}</div>
+  </div>
+
+  <!-- ═══════════ SEVERITY ═══════════ -->
+  <div class="section" id="severity">
+    <div class="section-title"><span class="s-icon">&#x1F6A8;</span> Severity ratings</div>
+    <div class="section-sub">Every finding is rated. Use this to decide what to fix first and what to schedule for later.</div>
+
+    <ul class="checklist">
+      <li>
+        <span class="check-icon">&#x1F534;</span>
+        <div>
+          <strong>Critical &mdash; fix immediately.</strong>
+          <div style="color:var(--muted);font-size:13px;">Risk of full data breach or server takeover right now. Examples: open database with no password, Docker API exposed, cloud credentials accessible.</div>
+        </div>
+      </li>
+      <li>
+        <span class="check-icon">&#x1F7E0;</span>
+        <div>
+          <strong>High &mdash; fix this week.</strong>
+          <div style="color:var(--muted);font-size:13px;">Serious gap that an attacker could exploit with moderate effort. Examples: debug mode on in production, API keys leaking in responses, severely outdated software versions.</div>
+        </div>
+      </li>
+      <li>
+        <span class="check-icon">&#x1F7E1;</span>
+        <div>
+          <strong>Medium &mdash; fix this sprint.</strong>
+          <div style="color:var(--muted);font-size:13px;">Real issue but harder to exploit directly. Examples: CORS misconfiguration, exposed admin login page, open redirect, missing security headers.</div>
+        </div>
+      </li>
+      <li>
+        <span class="check-icon">&#x1F7E2;</span>
+        <div>
+          <strong>Low &mdash; track and plan.</strong>
+          <div style="color:var(--muted);font-size:13px;">Minor exposure with limited direct impact. Examples: Swagger docs publicly accessible, JavaScript source maps available, slightly outdated SSH server version.</div>
+        </div>
+      </li>
+      <li>
+        <span class="check-icon">&#x26AA;</span>
+        <div>
+          <strong>Info &mdash; not shown to customers.</strong>
+          <div style="color:var(--muted);font-size:13px;">Informational background data, not a vulnerability. Tech fingerprinting, SSL certificate metadata, DNS configuration. Suppressed automatically.</div>
+        </div>
+      </li>
+    </ul>
+
+    <div class="callout tip">
+      <div class="callout-label">&#x1F4A1; The actionable flag</div>
+      <p>Every result row has <span class="inline-code">"actionable": true</span> or <span class="inline-code">false</span>. True means the severity is medium, high, or critical &mdash; something that warrants a customer conversation. False means info or low &mdash; background data kept in the records but not surfaced in dashboards.</p>
+    </div>
+  </div>
+
+  <!-- ═══════════ UPDATING TEMPLATES ═══════════ -->
+  <div class="section" id="updates">
+    <div class="section-title"><span class="s-icon">&#x1F4E6;</span> Updating templates</div>
+    <div class="section-sub">New security vulnerabilities are published every day. Pull updates before any major scan run.</div>
+
+    <h3>Update the community template library</h3>
+    <div class="code-block"><span class="comment"># Navigate into the templates folder and pull the latest</span>
+<span class="key">cd</span> nuclei-templates
+<span class="key">git pull</span> origin main
+<span class="key">cd</span> ..</div>
+
+    <p>After pulling, you can check what was added:</p>
+    <div class="code-block"><span class="key">cat</span> nuclei-templates/.new-additions | head -30</div>
+
+    <div class="callout tip">
+      <div class="callout-label">&#x1F4A1; Best practice</div>
+      <p>Pull updates weekly, or at minimum before any scan that will be delivered to a customer. The delta scan script automatically picks up any new templates added since last run.</p>
+    </div>
+
+    <div class="callout warn">
+      <div class="callout-label">&#x26A0;&#xFE0F; If git pull fails</div>
+      <p>The templates folder may be a plain directory snapshot rather than a git repo. Re-clone it:</p>
+    </div>
+    <div class="code-block"><span class="comment"># Remove the old snapshot and clone fresh</span>
+<span class="key">rm</span> -rf nuclei-templates/
+<span class="key">git clone</span> https://github.com/projectdiscovery/nuclei-templates.git</div>
+  </div>
+
+  <!-- ═══════════ TROUBLESHOOTING ═══════════ -->
+  <div class="section" id="trouble">
+    <div class="section-title"><span class="s-icon">&#x1F527;</span> Troubleshooting</div>
+    <div class="section-sub">The most common problems and how to fix them.</div>
+
+    <div class="trouble-item">
+      <div class="trouble-q">&#x274C; &ldquo;nuclei: command not found&rdquo; or &ldquo;jq: command not found&rdquo;</div>
+      <div class="trouble-a">The tool isn&rsquo;t installed. Run <span class="inline-code">brew install nuclei</span> or <span class="inline-code">brew install jq</span> in Terminal, then try again.</div>
+    </div>
+
+    <div class="trouble-item">
+      <div class="trouble-q">&#x274C; &ldquo;Provide TARGET_URL or TARGETS_FILE&rdquo;</div>
+      <div class="trouble-a">You ran the script without telling it what to scan. Make sure <span class="inline-code">TARGET_URL="..."</span> or <span class="inline-code">TARGETS_FILE=...</span> appears before the script name on the same line.</div>
+    </div>
+
+    <div class="trouble-item">
+      <div class="trouble-q">&#x274C; The output file is empty or the raw file has no findings</div>
+      <div class="trouble-a">Open the <span class="inline-code">.errors.log</span> file in the <span class="inline-code">out/</span> folder &mdash; it will usually say why. Common causes: the target is unreachable, the URL has a typo, or a firewall is blocking the scanner. Try adding <span class="inline-code">-v</span> at the end of the command for verbose output.</div>
+    </div>
+
+    <div class="trouble-item">
+      <div class="trouble-q">&#x274C; All 10 OWASP rows show &ldquo;Passed&rdquo;</div>
+      <div class="trouble-a">Either the target genuinely has no detectable issues (great!) or the templates didn&rsquo;t fire. Run with <span class="inline-code">-v</span> appended to see what the scanner is doing. Also check the errors log for connection failures.</div>
+    </div>
+
+    <div class="trouble-item">
+      <div class="trouble-q">&#x274C; The scan is very slow</div>
+      <div class="trouble-a">Enable smart mode (<span class="inline-code">SMART=true</span>) to cut the check count by 3&ndash;5x. For recurring monitoring, use the delta scan script instead of the full OWASP scan.</div>
+    </div>
+
+    <div class="trouble-item">
+      <div class="trouble-q">&#x274C; &ldquo;No templates modified in the last N days&rdquo; (delta scan)</div>
+      <div class="trouble-a">The community template library hasn&rsquo;t been updated recently. Run <span class="inline-code">cd nuclei-templates && git pull origin main</span> first, then re-run the delta scan.</div>
+    </div>
+
+    <div class="trouble-item">
+      <div class="trouble-q">&#x274C; Permission denied running the script</div>
+      <div class="trouble-a">The script isn&rsquo;t marked as executable. Run <span class="inline-code">chmod +x profiles/run-owasp-top10.sh</span> (substitute the correct script name) and try again.</div>
+    </div>
+
+    <div class="trouble-item">
+      <div class="trouble-q">&#x274C; Too many findings &mdash; hard to know what matters</div>
+      <div class="trouble-a">Filter results to rows where <span class="inline-code">"actionable": true</span> &mdash; these are the medium/high/critical findings that need attention. Info and low findings are automatically suppressed from customer-facing output.</div>
+    </div>
+
+    <div class="trouble-item">
+      <div class="trouble-q">&#x274C; &ldquo;npm: command not found&rdquo; or dashboard won&rsquo;t start</div>
+      <div class="trouble-a">Node.js isn&rsquo;t installed. Run <span class="inline-code">brew install node</span>, then <span class="inline-code">cd dashboard &amp;&amp; npm install</span>, and try <span class="inline-code">npm run dev</span> again.</div>
+    </div>
+
+    <div class="trouble-item">
+      <div class="trouble-q">&#x274C; Dashboard shows &ldquo;No scan runs found&rdquo;</div>
+      <div class="trouble-a">The dashboard reads <span class="inline-code">out/*.by_owasp.jsonl</span>, <span class="inline-code">*.by_tcp.jsonl</span>, <span class="inline-code">*.by_udp.jsonl</span>, and <span class="inline-code">*.by_delta.jsonl</span> files. Run a scan first, then refresh the browser. Make sure you&rsquo;re starting the dashboard from inside the <span class="inline-code">dashboard/</span> folder.</div>
+    </div>
+
+    <div class="trouble-item">
+      <div class="trouble-q">&#x274C; Port 5173 or 3001 is already in use</div>
+      <div class="trouble-a">Another process is using that port. Find and stop it: <span class="inline-code">lsof -ti:3001 | xargs kill</span> (swap in the port number). Then restart the dashboard.</div>
+    </div>
+
+    <div class="trouble-item">
+      <div class="trouble-q">&#x274C; Dashboard UI loads but all pages are blank or show a spinner forever</div>
+      <div class="trouble-a">The React frontend (port 5173) can&rsquo;t reach the API (port 3001). Make sure you started the dashboard with <span class="inline-code">npm run dev</span> from inside the <span class="inline-code">dashboard/</span> folder &mdash; that command starts <em>both</em> servers together. If you only ran <span class="inline-code">vite</span> directly, the API isn&rsquo;t running. Stop everything and use <span class="inline-code">npm run dev</span>.</div>
+    </div>
+
+    <div class="trouble-item">
+      <div class="trouble-q">&#x274C; Dashboard shows old results after a new scan</div>
+      <div class="trouble-a">Hard-refresh the browser tab (<span class="inline-code">Cmd+Shift+R</span> on Mac, <span class="inline-code">Ctrl+Shift+R</span> on Windows) to bypass the browser cache. The API re-reads the <span class="inline-code">out/</span> folder on every request, so no server restart is needed.</div>
+    </div>
+
+    <hr />
+
+    <div class="callout tip">
+      <div class="callout-label">&#x1F4A1; Still stuck?</div>
+      <p>Run the scan with <span class="inline-code">-v -debug</span> appended to the command. This makes the scanner print every request it sends and every response it receives, which usually pinpoints the problem quickly.</p>
+    </div>
+    <div class="code-block"><span class="comment"># Example: verbose debug output</span>
+<span class="key">TARGET_URL</span>=<span class="val">"https://customer-site.com"</span> ./profiles/run-owasp-top10.sh <span class="flag">-v -debug</span></div>
+  </div>
+
+  <footer>
+    WanAware Security Scanning &nbsp;&middot;&nbsp; nuclei-profiles/ &nbsp;&middot;&nbsp; Usage Guide
+  </footer>
+
+</main>
+</div>
+</body>
+</html>

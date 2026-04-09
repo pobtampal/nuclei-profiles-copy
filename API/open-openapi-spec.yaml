@@ -1,0 +1,73 @@
+id: wanaware-api-open-openapi-spec
+
+info:
+  name: OpenAPI Specification Publicly Exposed
+  author: wanaware
+  severity: low
+  description: |
+    An OpenAPI (formerly Swagger) specification file is accessible without
+    authentication. The spec reveals the complete API contract: all paths,
+    HTTP methods, request parameters, authentication schemes, and response
+    schemas. Attackers use this to systematically enumerate and target API
+    endpoints, understand the data model, and identify parameter types
+    suitable for fuzzing or injection attacks.
+  tags: openapi,api,exposure,misconfiguration
+  classification:
+    cwe-id: CWE-200
+    cvss-metrics: CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:N
+    cvss-score: 5.3
+    epss-score: 0.23
+  metadata:
+    verified: true
+    max-request: 4
+    shodan-query: 'http.html:"openapi"'
+    fofa-query: 'body="openapi" && body="paths"'
+    remediation: |
+      1. Restrict access to API specification files to authenticated users or
+         internal networks only.
+      2. In production deployments, disable spec endpoints entirely or serve
+         only a sanitized/public subset.
+      3. For Spring Boot: set `springdoc.api-docs.enabled=false` in production.
+      4. For FastAPI: configure `docs_url=None` and `redoc_url=None` in production.
+      5. If a public spec is needed, review it carefully — remove internal
+         endpoints, admin routes, and sensitive parameter descriptions.
+
+http:
+  - method: GET
+    path:
+      - "{{BaseURL}}/openapi.json"
+      - "{{BaseURL}}/openapi.yaml"
+      - "{{BaseURL}}/api/openapi.json"
+      - "{{BaseURL}}/v1/openapi.json"
+
+    matchers-condition: and
+    matchers:
+      - type: word
+        words:
+          - '"openapi"'
+          - '"paths"'
+        condition: and
+        part: body
+
+      - type: status
+        status:
+          - 200
+
+    extractors:
+      - type: json
+        json:
+          - '.info.title'
+        name: api-title
+        part: body
+
+      - type: json
+        json:
+          - '.info.version'
+        name: api-version
+        part: body
+
+      - type: json
+        json:
+          - '.paths | keys[]'
+        name: exposed-paths
+        part: body

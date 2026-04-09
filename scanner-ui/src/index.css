@@ -1,0 +1,79 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html, body, #root {
+    height: 100%;
+    background-color: #0f1117;
+    color: #e8eaf0;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  }
+
+  ::-webkit-scrollbar        { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track  { background: transparent; }
+  ::-webkit-scrollbar-thumb  { background: #2e3350; border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: #4f5580; }
+}
+
+@layer components {
+  /* Nav link */
+  .nav-link {
+    @apply flex items-center gap-3 px-4 py-2 text-sm text-wa-muted rounded-md
+           transition-colors hover:bg-wa-surface2 hover:text-white;
+  }
+  .nav-link.active {
+    @apply bg-wa-surface2 text-wa-accent border-l-2 border-wa-accent;
+  }
+
+  /* Card */
+  .card {
+    @apply bg-wa-surface border border-wa-border rounded-xl p-5;
+  }
+
+  /* Button variants */
+  .btn {
+    @apply inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium
+           transition-colors focus:outline-none focus:ring-2 focus:ring-offset-1
+           focus:ring-offset-wa-bg disabled:opacity-40 disabled:cursor-not-allowed;
+  }
+  .btn-primary {
+    @apply btn bg-wa-accent hover:bg-blue-500 text-white focus:ring-wa-accent;
+  }
+  .btn-danger {
+    @apply btn bg-red-600 hover:bg-red-500 text-white focus:ring-red-500;
+  }
+  .btn-ghost {
+    @apply btn bg-wa-surface2 hover:bg-wa-border text-wa-muted hover:text-white
+           border border-wa-border focus:ring-wa-border;
+  }
+
+  /* Form inputs */
+  .input {
+    @apply w-full bg-wa-surface2 border border-wa-border rounded-lg px-3 py-2
+           text-sm text-white placeholder-wa-muted
+           focus:outline-none focus:ring-2 focus:ring-wa-accent focus:border-transparent
+           transition-colors;
+  }
+  .label {
+    @apply block text-xs font-semibold uppercase tracking-wider text-wa-muted mb-1.5;
+  }
+
+  /* Table */
+  .data-table {
+    @apply w-full text-sm border-collapse;
+  }
+  .data-table th {
+    @apply text-left text-xs font-semibold uppercase tracking-wider text-wa-muted
+           px-4 py-3 bg-wa-surface2 border-b border-wa-border;
+  }
+  .data-table td {
+    @apply px-4 py-3 border-b border-wa-border/50 text-wa-muted align-top;
+  }
+  .data-table tr:last-child td {
+    @apply border-b-0;
+  }
+  .data-table tbody tr:hover td {
+    @apply bg-wa-surface2/50;
+  }
+}

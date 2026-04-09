@@ -1,0 +1,169 @@
+# hackerone-safe.config.yaml
+# Usage:
+#   nuclei -l ./targets.txt -config ./profiles/hackerone-safe.config.yaml
+#   nuclei -u https://target.example -config ./profiles/hackerone-safe.config.yaml
+#
+# Notes:
+#  - Keep targets.txt strictly within the program's "in-scope" assets.
+#  - This profile biases toward low-impact detections & exposures.
+#  - OAST/Interactsh, brute force, and DoS-like templates are disabled.
+#  - Headless is enabled for safe client-side checks (DOM-XSS detection, etc.),
+#    but payloads remain conservative and rate-limited.
+
+# =========================
+# TEMPLATE SOURCES (by goal)
+# =========================
+templates:
+
+  # --- Recon / Fingerprinting (lightweight, guides targeted scans) ---
+  - ../nuclei-templates/http/technologies            # tech stack fingerprint
+  - ../nuclei-templates/http/exposed-panels          # login/admin panels discovery
+  - ../nuclei-templates/http/exposures/headers       # security headers, info leaks
+  - ../nuclei-templates/http/exposures/files         # .env, backup files, configs
+  - ../nuclei-templates/http/exposures/tokens        # API keys, JWTs in responses
+  - ../nuclei-templates/http/exposures/directories   # open dirs (read-only checks)
+  - ../nuclei-templates/http/exposures/configs       # common framework/app configs
+  - ../nuclei-templates/http/exposures/source-code   # exposed source bits
+  - ../nuclei-templates/http/exposures/github-workflows
+  - ../nuclei-templates/http/exposures/git
+  - ../nuclei-templates/http/exposures/npm
+  - ../nuclei-templates/http/exposures/package
+  - ../nuclei-templates/http/misconfiguration/headers # CSP, HSTS gaps (informational)
+
+  # --- OWASP Top 10 (low-impact / read-only first) ---
+  # A01: Broken Access Control
+  - ../nuclei-templates/http/vulnerabilities/authorization
+  - ../nuclei-templates/http/vulnerabilities/idor
+  # A02: Cryptographic Failures
+  - ../nuclei-templates/http/misconfiguration/ssl
+  - ../nuclei-templates/ssl
+  - ../nuclei-templates/http/misconfiguration/hsts
+  - ../nuclei-templates/http/misconfiguration/cookies
+  # A03: Injection (conservative payloads only; excludes heavy fuzzers)
+  - ../nuclei-templates/http/vulnerabilities/sqli
+  - ../nuclei-templates/http/vulnerabilities/xss
+  - ../nuclei-templates/http/vulnerabilities/xxe
+  - ../nuclei-templates/http/vulnerabilities/xpath-injection
+  - ../nuclei-templates/http/vulnerabilities/ssti
+  - ../nuclei-templates/http/vulnerabilities/deserialization
+  # A04/A05: Insecure Design / Security Misconfiguration
+  - ../nuclei-templates/http/misconfiguration
+  - ../nuclei-templates/http/misconfiguration/business-logic
+  - ../nuclei-templates/http/default-logins              # use responsibly; see notes
+  - ../nuclei-templates/http/exposures/admin-panels
+  # A06: Vulnerable & Outdated Components (guided by /http/technologies)
+  - ../nuclei-templates/cves
+  # A07: Identification & Authentication Failures
+  - ../nuclei-templates/http/vulnerabilities/auth-bypass
+  - ../nuclei-templates/http/exposures/session
+  - ../nuclei-templates/http/misconfiguration/jwt
+  - ../nuclei-templates/http/exposures/oauth
+  # A08: Software & Data Integrity Failures
+  - ../nuclei-templates/http/misconfiguration/ci-cd
+  - ../nuclei-templates/http/exposures/ci
+  - ../nuclei-templates/http/exposures/configs
+  - ../nuclei-templates/http/exposures/package
+  - ../nuclei-templates/http/exposures/git
+  - ../nuclei-templates/http/exposures/npm
+  - ../nuclei-templates/http/exposures/github-workflows
+  # A09: Security Logging & Monitoring Failures (indirect signals)
+  - ../nuclei-templates/http/misconfiguration/rate-limit
+  # A10: SSRF (no OAST by default; safe server response heuristics only)
+  - ../nuclei-templates/http/vulnerabilities/ssrf
+
+  # --- Client-side (Headless) safe checks (DOM-XSS, clickjacking states, etc.) ---
+  - ../nuclei-templates/headless
+
+  # --- Common Web Vulns (low-risk families) ---
+  - ../nuclei-templates/http/vulnerabilities/open-redirect
+  - ../nuclei-templates/http/vulnerabilities/path-traversal
+  - ../nuclei-templates/http/vulnerabilities/lfi
+  - ../nuclei-templates/http/vulnerabilities/rce            # kept; many are passive/safe PoCs
+
+  # --- Optional curated workflows (if present in your template set) ---
+  - ../nuclei-templates/workflows/owasp-top-10.yaml
+  - ../nuclei-templates/workflows/cwe-top25.yaml
+
+# =========================
+# EXCLUSIONS (safety-first)
+# =========================
+exclude-templates:
+  # Avoid brute force & credential stuffing
+  - ../nuclei-templates/http/brute-force
+  - ../nuclei-templates/http/fuzzing
+  # Avoid DoS/Rate-abuse families
+  - ../nuclei-templates/**/dos*
+  - ../nuclei-templates/**/*-dos.yaml
+  # Avoid destructive file write/upload exploitation
+  - ../nuclei-templates/http/vulnerabilities/file-upload
+  # Avoid takeover checks that can alter state unless explicitly allowed
+  - ../nuclei-templates/http/takeovers/dns
+  - ../nuclei-templates/http/takeovers/*
+  # Avoid OAST/Interactsh-required checks by default (see OAST profile below)
+  - ../nuclei-templates/**/oast*
+  - ../nuclei-templates/**/dns/*oast*
+  - ../nuclei-templates/**/ssrf/*oast*
+
+# =========================
+# FILTERS
+# =========================
+tags:
+  - auth
+  - authorization
+  - default-login
+  - misconfig
+  - exposure
+  - leak
+  - ssl
+  - sqli
+  - xss
+  - ssti
+  - ssrf
+  - rce
+  - lfi
+  - path-traversal
+  - open-redirect
+  - ci-cd
+  - idor
+  - jwt
+  - oauth
+
+severity: ["info","low","medium","high","critical","unknown"]
+
+# =========================
+# RUNTIME (bug-bounty safe)
+# =========================
+# Throttle hard for public programs; raise slowly only if program allows
+rate-limit: 15          # RPS
+concurrency: 20
+retries: 1
+timeout: 12
+headless: true          # enable safe headless templates (DOM checks)
+markdown-export: ./out/h1-findings.md
+jsonl: true
+output: ./out/h1-findings.jsonl
+project: true
+no-color: true
+silent: true
+stats: true
+stats-interval: 5
+
+# Identify traffic clearly (helps triage & IR teams)
+header:
+  - "User-Agent: WanAware-H1-SafeScan/1.0"
+  - "X-Contact: info@wanaware.com"
+
+# =========================
+# DNS & Scope Hygiene
+# =========================
+resolvers: ./resolvers.txt        # curated & healthy resolvers
+denylist: ./denylist.txt          # global out-of-scope hosts (e.g., SSO IdPs, payment processors)
+exclude-hosts:                     # per-run exclusions (augment as needed)
+  - "accounts.google.com"
+  - "login.microsoftonline.com"
+  - "paypal.com"
+  - "*.gstatic.com"
+  - "*.doubleclick.net"
+  - "*.cloudfront.net"            # often shared/CDN; include only if out-of-scope
+  - "*.akamaihd.net"
+

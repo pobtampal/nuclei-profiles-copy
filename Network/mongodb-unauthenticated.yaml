@@ -1,0 +1,63 @@
+id: wanaware-network-mongodb-unauthenticated
+
+info:
+  name: MongoDB — Unauthenticated Access
+  author: wanaware
+  severity: critical
+  description: |
+    A MongoDB instance is accepting connections without authentication. Unauthenticated
+    MongoDB allows an attacker to list all databases, read and modify every collection,
+    drop databases, and exfiltrate the entire dataset. This vulnerability has been
+    exploited at massive scale in "MongoDB ransomware" campaigns where attackers
+    dump databases, wipe them, and demand payment for restoration.
+  reference:
+    - https://www.mongodb.com/docs/manual/security/
+    - https://www.shodan.io/report/nlrblgsl
+  tags: mongodb,network,unauthenticated,database
+  classification:
+    cwe-id: CWE-306
+    cvss-metrics: CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H
+    cvss-score: 9.8
+    epss-score: 0.94
+  metadata:
+    verified: true
+    max-request: 1
+    shodan-query: 'port:27017 "MongoDB"'
+    fofa-query: 'port="27017" && protocol="mongodb"'
+    remediation: |
+      1. Enable MongoDB authentication: set `security.authorization: enabled` in
+         mongod.conf and create admin users before restarting.
+      2. Bind MongoDB to 127.0.0.1 or private interfaces only:
+         `net.bindIp: 127.0.0.1` in mongod.conf.
+      3. Block port 27017 at the firewall/security group level for all external sources.
+      4. Enable TLS/SSL for all client connections.
+      5. Apply role-based access control (RBAC) with least-privilege roles.
+
+network:
+  - inputs:
+      # MongoDB wire protocol: OP_QUERY for isMaster on admin database
+      - data: "3a000000000000000000000000d407000000000000admin.$cmd\x00\x00\x00\x00\x00\xff\xff\xff\xff\x13\x00\x00\x00\x10isMaster\x00\x01\x00\x00\x00\x00"
+        type: hex
+    host:
+      - "{{Hostname}}"
+    port: "27017"
+    read-size: 2048
+
+    matchers:
+      - type: word
+        words:
+          - "ismaster"
+          - "isMaster"
+          - "maxBsonObjectSize"
+          - "MongoDB"
+        condition: or
+        part: raw
+
+    extractors:
+      - type: regex
+        regex:
+          - '"version"\s*:\s*"([0-9\.]+)"'
+          - 'maxWireVersion.*?(\d+)'
+        group: 1
+        name: mongodb-version
+        part: raw

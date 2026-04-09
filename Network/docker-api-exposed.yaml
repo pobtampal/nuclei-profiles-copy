@@ -1,0 +1,73 @@
+id: wanaware-network-docker-api-exposed
+
+info:
+  name: Docker API — Unauthenticated Remote Access
+  author: wanaware
+  severity: critical
+  description: |
+    The Docker daemon's REST API is exposed on an unprotected TCP port (2375 or 2376)
+    without authentication. An attacker with access to this port has full control of
+    the Docker daemon: they can list and inspect all containers, pull and run arbitrary
+    images, mount the host filesystem into a container to read/write host files, and
+    escape the container to achieve full host operating system compromise. This is a
+    direct path to root access on the host.
+  reference:
+    - https://docs.docker.com/engine/security/protect-access/
+    - https://www.shodan.io/report/lhb6VJfO
+  tags: docker,network,unauthenticated,rce,container
+  classification:
+    cwe-id: CWE-306
+    cvss-metrics: CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:C/C:H/I:H/A:H
+    cvss-score: 10.0
+    epss-score: 0.96
+  metadata:
+    verified: true
+    max-request: 2
+    shodan-query: 'port:2375 "Docker"'
+    fofa-query: 'port="2375" && body="ApiVersion"'
+    remediation: |
+      1. Never expose the Docker daemon on TCP without TLS client authentication.
+         Use Unix socket (/var/run/docker.sock) for local access only.
+      2. If remote access is required, configure TLS mutual authentication:
+         `--tlsverify --tlscacert --tlscert --tlskey` flags in dockerd.
+      3. Block ports 2375 and 2376 at the firewall/security group for all external IPs.
+      4. Use Docker contexts and SSH tunneling for remote management instead.
+      5. Audit all processes with access to /var/run/docker.sock.
+
+http:
+  - method: GET
+    path:
+      - "{{BaseURL}}:2375/version"
+      - "{{BaseURL}}:2376/version"
+
+    matchers-condition: and
+    matchers:
+      - type: word
+        words:
+          - '"ApiVersion"'
+          - '"Os"'
+        condition: and
+        part: body
+
+      - type: status
+        status:
+          - 200
+
+    extractors:
+      - type: json
+        json:
+          - '.Version'
+        name: docker-version
+        part: body
+
+      - type: json
+        json:
+          - '.Os'
+        name: host-os
+        part: body
+
+      - type: json
+        json:
+          - '.KernelVersion'
+        name: kernel-version
+        part: body

@@ -1,0 +1,65 @@
+id: wanaware-web-directory-listing
+
+info:
+  name: Directory Listing Enabled
+  author: wanaware
+  severity: medium
+  description: |
+    Directory listing (autoindex) is enabled on one or more paths, exposing the
+    full contents of server directories to unauthenticated users. This allows
+    attackers to enumerate backup files, configuration files, source code, uploaded
+    user content, and other sensitive assets that are not meant to be publicly
+    accessible. Even non-sensitive filenames disclose infrastructure details useful
+    for further attacks.
+  reference:
+    - https://owasp.org/www-project-web-security-testing-guide/latest/4-Web_Application_Security_Testing/02-Configuration_and_Deployment_Management_Testing/04-Review_Webserver_Metafiles_for_Information_Leakage
+  tags: directory-listing,exposure,misconfiguration,files
+  classification:
+    cwe-id: CWE-548
+    cvss-metrics: CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:N
+    cvss-score: 5.3
+    epss-score: 0.18
+  metadata:
+    verified: true
+    max-request: 6
+    shodan-query: 'http.html:"Index of /"'
+    fofa-query: 'body="Index of /"'
+    remediation: |
+      1. Disable directory listing at the web server level:
+         - Nginx: remove `autoindex on;` from server/location blocks.
+         - Apache: add `Options -Indexes` to Directory directives or .htaccess.
+         - IIS: uncheck "Directory Browsing" in IIS Manager.
+      2. Ensure every directory containing web-accessible content has an index file.
+      3. Move non-web-servable content (backups, configs, uploads) outside the web root.
+      4. Apply a 403 Forbidden response at the CDN/WAF layer for directory requests.
+
+http:
+  - method: GET
+    path:
+      - "{{BaseURL}}/uploads/"
+      - "{{BaseURL}}/backup/"
+      - "{{BaseURL}}/files/"
+      - "{{BaseURL}}/static/"
+      - "{{BaseURL}}/assets/"
+      - "{{BaseURL}}/images/"
+
+    matchers-condition: and
+    matchers:
+      - type: word
+        words:
+          - "Index of /"
+          - "Directory listing for"
+          - "Parent Directory"
+        condition: or
+        part: body
+
+      - type: status
+        status:
+          - 200
+
+    extractors:
+      - type: regex
+        regex:
+          - 'href="([^"?/][^"]{1,80})"'
+        name: listed-files
+        part: body

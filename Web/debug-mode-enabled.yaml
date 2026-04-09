@@ -1,0 +1,96 @@
+id: wanaware-web-debug-mode-enabled
+
+info:
+  name: Application Debug Mode Enabled
+  author: wanaware
+  severity: high
+  description: |
+    The application is running with debug mode enabled in a production-accessible
+    environment. Debug mode typically exposes full stack traces, source file paths,
+    local variable values, SQL queries, and sometimes an interactive console
+    (e.g. the Werkzeug debugger in Flask). This gives attackers detailed knowledge
+    of the application internals and, in some frameworks, remote code execution
+    capability through the interactive debugger without any credentials.
+  reference:
+    - https://flask.palletsprojects.com/en/2.3.x/debugging/
+    - https://docs.djangoproject.com/en/4.2/ref/settings/#debug
+  tags: debug,misconfiguration,exposure,rce,framework
+  classification:
+    cwe-id: CWE-94
+    cvss-metrics: CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H
+    cvss-score: 9.8
+    epss-score: 0.72
+  metadata:
+    verified: true
+    max-request: 4
+    shodan-query: 'http.html:"Traceback (most recent call last)"'
+    fofa-query: 'body="Traceback (most recent call last)"'
+    remediation: |
+      1. Set DEBUG=False in all production Django settings files.
+      2. For Flask: never run with app.run(debug=True) in production; use a WSGI
+         server (gunicorn, uWSGI) which ignores the debug flag.
+      3. For Rails: ensure config.consider_all_requests_local = false in production.rb.
+      4. For Spring Boot: set server.error.include-stacktrace=never in
+         application-production.properties.
+      5. Review deployment pipeline to prevent debug configurations from leaking
+         into production environments.
+
+http:
+  - method: GET
+    path:
+      - "{{BaseURL}}/"
+      - "{{BaseURL}}/nonexistent-path-trigger-error"
+      - "{{BaseURL}}/debug"
+      - "{{BaseURL}}/console"
+
+    matchers-condition: or
+    matchers:
+      # Django debug page
+      - type: word
+        words:
+          - "DEBUG = True"
+          - "OperationalError"
+          - "Django Version"
+          - "You're seeing this error because you have"
+        condition: or
+        part: body
+
+      # Flask/Werkzeug debug
+      - type: word
+        words:
+          - "Traceback (most recent call last)"
+          - "werkzeug.exceptions"
+          - "Werkzeug Debugger"
+          - "The debugger caught an exception"
+        condition: or
+        part: body
+
+      # Rails debug
+      - type: word
+        words:
+          - "ActionView::Template::Error"
+          - "Application Trace"
+          - "Framework Trace"
+        condition: or
+        part: body
+
+      # Spring Boot whitelabel error
+      - type: word
+        words:
+          - "Whitelabel Error Page"
+          - "java.lang.Exception"
+          - "org.springframework"
+        condition: or
+        part: body
+
+    extractors:
+      - type: regex
+        regex:
+          - 'Django Version:\s*([0-9\.]+)'
+          - 'Flask\s*([0-9\.]+)'
+          - 'Rails\s*([0-9\.]+)'
+          - 'Spring Boot\s*([0-9\.]+)'
+          - 'Python\s*([0-9\.]+)'
+        group: 1
+        name: framework-version
+        part: body

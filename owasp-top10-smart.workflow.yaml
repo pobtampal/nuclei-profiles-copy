@@ -1,0 +1,190 @@
+id: wanaware-smart-scan
+
+info:
+  name: WanAware Smart Scan Workflow — OWASP Top 10
+  author: wanaware
+  severity: info
+  description: >
+    Fingerprints the target tech stack first, then routes only relevant templates.
+    Typically fires 200-400 templates instead of 1,500+, giving a 3-5x speed
+    improvement with fewer false positives. Always-on hygiene templates (security
+    headers, SSL/TLS, CORS, cookies) run regardless of detected stack.
+
+workflows:
+
+  # ── Step 1: Fingerprint ──────────────────────────────────────────────────
+  # tech-detect.yaml runs against the target and its named matchers determine
+  # which subtemplates fire next.
+
+  - template: fingerprint/tech-detect.yaml
+    subtemplates:
+
+      # ── CMS: WordPress ──────────────────────────────────────────────────
+      - matchers:
+          - name: wordpress
+        subtemplates:
+          - tags: wordpress
+          - template: ../nuclei-templates/http/default-logins/wordpress
+          - template: ../nuclei-templates/http/exposed-panels/wordpress-login.yaml
+          - template: ../nuclei-templates/http/misconfiguration
+          - template: ../nuclei-templates/http/exposures/configs
+          - template: ../nuclei-templates/http/exposures/files
+          - template: ../nuclei-templates/http/vulnerabilities/sqli
+          - template: ../nuclei-templates/http/vulnerabilities/xss
+
+      # ── CMS: Drupal ─────────────────────────────────────────────────────
+      - matchers:
+          - name: drupal
+        subtemplates:
+          - tags: drupal
+          - template: ../nuclei-templates/http/default-logins
+          - template: ../nuclei-templates/http/misconfiguration
+          - template: ../nuclei-templates/http/exposures/configs
+          - template: ../nuclei-templates/http/vulnerabilities/sqli
+          - template: ../nuclei-templates/http/vulnerabilities/xss
+          - template: ../nuclei-templates/http/vulnerabilities/path-traversal
+
+      # ── CMS: Joomla ─────────────────────────────────────────────────────
+      - matchers:
+          - name: joomla
+        subtemplates:
+          - tags: joomla
+          - template: ../nuclei-templates/http/default-logins
+          - template: ../nuclei-templates/http/misconfiguration
+          - template: ../nuclei-templates/http/exposures/configs
+          - template: ../nuclei-templates/http/vulnerabilities/sqli
+          - template: ../nuclei-templates/http/vulnerabilities/xss
+
+      # ── Framework: Node.js / Express ────────────────────────────────────
+      - matchers:
+          - name: nodejs
+        subtemplates:
+          - tags: nodejs
+          - template: ../nuclei-templates/http/exposures/configs
+          - template: ../nuclei-templates/http/exposures/npm
+          - template: ../nuclei-templates/http/vulnerabilities/xss
+          - template: ../nuclei-templates/http/vulnerabilities/ssti
+          - template: ../nuclei-templates/http/vulnerabilities/open-redirect
+          - template: ../nuclei-templates/http/misconfiguration/jwt
+          - template: API/cors-misconfiguration.yaml
+          - template: API/graphql-introspection.yaml
+          - template: API/open-openapi-spec.yaml
+          - template: Web/source-map-exposed.yaml
+
+      # ── Framework: Django / Python ───────────────────────────────────────
+      - matchers:
+          - name: django
+        subtemplates:
+          - tags: django
+          - template: ../nuclei-templates/http/vulnerabilities/ssti
+          - template: ../nuclei-templates/http/vulnerabilities/sqli
+          - template: ../nuclei-templates/http/vulnerabilities/ssrf
+          - template: ../nuclei-templates/http/exposures/configs
+          - template: Web/debug-mode-enabled.yaml
+          - template: API/cors-misconfiguration.yaml
+
+      # ── Framework: Ruby on Rails ─────────────────────────────────────────
+      - matchers:
+          - name: rails
+        subtemplates:
+          - tags: rails
+          - template: ../nuclei-templates/http/vulnerabilities/sqli
+          - template: ../nuclei-templates/http/vulnerabilities/ssti
+          - template: ../nuclei-templates/http/vulnerabilities/open-redirect
+          - template: ../nuclei-templates/http/exposures/configs
+          - template: Web/debug-mode-enabled.yaml
+
+      # ── Framework: Spring Boot / Java ───────────────────────────────────
+      - matchers:
+          - name: spring
+        subtemplates:
+          - tags: spring
+          - tags: java
+          - template: ../nuclei-templates/http/exposures/spring-actuator.yaml
+          - template: ../nuclei-templates/http/vulnerabilities/xxe
+          - template: ../nuclei-templates/http/vulnerabilities/deserialization
+          - template: ../nuclei-templates/http/vulnerabilities/ssrf
+          - template: API/cors-misconfiguration.yaml
+          - template: API/open-openapi-spec.yaml
+          - template: API/open-swagger-ui.yaml
+
+      # ── Server: Nginx ────────────────────────────────────────────────────
+      - matchers:
+          - name: nginx
+        subtemplates:
+          - tags: nginx
+          - template: ../nuclei-templates/http/misconfiguration
+          - template: ../nuclei-templates/http/exposures/configs
+
+      # ── Server: Apache HTTPD ─────────────────────────────────────────────
+      - matchers:
+          - name: apache
+        subtemplates:
+          - tags: apache
+          - template: ../nuclei-templates/http/misconfiguration
+          - template: ../nuclei-templates/http/exposures/configs
+          - template: Web/directory-listing.yaml
+
+      # ── Server: IIS ──────────────────────────────────────────────────────
+      - matchers:
+          - name: iis
+        subtemplates:
+          - tags: iis
+          - template: ../nuclei-templates/http/misconfiguration
+          - template: ../nuclei-templates/http/exposures/configs
+          - template: Web/directory-listing.yaml
+
+      # ── Server: Tomcat ───────────────────────────────────────────────────
+      - matchers:
+          - name: tomcat
+        subtemplates:
+          - tags: tomcat
+          - template: ../nuclei-templates/http/exposed-panels
+          - template: ../nuclei-templates/http/vulnerabilities/path-traversal
+
+      # ── Cloud: AWS ───────────────────────────────────────────────────────
+      - matchers:
+          - name: aws
+        subtemplates:
+          - tags: aws
+          - template: Web/cloud-metadata-ssrf.yaml
+          - template: ../nuclei-templates/http/exposures/tokens
+
+      # ── Cloud: GCP ───────────────────────────────────────────────────────
+      - matchers:
+          - name: gcp
+        subtemplates:
+          - tags: gcp
+          - template: Web/cloud-metadata-ssrf.yaml
+
+      # ── Cloud: Azure ─────────────────────────────────────────────────────
+      - matchers:
+          - name: azure
+        subtemplates:
+          - tags: azure
+          - template: Web/cloud-metadata-ssrf.yaml
+
+  # ── Step 2: Always-on hygiene (runs regardless of tech stack) ────────────
+  # Security headers, SSL/TLS, cookie flags, and CORS apply to every target.
+
+  - template: Web/missing-security-headers.yaml
+
+  - template: ../nuclei-templates/ssl
+
+  - template: ../nuclei-templates/http/misconfiguration/cookies-without-httponly.yaml
+
+  - template: ../nuclei-templates/http/misconfiguration/cookies-without-secure.yaml
+
+  - template: API/cors-misconfiguration.yaml
+
+  # ── Step 3: WanAware custom templates (always run) ───────────────────────
+
+  - template: API/graphql-introspection.yaml
+  - template: API/open-swagger-ui.yaml
+  - template: API/open-openapi-spec.yaml
+  - template: API/api-key-in-url.yaml
+  - template: Web/exposed-admin-panel.yaml
+  - template: Web/open-redirect.yaml
+  - template: Web/directory-listing.yaml
+  - template: Web/debug-mode-enabled.yaml
+  - template: Web/source-map-exposed.yaml

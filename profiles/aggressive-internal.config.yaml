@@ -1,0 +1,73 @@
+# aggressive-internal.config.yaml
+# Use case: Scanning OWNED internal infrastructure (not external / customer targets).
+#
+# WARNING: DO NOT use against external or customer targets.
+# This profile enables brute-force, fuzzing, and DoS-adjacent templates that could
+# disrupt services or trigger account lockouts on third-party systems.
+#
+# Run examples:
+#   TARGET_URL="https://internal-app.corp.example.com" \
+#     nuclei -config profiles/aggressive-internal.config.yaml
+#   TARGETS_FILE=profiles/targets-internal.txt \
+#     nuclei -l profiles/targets-internal.txt -config profiles/aggressive-internal.config.yaml
+
+# === TEMPLATE SOURCES ===
+templates:
+  # Full community template library
+  - ../nuclei-templates/http
+  - ../nuclei-templates/ssl
+  - ../nuclei-templates/dns
+  - ../nuclei-templates/network
+  - ../nuclei-templates/cves
+  - ../nuclei-templates/headless
+  - ../nuclei-templates/workflows
+
+  # WanAware custom templates — all categories
+  - ../API
+  - ../Web
+  - ../Network
+
+# === INCLUSIONS (brute-force and fuzzing enabled) ===
+tags:
+  - auth
+  - authorization
+  - brute-force
+  - default-login
+  - misconfig
+  - exposure
+  - leak
+  - ssl
+  - sqli
+  - xss
+  - ssti
+  - ssrf
+  - rce
+  - lfi
+  - path-traversal
+  - open-redirect
+  - ci-cd
+  - idor
+  - jwt
+  - oauth
+  - fuzz
+  - fuzzing
+  - dos
+  - takeover
+
+# === RUNTIME (high throughput — internal only) ===
+severity: ["info","low","medium","high","critical","unknown"]
+rate-limit: 200               # 200 RPS — internal networks can handle this
+concurrency: 100
+bulk-size: 50
+retries: 2
+timeout: 15
+headless: true
+project: true
+no-color: true
+silent: true
+stats: true
+stats-interval: 5
+
+header:
+  - "User-Agent: WanAware-InternalScan/1.0"
+  - "X-Scan-Source: wanaware-aggressive-internal"

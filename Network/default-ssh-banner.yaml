@@ -1,0 +1,63 @@
+id: wanaware-network-default-ssh-banner
+
+info:
+  name: SSH — Outdated OpenSSH Version Detected
+  author: wanaware
+  severity: medium
+  description: |
+    The SSH server banner reveals an OpenSSH version at or below 7.4, which contains
+    known vulnerabilities including user enumeration (CVE-2018-15919), memory
+    corruption issues, and privilege escalation bugs. The version string is leaked
+    in the initial handshake before authentication, allowing unauthenticated
+    fingerprinting of the server. Older OpenSSH versions may also use deprecated
+    cipher suites and key exchange algorithms.
+  reference:
+    - https://www.openssh.com/security.html
+    - https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2018-15919
+  tags: ssh,network,banner,version,disclosure
+  classification:
+    cwe-id: CWE-200
+    cvss-metrics: CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:N
+    cvss-score: 5.3
+    epss-score: 0.14
+  metadata:
+    verified: true
+    max-request: 1
+    shodan-query: 'port:22 "SSH-2.0-OpenSSH_7"'
+    fofa-query: 'protocol="ssh" && banner="OpenSSH"'
+    remediation: |
+      1. Upgrade OpenSSH to the latest stable version (8.x+ or distribution-current).
+         On Debian/Ubuntu: `apt-get update && apt-get upgrade openssh-server`.
+         On RHEL/CentOS: `yum update openssh-server`.
+      2. After upgrading, restart the SSH service: `systemctl restart sshd`.
+      3. Review /etc/ssh/sshd_config to disable deprecated algorithms:
+         set `KexAlgorithms`, `Ciphers`, `MACs` to modern values.
+      4. Consider hiding or modifying the SSH banner to not reveal version:
+         set `VersionAddendum none` in sshd_config (reduces but doesn't eliminate info).
+
+network:
+  - host:
+      - "{{Hostname}}"
+    port: "22"
+    read-size: 256
+
+    matchers:
+      - type: regex
+        regex:
+          - 'SSH-2\.0-OpenSSH_([0-6]\.[0-9]|7\.[0-4])[^0-9]'
+        part: raw
+
+    extractors:
+      - type: regex
+        regex:
+          - '(SSH-2\.0-OpenSSH_[^\r\n]+)'
+        group: 1
+        name: ssh-banner
+        part: raw
+
+      - type: regex
+        regex:
+          - 'SSH-2\.0-OpenSSH_([0-9]+\.[0-9]+)'
+        group: 1
+        name: ssh-version
+        part: raw

@@ -1,0 +1,68 @@
+id: wanaware-web-open-redirect
+
+info:
+  name: Open Redirect
+  author: wanaware
+  severity: medium
+  description: |
+    The application accepts an attacker-controlled URL in a redirect parameter and
+    issues an HTTP redirect (301/302/303/307) to that URL without validation. This
+    can be exploited in phishing attacks (trusted domain as a stepping stone to
+    a malicious site), OAuth redirect abuse, and as a building block for more complex
+    attacks such as reflected XSS or credential harvesting. The trusted domain name
+    in the original URL increases click-through rates in phishing campaigns.
+  reference:
+    - https://owasp.org/www-community/attacks/Unvalidated_Redirects_and_Forwards_Cheat_Sheet
+    - https://cwe.mitre.org/data/definitions/601.html
+  tags: redirect,open-redirect,phishing,exposure
+  classification:
+    cwe-id: CWE-601
+    cvss-metrics: CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:C/C:L/I:L/A:N
+    cvss-score: 6.1
+    epss-score: 0.29
+  metadata:
+    verified: true
+    max-request: 6
+    shodan-query: 'http.html:"redirect"'
+    fofa-query: 'body="redirect" && body="url="'
+    remediation: |
+      1. Use an allowlist of permitted redirect destinations — never redirect to
+         arbitrary user-supplied URLs.
+      2. If relative redirects suffice, strip the scheme and host from any supplied
+         value and only redirect to paths within your own origin.
+      3. For OAuth flows, register and validate redirect_uri against a static
+         list of approved URIs.
+      4. Add a confirmation step ("You are being redirected to X, continue?") for
+         any redirect that leaves your domain.
+
+http:
+  - method: GET
+    path:
+      - "{{BaseURL}}/?next=https://evil.example.com"
+      - "{{BaseURL}}/?url=https://evil.example.com"
+      - "{{BaseURL}}/?redirect=https://evil.example.com"
+      - "{{BaseURL}}/?return=https://evil.example.com"
+      - "{{BaseURL}}/?returnUrl=https://evil.example.com"
+      - "{{BaseURL}}/?goto=https://evil.example.com"
+
+    matchers-condition: and
+    matchers:
+      - type: status
+        status:
+          - 301
+          - 302
+          - 303
+          - 307
+          - 308
+
+      - type: word
+        words:
+          - "evil.example.com"
+        part: header
+
+    extractors:
+      - type: kval
+        kval:
+          - location
+        name: redirect-destination
+        part: header

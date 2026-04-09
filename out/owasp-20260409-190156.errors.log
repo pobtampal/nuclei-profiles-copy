@@ -1,0 +1,14 @@
+{"duration":"0:00:05","errors":"0","hosts":"1","matched":"0","percent":"3","requests":"166","rps":"31","startedAt":"2026-04-08T19:04:57.588156-07:00","templates":"1891","total":"5247"}
+{"duration":"0:00:10","errors":"0","hosts":"1","matched":"0","percent":"6","requests":"343","rps":"33","startedAt":"2026-04-08T19:04:57.588156-07:00","templates":"1891","total":"5247"}
+{"duration":"0:00:15","errors":"0","hosts":"1","matched":"0","percent":"9","requests":"503","rps":"32","startedAt":"2026-04-08T19:04:57.588156-07:00","templates":"1891","total":"5247"}
+{"duration":"0:00:20","errors":"14","hosts":"1","matched":"0","percent":"11","requests":"601","rps":"29","startedAt":"2026-04-08T19:04:57.588156-07:00","templates":"1891","total":"5247"}
+{"duration":"0:00:25","errors":"14","hosts":"1","matched":"0","percent":"14","requests":"745","rps":"29","startedAt":"2026-04-08T19:04:57.588156-07:00","templates":"1891","total":"5247"}
+{"duration":"0:00:30","errors":"49","hosts":"1","matched":"0","percent":"25","requests":"1327","rps":"43","startedAt":"2026-04-08T19:04:57.588156-07:00","templates":"1891","total":"5247"}
+{"duration":"0:00:35","errors":"168","hosts":"1","matched":"0","percent":"25","requests":"1364","rps":"38","startedAt":"2026-04-08T19:04:57.588156-07:00","templates":"1891","total":"5247"}
+{"duration":"0:00:40","errors":"227","hosts":"1","matched":"0","percent":"26","requests":"1371","rps":"34","startedAt":"2026-04-08T19:04:57.588156-07:00","templates":"1891","total":"5247"}
+{"duration":"0:00:45","errors":"227","hosts":"1","matched":"0","percent":"26","requests":"1371","rps":"30","startedAt":"2026-04-08T19:04:57.588156-07:00","templates":"1891","total":"5247"}
+{"duration":"0:00:50","errors":"227","hosts":"1","matched":"0","percent":"26","requests":"1371","rps":"27","startedAt":"2026-04-08T19:04:57.588156-07:00","templates":"1891","total":"5247"}
+{"duration":"0:00:55","errors":"242","hosts":"1","matched":"0","percent":"26","requests":"1375","rps":"24","startedAt":"2026-04-08T19:04:57.588156-07:00","templates":"1891","total":"5247"}
+{"duration":"0:01:00","errors":"352","hosts":"1","matched":"1","percent":"26","requests":"1410","rps":"23","startedAt":"2026-04-08T19:04:57.588156-07:00","templates":"1891","total":"5247"}
+{"duration":"0:01:01","errors":"352","hosts":"1","matched":"1","percent":"26","requests":"1412","rps":"22","startedAt":"2026-04-08T19:04:57.588156-07:00","templates":"1891","total":"5247"}
+{"duration":"0:01:01","errors":"352","hosts":"1","matched":"1","percent":"26","requests":"1412","rps":"22","startedAt":"2026-04-08T19:04:57.588156-07:00","templates":"1891","total":"5247"}

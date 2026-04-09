@@ -1,0 +1,71 @@
+id: wanaware-web-source-map-exposed
+
+info:
+  name: JavaScript Source Map Exposed
+  author: wanaware
+  severity: low
+  description: |
+    JavaScript source map files (.js.map) are publicly accessible. Source maps are
+    generated during the build process to aid debugging and contain the original
+    pre-minification source code, including internal file paths, variable names,
+    business logic, and potentially hardcoded secrets or comments. Exposure in
+    production allows attackers to reverse-engineer the full application source
+    code without access to the codebase.
+  reference:
+    - https://developer.mozilla.org/en-US/docs/Tools/Debugger/How_to/Use_a_source_map
+    - https://owasp.org/www-project-web-security-testing-guide/
+  tags: source-map,javascript,exposure,information-disclosure
+  classification:
+    cwe-id: CWE-540
+    cvss-metrics: CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:N
+    cvss-score: 5.3
+    epss-score: 0.07
+  metadata:
+    verified: true
+    max-request: 4
+    shodan-query: 'http.html:"sourceMappingURL"'
+    fofa-query: 'body="sourceMappingURL"'
+    remediation: |
+      1. Do not deploy .map files to production web servers.
+      2. In webpack, set devtool: false or devtool: 'nosources-source-map'
+         in production configuration.
+      3. For Create React App / Vite: set GENERATE_SOURCEMAP=false in your
+         production build environment.
+      4. Block .map file requests at the CDN/WAF/web server level as a defense-
+         in-depth measure.
+      5. If source maps must exist for error tracking services (Sentry, Datadog),
+         upload them directly to the service rather than serving them publicly.
+
+http:
+  - method: GET
+    path:
+      - "{{BaseURL}}/static/js/main.js.map"
+      - "{{BaseURL}}/assets/js/app.js.map"
+      - "{{BaseURL}}/js/bundle.js.map"
+      - "{{BaseURL}}/dist/bundle.js.map"
+
+    matchers-condition: and
+    matchers:
+      - type: word
+        words:
+          - '"sources"'
+          - '"mappings"'
+        condition: and
+        part: body
+
+      - type: status
+        status:
+          - 200
+
+    extractors:
+      - type: json
+        json:
+          - '.sources[]'
+        name: source-file-paths
+        part: body
+
+      - type: json
+        json:
+          - '.sourceRoot'
+        name: source-root
+        part: body

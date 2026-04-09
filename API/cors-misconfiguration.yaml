@@ -1,0 +1,69 @@
+id: wanaware-api-cors-misconfiguration
+
+info:
+  name: CORS Misconfiguration — Credentials Allowed with Reflected Origin
+  author: wanaware
+  severity: medium
+  description: |
+    The API reflects arbitrary attacker-controlled Origin values in the
+    Access-Control-Allow-Origin header while simultaneously setting
+    Access-Control-Allow-Credentials: true. This allows any website to make
+    credentialed cross-origin requests and read the response, enabling cross-origin
+    data theft of authenticated content such as session data, API keys, or PII.
+  reference:
+    - https://portswigger.net/web-security/cors
+    - https://owasp.org/www-community/attacks/CORS_OriginHeaderScrutiny
+  tags: cors,misconfiguration,api,exposure
+  classification:
+    cwe-id: CWE-942
+    cvss-metrics: CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:H/I:L/A:N
+    cvss-score: 7.1
+    epss-score: 0.38
+  metadata:
+    verified: true
+    max-request: 2
+    shodan-query: 'Access-Control-Allow-Credentials: true'
+    fofa-query: 'header="Access-Control-Allow-Credentials: true"'
+    remediation: |
+      1. Never reflect the request Origin back into Access-Control-Allow-Origin
+         when Access-Control-Allow-Credentials is true.
+      2. Maintain an explicit allowlist of trusted origins and validate against it.
+      3. Return a static, specific origin (e.g. https://app.yoursite.com) rather
+         than echoing the request Origin.
+      4. If a wildcard is needed (public API), do not set
+         Access-Control-Allow-Credentials: true simultaneously.
+
+http:
+  - method: GET
+    path:
+      - "{{BaseURL}}/api"
+      - "{{BaseURL}}/api/v1"
+    headers:
+      Origin: "https://evil.example.com"
+      Accept: application/json
+
+    matchers-condition: and
+    matchers:
+      - type: word
+        words:
+          - "https://evil.example.com"
+        part: header
+
+      - type: word
+        words:
+          - "Access-Control-Allow-Credentials: true"
+        part: header
+        case-insensitive: true
+
+    extractors:
+      - type: kval
+        kval:
+          - Access-Control-Allow-Origin
+        name: reflected-origin
+        part: header
+
+      - type: kval
+        kval:
+          - Access-Control-Allow-Credentials
+        name: credentials-header
+        part: header

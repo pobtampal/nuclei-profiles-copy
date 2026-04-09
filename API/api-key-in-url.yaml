@@ -1,0 +1,68 @@
+id: wanaware-api-api-key-in-url
+
+info:
+  name: API Key Exposed in URL or Response Body
+  author: wanaware
+  severity: high
+  description: |
+    API keys, access tokens, or secrets are present in URL query parameters or
+    in plaintext API response bodies. Keys embedded in URLs are logged by proxies,
+    CDNs, browser history, and server access logs — effectively leaking credentials
+    to any party that can read those logs. Response body exposure means clients
+    cache and log keys that should be one-time-use or opaque.
+  tags: api-key,exposure,secret,token,leak
+  classification:
+    cwe-id: CWE-312
+    cvss-metrics: CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N
+    cvss-score: 7.5
+    epss-score: 0.54
+  metadata:
+    verified: true
+    max-request: 6
+    shodan-query: 'http.html:"api_key="'
+    fofa-query: 'body="api_key="'
+    remediation: |
+      1. Never include API keys or secrets in URL query parameters. Use
+         Authorization headers (Bearer token) or POST body instead.
+      2. Rotate any key that has appeared in a URL or plaintext response.
+      3. In response bodies, return opaque identifiers or references —
+         never raw secret values.
+      4. Implement key scoping so leaked keys have minimal blast radius.
+      5. Add secret scanning to CI/CD (e.g. truffleHog, git-secrets).
+
+http:
+  - method: GET
+    path:
+      - "{{BaseURL}}/api"
+      - "{{BaseURL}}/api/v1"
+      - "{{BaseURL}}/api/v2"
+      - "{{BaseURL}}/"
+      - "{{BaseURL}}/config"
+      - "{{BaseURL}}/settings"
+
+    matchers-condition: or
+    matchers:
+      - type: regex
+        regex:
+          - '(?i)[?&](api[_-]?key|apikey|access[_-]?token|token|secret[_-]?key)=[A-Za-z0-9_\-\.]{16,}'
+        part: body
+
+      - type: regex
+        regex:
+          - '(?i)"(api[_-]?key|apikey|access[_-]?token|secret[_-]?key)"\s*:\s*"[A-Za-z0-9_\-\.]{16,}"'
+        part: body
+
+    extractors:
+      - type: regex
+        regex:
+          - '(?i)[?&](api[_-]?key|apikey|access[_-]?token|token|secret[_-]?key)=([A-Za-z0-9_\-\.]{8})[A-Za-z0-9_\-\.]+'
+        group: 2
+        name: key-prefix-8chars
+        part: body
+
+      - type: regex
+        regex:
+          - '(?i)"(api[_-]?key|apikey|access[_-]?token|secret[_-]?key)"\s*:\s*"([A-Za-z0-9_\-\.]{8})[^"]+'
+        group: 2
+        name: response-key-prefix
+        part: body

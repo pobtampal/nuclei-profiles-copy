@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WanAware Security Scanner — What It Does</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: #f5f7fa;
+      color: #1a202c;
+      line-height: 1.7;
+    }
+
+    /* ── Hero ── */
+    .hero {
+      background: linear-gradient(135deg, #1a365d 0%, #2b6cb0 100%);
+      color: #fff;
+      padding: 64px 24px 56px;
+      text-align: center;
+    }
+    .hero .badge {
+      display: inline-block;
+      background: rgba(255,255,255,0.15);
+      border: 1px solid rgba(255,255,255,0.3);
+      border-radius: 999px;
+      font-size: 12px;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      padding: 4px 14px;
+      margin-bottom: 20px;
+    }
+    .hero h1 {
+      font-size: clamp(26px, 5vw, 44px);
+      font-weight: 700;
+      letter-spacing: -.02em;
+      margin-bottom: 16px;
+    }
+    .hero p {
+      font-size: 18px;
+      opacity: .85;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    /* ── Layout ── */
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    section {
+      padding: 64px 0;
+    }
+    section + section {
+      border-top: 1px solid #e2e8f0;
+    }
+
+    .section-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: #3182ce;
+      margin-bottom: 10px;
+    }
+    .section-title {
+      font-size: clamp(20px, 3vw, 28px);
+      font-weight: 700;
+      letter-spacing: -.01em;
+      margin-bottom: 12px;
+    }
+    .section-desc {
+      color: #4a5568;
+      font-size: 16px;
+      max-width: 680px;
+      margin-bottom: 36px;
+    }
+
+    /* ── Feature grid ── */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 20px;
+    }
+
+    .card {
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 24px;
+      transition: box-shadow .2s;
+    }
+    .card:hover {
+      box-shadow: 0 4px 20px rgba(0,0,0,.08);
+    }
+    .card .icon {
+      font-size: 28px;
+      margin-bottom: 12px;
+    }
+    .card h3 {
+      font-size: 16px;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+    .card p {
+      font-size: 14px;
+      color: #4a5568;
+      line-height: 1.6;
+    }
+
+    /* ── Scan modes table ── */
+    .modes-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 15px;
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .modes-table thead {
+      background: #ebf4ff;
+    }
+    .modes-table th {
+      text-align: left;
+      padding: 12px 18px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: .07em;
+      text-transform: uppercase;
+      color: #2b6cb0;
+      border-bottom: 1px solid #bee3f8;
+    }
+    .modes-table td {
+      padding: 14px 18px;
+      border-bottom: 1px solid #f0f4f8;
+      color: #2d3748;
+      vertical-align: top;
+    }
+    .modes-table tr:last-child td { border-bottom: none; }
+    .modes-table tr:hover td { background: #f7faff; }
+
+    .tag {
+      display: inline-block;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      line-height: 1.6;
+    }
+    .tag-red    { background: #fff5f5; color: #c53030; border: 1px solid #fed7d7; }
+    .tag-orange { background: #fffaf0; color: #c05621; border: 1px solid #feebc8; }
+    .tag-green  { background: #f0fff4; color: #276749; border: 1px solid #c6f6d5; }
+    .tag-blue   { background: #ebf8ff; color: #2b6cb0; border: 1px solid #bee3f8; }
+    .tag-gray   { background: #f7fafc; color: #4a5568; border: 1px solid #e2e8f0; }
+
+    /* ── Two-col layout ── */
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+    }
+    @media (max-width: 620px) {
+      .two-col { grid-template-columns: 1fr; }
+    }
+
+    /* ── Finding categories ── */
+    .finding-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .finding-list li {
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-left: 4px solid #3182ce;
+      border-radius: 8px;
+      padding: 12px 16px;
+      font-size: 14px;
+    }
+    .finding-list li strong {
+      display: block;
+      font-size: 15px;
+      margin-bottom: 2px;
+      color: #1a202c;
+    }
+    .finding-list li span {
+      color: #718096;
+    }
+
+    /* ── Output box ── */
+    .output-box {
+      background: #1a202c;
+      color: #e2e8f0;
+      border-radius: 10px;
+      padding: 24px;
+      font-family: "SF Mono", "Fira Code", monospace;
+      font-size: 13px;
+      line-height: 1.8;
+      overflow-x: auto;
+    }
+    .output-box .key   { color: #63b3ed; }
+    .output-box .val   { color: #9ae6b4; }
+    .output-box .str   { color: #fbd38d; }
+    .output-box .punct { color: #718096; }
+
+    /* ── Footer ── */
+    footer {
+      background: #1a202c;
+      color: #a0aec0;
+      text-align: center;
+      padding: 32px 24px;
+      font-size: 13px;
+    }
+    footer strong { color: #fff; }
+  </style>
+</head>
+<body>
+
+<!-- ── Hero ── -->
+<div class="hero">
+  <div class="badge">WanAware Security Platform</div>
+  <h1>Automated Security Scanning,<br>Built for Real-World Applications</h1>
+  <p>Find vulnerabilities in your web apps, APIs, and network infrastructure — automatically, consistently, and at any scale.</p>
+</div>
+
+<!-- ── What it does ── -->
+<div class="container">
+  <section>
+    <p class="section-label">Overview</p>
+    <h2 class="section-title">What the Scanner Does</h2>
+    <p class="section-desc">
+      WanAware's scanner probes your applications and infrastructure the same way an attacker would — except it reports findings to you instead of exploiting them. It checks hundreds of known vulnerability patterns across your web apps, APIs, and network services, then delivers structured results your team can act on immediately.
+    </p>
+
+    <div class="grid">
+      <div class="card">
+        <div class="icon">🔍</div>
+        <h3>Automated Vulnerability Checks</h3>
+        <p>Runs over 12,900 checks automatically — no manual configuration needed per target. Each check maps to a known class of vulnerability.</p>
+      </div>
+      <div class="card">
+        <div class="icon">🗺️</div>
+        <h3>Smart Fingerprinting</h3>
+        <p>Before scanning, the system identifies what technology your app runs on (WordPress, Django, AWS, Nginx, etc.) and only runs checks relevant to that stack — making scans faster and more accurate.</p>
+      </div>
+      <div class="card">
+        <div class="icon">📋</div>
+        <h3>OWASP Top 10 Coverage</h3>
+        <p>Results are organized around the OWASP Top 10 — the industry-standard list of the most critical web security risks — so findings are immediately meaningful to developers and security teams alike.</p>
+      </div>
+      <div class="card">
+        <div class="icon">🌐</div>
+        <h3>Web, API, and Network</h3>
+        <p>Covers web applications, REST and GraphQL APIs, and network-level services (open ports, exposed databases, insecure protocols) in a single scan run.</p>
+      </div>
+      <div class="card">
+        <div class="icon">📊</div>
+        <h3>Dashboard</h3>
+        <p>A built-in web dashboard shows all scan runs, findings by severity, OWASP category breakdowns, and per-scan details — no spreadsheets required.</p>
+      </div>
+      <div class="card">
+        <div class="icon">▶️</div>
+        <h3>Launch Scans from the Browser</h3>
+        <p>The dashboard includes a Run Scan page where you choose the scan type, enter a target, and click Launch. Live output streams to the browser, and a link to the results appears when done — no terminal needed.</p>
+      </div>
+      <div class="card">
+        <div class="icon">🔄</div>
+        <h3>Continuous Delta Scanning</h3>
+        <p>A dedicated scan mode re-runs only checks that are new or recently updated, so your coverage stays current as new vulnerability patterns are discovered — without re-running everything from scratch.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Scan modes ── -->
+  <section>
+    <p class="section-label">Scan Profiles</p>
+    <h2 class="section-title">Six Scan Modes for Every Situation</h2>
+    <p class="section-desc">
+      Each scan profile is tuned for a specific context — from a thorough internal audit to a careful, low-noise bug-bounty submission.
+    </p>
+
+    <table class="modes-table">
+      <thead>
+        <tr>
+          <th>Profile</th>
+          <th>Best For</th>
+          <th>Speed</th>
+          <th>Coverage</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>OWASP Top 10</strong></td>
+          <td>Standard web application security assessment</td>
+          <td><span class="tag tag-blue">Moderate</span></td>
+          <td>All 10 OWASP categories</td>
+        </tr>
+        <tr>
+          <td><strong>Aggressive Internal</strong></td>
+          <td>Internal infrastructure, pen tests, dev environments</td>
+          <td><span class="tag tag-red">Fast</span></td>
+          <td>Every available template</td>
+        </tr>
+        <tr>
+          <td><strong>Standard External</strong></td>
+          <td>Customer-facing apps, regular external scans</td>
+          <td><span class="tag tag-blue">Moderate</span></td>
+          <td>Broad web + API</td>
+        </tr>
+        <tr>
+          <td><strong>Stealth External</strong></td>
+          <td>Sensitive targets, bug-bounty programs</td>
+          <td><span class="tag tag-green">Slow &amp; quiet</span></td>
+          <td>Low-noise, high-confidence checks only</td>
+        </tr>
+        <tr>
+          <td><strong>HackerOne Safe</strong></td>
+          <td>Bug-bounty submissions, no-harm-required targets</td>
+          <td><span class="tag tag-green">Slow &amp; quiet</span></td>
+          <td>Conservative, non-destructive only</td>
+        </tr>
+        <tr>
+          <td><strong>Continuous Delta</strong></td>
+          <td>Scheduled re-scans, CI/CD pipelines</td>
+          <td><span class="tag tag-orange">Fast (incremental)</span></td>
+          <td>New &amp; updated checks only</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- ── What it finds ── -->
+  <section>
+    <p class="section-label">What Gets Flagged</p>
+    <h2 class="section-title">Categories of Vulnerabilities Detected</h2>
+    <p class="section-desc">
+      The scanner checks for vulnerabilities across three layers: your web application, your APIs, and your underlying network services.
+    </p>
+
+    <div class="two-col">
+      <div>
+        <h3 style="margin-bottom:14px;font-size:15px;color:#718096;text-transform:uppercase;letter-spacing:.06em;">Web Application</h3>
+        <ul class="finding-list">
+          <li><strong>Exposed Admin Panels</strong><span>Publicly accessible admin or management interfaces</span></li>
+          <li><strong>Open Redirects</strong><span>URLs that can redirect users to attacker-controlled sites</span></li>
+          <li><strong>Debug Mode Enabled</strong><span>Apps running in developer mode, leaking internals</span></li>
+          <li><strong>Directory Listing</strong><span>Server exposing file and folder listings to anyone</span></li>
+          <li><strong>Missing Security Headers</strong><span>Absent HTTP headers that protect against common browser attacks</span></li>
+          <li><strong>Cloud Metadata Exposure (SSRF)</strong><span>Paths that could leak cloud credentials via server-side requests</span></li>
+          <li><strong>Exposed Source Maps</strong><span>JavaScript source maps that reveal your original code</span></li>
+        </ul>
+      </div>
+      <div>
+        <h3 style="margin-bottom:14px;font-size:15px;color:#718096;text-transform:uppercase;letter-spacing:.06em;">API &amp; Network</h3>
+        <ul class="finding-list">
+          <li><strong>GraphQL Introspection Open</strong><span>API schema fully exposed to unauthenticated users</span></li>
+          <li><strong>CORS Misconfiguration</strong><span>Cross-origin rules that allow untrusted sites to read your API</span></li>
+          <li><strong>API Keys in URLs</strong><span>Credentials appearing in request URLs, logged in plain text</span></li>
+          <li><strong>JWT Algorithm Weaknesses</strong><span>Authentication tokens that can be forged</span></li>
+          <li><strong>Open API/Swagger Specs</strong><span>Full API documentation exposed without authentication</span></li>
+          <li><strong>Unauthenticated Databases</strong><span>Redis, MongoDB, Elasticsearch open to the internet</span></li>
+          <li><strong>Exposed Container &amp; Cloud APIs</strong><span>Docker, Kubernetes, and cloud management ports left open</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Port scanning ── -->
+  <section>
+    <p class="section-label">Network Scanning</p>
+    <h2 class="section-title">Port and Service Discovery</h2>
+    <p class="section-desc">
+      Beyond web checks, the scanner maps what network services are reachable on your systems and flags anything that shouldn't be publicly exposed.
+    </p>
+
+    <div class="grid">
+      <div class="card">
+        <div class="icon">🔌</div>
+        <h3>TCP Port Scanning</h3>
+        <p>Probes the 1,000 most commonly used TCP ports on your target to find open services — databases, SSH, remote management, and more.</p>
+      </div>
+      <div class="card">
+        <div class="icon">📡</div>
+        <h3>UDP Port Scanning</h3>
+        <p>Checks UDP services that TCP scans miss, including DNS, SNMP, and other protocols frequently left misconfigured.</p>
+      </div>
+      <div class="card">
+        <div class="icon">🏷️</div>
+        <h3>Service Identification</h3>
+        <p>Results include the service name, port number, and protocol for every open port — so your team knows exactly what was found and where.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Safeguards ── -->
+  <section>
+    <p class="section-label">Built-in Safeguards</p>
+    <h2 class="section-title">Responsible Scanning by Default</h2>
+    <p class="section-desc">
+      The scanner is designed to find problems without causing them.
+    </p>
+
+    <div class="grid">
+      <div class="card">
+        <div class="icon">🚫</div>
+        <h3>Protected Target List</h3>
+        <p>A built-in denylist prevents the scanner from ever targeting sensitive third-party services — SSO providers, payment processors, and similar systems — even if accidentally included in a target list.</p>
+      </div>
+      <div class="card">
+        <div class="icon">✅</div>
+        <h3>False Positive Suppression</h3>
+        <p>Known noisy checks that produce unreliable results are suppressed by default, so your team spends time on real issues rather than chasing ghosts.</p>
+      </div>
+      <div class="card">
+        <div class="icon">⚡</div>
+        <h3>Configurable Rate Limits</h3>
+        <p>Each scan profile limits how fast requests are sent, preventing scans from impacting the availability of the applications being tested.</p>
+      </div>
+      <div class="card">
+        <div class="icon">🌍</div>
+        <h3>Trusted DNS Resolution</h3>
+        <p>Scans use a curated list of reliable DNS resolvers to ensure accurate, consistent hostname lookups every time.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Output & dashboard ── -->
+  <section>
+    <p class="section-label">Results &amp; Reporting</p>
+    <h2 class="section-title">Structured Output, Ready to Act On</h2>
+    <p class="section-desc">
+      Every scan produces machine-readable output and a human-readable dashboard. Results can feed directly into other tools or be reviewed by your team in the browser.
+    </p>
+
+    <div class="two-col" style="margin-bottom:32px;">
+      <div class="card">
+        <div class="icon">📈</div>
+        <h3>Scan Dashboard</h3>
+        <p>A web-based dashboard shows all historical scan runs, a summary of findings by severity (Critical, High, Medium, Low, Info), OWASP category breakdown, and a detailed view for each individual scan run and finding.</p>
+      </div>
+      <div class="card">
+        <div class="icon">🗂️</div>
+        <h3>Structured Data Export</h3>
+        <p>Every scan writes findings to JSONL files. Each finding record includes the severity, CVSS and EPSS scores, affected URL, OWASP category, evidence, Shodan/FOFA asset-discovery queries, and an "actionable" flag so downstream tools know what needs immediate attention.</p>
+      </div>
+    </div>
+
+    <p style="font-size:14px;color:#718096;margin-bottom:12px;">Example finding record (simplified):</p>
+    <div class="output-box">
+      <span class="punct">{</span><br>
+      &nbsp;&nbsp;<span class="key">"organization_id"</span><span class="punct">:</span> <span class="str">"acme-corp"</span><span class="punct">,</span><br>
+      &nbsp;&nbsp;<span class="key">"owasp_category"</span><span class="punct">:</span> <span class="str">"A05: Security Misconfiguration"</span><span class="punct">,</span><br>
+      &nbsp;&nbsp;<span class="key">"title"</span><span class="punct">:</span> <span class="str">"GraphQL Introspection Enabled"</span><span class="punct">,</span><br>
+      &nbsp;&nbsp;<span class="key">"severity"</span><span class="punct">:</span> <span class="str">"medium"</span><span class="punct">,</span><br>
+      &nbsp;&nbsp;<span class="key">"target"</span><span class="punct">:</span> <span class="str">"https://api.example.com/graphql"</span><span class="punct">,</span><br>
+      &nbsp;&nbsp;<span class="key">"actionable"</span><span class="punct">:</span> <span class="val">true</span><span class="punct">,</span><br>
+      &nbsp;&nbsp;<span class="key">"status"</span><span class="punct">:</span> <span class="str">"Open"</span><br>
+      <span class="punct">}</span>
+    </div>
+  </section>
+
+  <!-- ── Tags ── -->
+  <section>
+    <p class="section-label">Understanding Tags</p>
+    <h2 class="section-title">What Every Label Means</h2>
+    <p class="section-desc">
+      Every finding carries two types of tags: a <strong>severity</strong> that describes how serious the issue is, and a <strong>status</strong> that describes whether something was found. Here is what each one means.
+    </p>
+
+    <h3 style="font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#718096;margin-bottom:14px;">Severity</h3>
+    <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:36px;">
+
+      <div style="display:flex;align-items:flex-start;gap:16px;background:#fff;border:1px solid #e2e8f0;border-radius:8px;padding:16px;">
+        <span style="display:inline-block;background:#fff5f5;color:#c53030;border:1px solid #fed7d7;border-radius:6px;font-size:11px;font-weight:700;padding:3px 10px;white-space:nowrap;margin-top:2px;">Critical</span>
+        <div>
+          <strong style="font-size:14px;">Fix immediately.</strong>
+          <p style="font-size:13px;color:#4a5568;margin:4px 0 0;">The vulnerability can be exploited right now with little or no effort, and the impact is severe — full data exposure, server takeover, or credential theft. Examples: an open database with no password, Docker or Kubernetes APIs exposed to the internet, cloud credentials accessible without authentication.</p>
+        </div>
+      </div>
+
+      <div style="display:flex;align-items:flex-start;gap:16px;background:#fff;border:1px solid #e2e8f0;border-radius:8px;padding:16px;">
+        <span style="display:inline-block;background:#fffaf0;color:#c05621;border:1px solid #feebc8;border-radius:6px;font-size:11px;font-weight:700;padding:3px 10px;white-space:nowrap;margin-top:2px;">High</span>
+        <div>
+          <strong style="font-size:14px;">Fix this week.</strong>
+          <p style="font-size:13px;color:#4a5568;margin:4px 0 0;">A serious vulnerability that an attacker could exploit with moderate effort. Not immediately catastrophic, but leaves a significant gap. Examples: debug mode left on in production, API keys leaking in HTTP responses, severely outdated software with known exploits.</p>
+        </div>
+      </div>
+
+      <div style="display:flex;align-items:flex-start;gap:16px;background:#fff;border:1px solid #e2e8f0;border-radius:8px;padding:16px;">
+        <span style="display:inline-block;background:#fffff0;color:#975a16;border:1px solid #faf089;border-radius:6px;font-size:11px;font-weight:700;padding:3px 10px;white-space:nowrap;margin-top:2px;">Medium</span>
+        <div>
+          <strong style="font-size:14px;">Fix this sprint.</strong>
+          <p style="font-size:13px;color:#4a5568;margin:4px 0 0;">A real issue that is harder to exploit directly, or requires a specific set of circumstances. Still warrants a fix on a near-term schedule. Examples: CORS policy misconfigured to allow untrusted origins, an exposed admin login page, open redirect vulnerabilities, missing HTTP security headers.</p>
+        </div>
+      </div>
+
+      <div style="display:flex;align-items:flex-start;gap:16px;background:#fff;border:1px solid #e2e8f0;border-radius:8px;padding:16px;">
+        <span style="display:inline-block;background:#f0fff4;color:#276749;border:1px solid #c6f6d5;border-radius:6px;font-size:11px;font-weight:700;padding:3px 10px;white-space:nowrap;margin-top:2px;">Low</span>
+        <div>
+          <strong style="font-size:14px;">Track and plan.</strong>
+          <p style="font-size:13px;color:#4a5568;margin:4px 0 0;">Minor exposure with limited direct impact on its own. Usually worth fixing as part of regular hygiene but not urgent. Examples: Swagger or OpenAPI docs publicly accessible, JavaScript source maps available, slightly outdated SSH server version, directory listing enabled on a low-risk path.</p>
+        </div>
+      </div>
+
+      <div style="display:flex;align-items:flex-start;gap:16px;background:#fff;border:1px solid #e2e8f0;border-radius:8px;padding:16px;">
+        <span style="display:inline-block;background:#ebf8ff;color:#2b6cb0;border:1px solid #bee3f8;border-radius:6px;font-size:11px;font-weight:700;padding:3px 10px;white-space:nowrap;margin-top:2px;">Info</span>
+        <div>
+          <strong style="font-size:14px;">Background data only — not a vulnerability.</strong>
+          <p style="font-size:13px;color:#4a5568;margin:4px 0 0;">Informational observations collected during the scan: technology fingerprinting, SSL certificate metadata, DNS configuration details. These are kept in the raw output for audit purposes but are automatically hidden from customer-facing dashboards and reports.</p>
+        </div>
+      </div>
+
+    </div>
+
+    <h3 style="font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#718096;margin-bottom:14px;">Status</h3>
+    <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:24px;">
+
+      <div style="display:flex;align-items:flex-start;gap:16px;background:#fff;border:1px solid #e2e8f0;border-radius:8px;padding:16px;">
+        <span style="display:inline-block;background:#fff5f5;color:#c53030;border:1px solid #fed7d7;border-radius:6px;font-size:11px;font-weight:700;padding:3px 10px;white-space:nowrap;margin-top:2px;">Open</span>
+        <div>
+          <strong style="font-size:14px;">A vulnerability was found.</strong>
+          <p style="font-size:13px;color:#4a5568;margin:4px 0 0;">The scanner confirmed this issue on the target. It has not been resolved. Open findings are the ones that need attention — your team should investigate, prioritise by severity, and remediate.</p>
+        </div>
+      </div>
+
+      <div style="display:flex;align-items:flex-start;gap:16px;background:#fff;border:1px solid #e2e8f0;border-radius:8px;padding:16px;">
+        <span style="display:inline-block;background:#f0fff4;color:#276749;border:1px solid #c6f6d5;border-radius:6px;font-size:11px;font-weight:700;padding:3px 10px;white-space:nowrap;margin-top:2px;">Passed</span>
+        <div>
+          <strong style="font-size:14px;">No issues found in this category.</strong>
+          <p style="font-size:13px;color:#4a5568;margin:4px 0 0;">The scanner ran all relevant checks for this category and none of them triggered. For OWASP scans, every category always gets a row in the results — Passed rows are included deliberately so you have a complete, auditable record showing the category was checked, not skipped.</p>
+        </div>
+      </div>
+
+    </div>
+
+    <div style="background:#ebf4ff;border:1px solid #bee3f8;border-radius:8px;padding:16px 20px;">
+      <strong style="font-size:13px;color:#2b6cb0;">Actionable flag</strong>
+      <p style="font-size:13px;color:#4a5568;margin:6px 0 0;">Every finding also carries an <strong>actionable</strong> flag. It is <strong>true</strong> when severity is Critical, High, or Medium — the findings that warrant a conversation with the customer. It is <strong>false</strong> for Low and Info. Dashboards and downstream tools use this flag to surface what matters without requiring manual triage.</p>
+    </div>
+  </section>
+
+  <!-- ── Multi-target ── -->
+  <section>
+    <p class="section-label">Scale</p>
+    <h2 class="section-title">Scan One App or Hundreds</h2>
+    <p class="section-desc">
+      The scanner accepts a single URL or an entire list of targets and handles them consistently — same checks, same output format, same reporting structure — making it suitable for one-off assessments and continuous monitoring programs alike.
+    </p>
+
+    <div class="grid">
+      <div class="card">
+        <div class="icon">🎯</div>
+        <h3>Single-Target Scans</h3>
+        <p>Point the scanner at one URL and get a complete vulnerability report in minutes.</p>
+      </div>
+      <div class="card">
+        <div class="icon">📃</div>
+        <h3>Bulk Target Lists</h3>
+        <p>Provide a plain-text list of URLs and the scanner processes all of them in one run, with results clearly attributed to each target.</p>
+      </div>
+      <div class="card">
+        <div class="icon">🏢</div>
+        <h3>Multi-Org Support</h3>
+        <p>Each scan can be tagged with an organization ID and scan label, making it easy to separate and track results across multiple customers or teams.</p>
+      </div>
+    </div>
+  </section>
+</div>
+
+<footer>
+  <strong>WanAware Security Platform</strong><br>
+  Automated scanning powered by <a href="https://github.com/projectdiscovery/nuclei" style="color:#63b3ed;">ProjectDiscovery Nuclei</a> with WanAware custom templates and profiles.
+</footer>
+
+</body>
+</html>

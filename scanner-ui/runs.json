@@ -1,0 +1,99 @@
+[
+  {
+    "id": "0169ea8553dc",
+    "label": "owasp-top10 → https://www.wanaware.com/",
+    "command": "bash",
+    "args": [
+      "profiles/run-owasp-top10.sh",
+      "-rate-limit",
+      "-retries",
+      "-timeout",
+      "-no-color",
+      "-stats",
+      "-debug",
+      "-v",
+      "-silent"
+    ],
+    "env": {
+      "TARGET_URL": "https://www.wanaware.com/",
+      "TARGETS_FILE": "",
+      "ORG_ID": "320438219353",
+      "SECURITY_SCAN_ID": "001",
+      "SCAN_RUN_ID": "owasp-scan-001"
+    },
+    "status": "completed",
+    "startedAt": "2026-04-06T03:44:34.703Z",
+    "outputFile": "out/owasp-scan-001.by_owasp.jsonl",
+    "lines": [
+      ">> Running nuclei…",
+      ">> Building OWASP rollup -> /Users/pobtampal/Code/go/wanaware/nuclei-profiles copy/out/owas[REDACTED].by_owasp.jsonl",
+      "Raw:      /Users/pobtampal/Code/go/wanaware/nuclei-profiles copy/out/owas[REDACTED].raw.jsonl",
+      "By-OWASP: /Users/pobtampal/Code/go/wanaware/nuclei-profiles copy/out/owas[REDACTED].by_owasp.jsonl",
+      "Errors:   /Users/pobtampal/Code/go/wanaware/nuclei-profiles copy/out/owas[REDACTED].errors.log"
+    ],
+    "exitCode": 0,
+    "finishedAt": "2026-04-06T03:44:34.949Z"
+  },
+  {
+    "id": "c70c2f97db7e",
+    "label": "owasp-top10 → https://www.youtube.com/",
+    "command": "bash",
+    "args": [
+      "profiles/run-owasp-top10.sh",
+      "-silent",
+      "-v",
+      "-debug",
+      "-stats",
+      "-no-color",
+      "-timeout",
+      "-retries",
+      "-rate-limit"
+    ],
+    "env": {
+      "TARGET_URL": "https://www.youtube.com/",
+      "TARGETS_FILE": "",
+      "ORG_ID": "yt1234",
+      "SECURITY_SCAN_ID": "scan_run_test",
+      "SCAN_RUN_ID": "youtubescan"
+    },
+    "status": "completed",
+    "startedAt": "2026-04-06T04:19:00.561Z",
+    "outputFile": "out/youtubescan.by_owasp.jsonl",
+    "lines": [
+      ">> Running nuclei…",
+      ">> Building OWASP rollup -> /Users/pobtampal/Code/go/wanaware/nuclei-profiles copy/out/youtubescan.by_owasp.jsonl",
+      "Raw:      /Users/pobtampal/Code/go/wanaware/nuclei-profiles copy/out/youtubescan.raw.jsonl",
+      "By-OWASP: /Users/pobtampal/Code/go/wanaware/nuclei-profiles copy/out/youtubescan.by_owasp.jsonl",
+      "Errors:   /Users/pobtampal/Code/go/wanaware/nuclei-profiles copy/out/youtubescan.errors.log"
+    ],
+    "exitCode": 0,
+    "finishedAt": "2026-04-06T04:19:00.791Z"
+  },
+  {
+    "id": "47e1fc436f2e",
+    "label": "owasp-top10 → https://demo.testfire.net",
+    "command": "bash",
+    "args": [
+      "profiles/run-owasp-top10.sh"
+    ],
+    "env": {
+      "TARGET_URL": "https://demo.testfire.net",
+      "TARGETS_FILE": "",
+      "ORG_ID": "demotest",
+      "SECURITY_SCAN_ID": "demotest",
+      "SCAN_RUN_ID": "demotest"
+    },
+    "status": "completed",
+    "startedAt": "2026-04-06T04:22:16.463Z",
+    "outputFile": "out/demotest.by_owasp.jsonl",
+    "lines": [
+      ">> Running nuclei…",
+      ">> Building OWASP rollup -> /Users/pobtampal/Code/go/wanaware/nuclei-profiles copy/out/demo[REDACTED].by_owasp.jsonl",
+      "Raw:      /Users/pobtampal/Code/go/wanaware/nuclei-profiles copy/out/demo[REDACTED].raw.jsonl",
+      "By-OWASP: /Users/pobtampal/Code/go/wanaware/nuclei-profiles copy/out/demo[REDACTED].by_owasp.jsonl",
+      "Errors:   /Users/pobtampal/Code/go/wanaware/nuclei-profiles copy/out/demo[REDACTED].errors.log"
+    ],
+    "exitCode": 0,
+    "finishedAt": "2026-04-06T04:24:06.755Z"
+  }
+]
