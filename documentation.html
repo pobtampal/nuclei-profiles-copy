@@ -1,0 +1,1374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WanAware Nuclei Profiles &mdash; Technical Documentation</title>
+  <style>
+    :root {
+      --bg: #0d1117;
+      --surface: #161b22;
+      --surface2: #1c2333;
+      --border: #30363d;
+      --text: #c9d1d9;
+      --heading: #e6edf3;
+      --accent: #58a6ff;
+      --green: #3fb950;
+      --yellow: #d29922;
+      --red: #f85149;
+      --orange: #db6d28;
+      --purple: #bc8cff;
+      --muted: #8b949e;
+      --code-bg: #0d1117;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+      font-size: 15px;
+    }
+
+    /* ── Layout ── */
+    .page { display: flex; min-height: 100vh; }
+
+    nav.sidebar {
+      width: 280px;
+      flex-shrink: 0;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      padding: 24px 0;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+    }
+
+    nav.sidebar .logo {
+      padding: 0 20px 20px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+
+    nav.sidebar .logo h2 {
+      color: var(--heading);
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    nav.sidebar .logo p {
+      color: var(--muted);
+      font-size: 11px;
+      font-family: 'SF Mono', 'Fira Code', monospace;
+      margin-top: 2px;
+    }
+
+    nav.sidebar a {
+      display: block;
+      padding: 6px 20px;
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 13px;
+      transition: all 0.15s;
+    }
+
+    nav.sidebar a:hover { color: var(--accent); background: var(--surface2); }
+    nav.sidebar .section-label {
+      display: block;
+      padding: 16px 20px 4px;
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+      color: var(--muted);
+    }
+
+    main.content {
+      flex: 1;
+      max-width: 960px;
+      padding: 40px 48px;
+    }
+
+    /* ── Typography ── */
+    h1 {
+      font-size: 32px;
+      font-weight: 800;
+      color: var(--heading);
+      margin-bottom: 8px;
+      letter-spacing: -0.5px;
+    }
+
+    h1 + .subtitle {
+      color: var(--muted);
+      font-size: 15px;
+      margin-bottom: 40px;
+    }
+
+    h2 {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--heading);
+      margin-top: 56px;
+      margin-bottom: 16px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    h3 {
+      font-size: 17px;
+      font-weight: 600;
+      color: var(--heading);
+      margin-top: 32px;
+      margin-bottom: 10px;
+    }
+
+    h4 {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--accent);
+      margin-top: 24px;
+      margin-bottom: 8px;
+      font-family: 'SF Mono', 'Fira Code', monospace;
+    }
+
+    p { margin-bottom: 14px; }
+
+    ul, ol { margin-bottom: 14px; padding-left: 24px; }
+    li { margin-bottom: 6px; }
+
+    code {
+      background: var(--surface2);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-family: 'SF Mono', 'Fira Code', monospace;
+      font-size: 13px;
+      color: var(--accent);
+    }
+
+    pre {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px;
+      overflow-x: auto;
+      margin-bottom: 16px;
+      font-family: 'SF Mono', 'Fira Code', monospace;
+      font-size: 12px;
+      line-height: 1.6;
+      color: var(--green);
+    }
+
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    strong { color: var(--heading); font-weight: 600; }
+    em { color: var(--muted); font-style: italic; }
+
+    /* ── Cards ── */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px 24px;
+      margin-bottom: 16px;
+    }
+
+    .card h4 { margin-top: 0; }
+
+    /* ── Tables ── */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 16px;
+      font-size: 13px;
+    }
+
+    th {
+      text-align: left;
+      padding: 10px 12px;
+      background: var(--surface2);
+      color: var(--muted);
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: var(--surface2); }
+
+    /* ── Badges ── */
+    .badge {
+      display: inline-block;
+      padding: 2px 10px;
+      border-radius: 99px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .badge.critical { background: rgba(248,81,73,0.15); color: var(--red); border: 1px solid rgba(248,81,73,0.3); }
+    .badge.high     { background: rgba(219,109,40,0.15); color: var(--orange); border: 1px solid rgba(219,109,40,0.3); }
+    .badge.medium   { background: rgba(210,153,34,0.15); color: var(--yellow); border: 1px solid rgba(210,153,34,0.3); }
+    .badge.low      { background: rgba(88,166,255,0.15); color: var(--accent); border: 1px solid rgba(88,166,255,0.3); }
+    .badge.info     { background: rgba(139,148,158,0.15); color: var(--muted); border: 1px solid rgba(139,148,158,0.3); }
+
+    .tag {
+      display: inline-block;
+      padding: 1px 8px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-family: 'SF Mono', 'Fira Code', monospace;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      margin: 1px 2px;
+    }
+
+    /* ── Flow diagram ── */
+    .flow {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+      margin: 20px 0;
+      font-family: 'SF Mono', 'Fira Code', monospace;
+      font-size: 12px;
+      line-height: 2;
+      color: var(--green);
+      overflow-x: auto;
+    }
+
+    .flow .arrow { color: var(--yellow); }
+    .flow .label { color: var(--accent); }
+    .flow .comment { color: var(--muted); }
+
+    /* ── Warning / Note boxes ── */
+    .warning {
+      background: rgba(248,81,73,0.08);
+      border: 1px solid rgba(248,81,73,0.3);
+      border-radius: 8px;
+      padding: 14px 18px;
+      margin-bottom: 16px;
+      font-size: 13px;
+    }
+
+    .warning strong { color: var(--red); }
+
+    .note {
+      background: rgba(88,166,255,0.08);
+      border: 1px solid rgba(88,166,255,0.3);
+      border-radius: 8px;
+      padding: 14px 18px;
+      margin-bottom: 16px;
+      font-size: 13px;
+    }
+
+    .note strong { color: var(--accent); }
+
+    .success {
+      background: rgba(63,185,80,0.08);
+      border: 1px solid rgba(63,185,80,0.3);
+      border-radius: 8px;
+      padding: 14px 18px;
+      margin-bottom: 16px;
+      font-size: 13px;
+    }
+
+    .success strong { color: var(--green); }
+
+    /* ── Responsive ── */
+    @media (max-width: 900px) {
+      .page { flex-direction: column; }
+      nav.sidebar { width: 100%; height: auto; position: static; padding: 16px 0; }
+      main.content { padding: 24px 20px; }
+    }
+
+    /* ── Scrollbar ── */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--muted); }
+  </style>
+</head>
+<body>
+<div class="page">
+
+<!-- ════════════════════════════════════════════════════════════════════════ -->
+<!-- SIDEBAR NAVIGATION                                                       -->
+<!-- ════════════════════════════════════════════════════════════════════════ -->
+<nav class="sidebar">
+  <div class="logo">
+    <h2>WanAware</h2>
+    <p>nuclei-profiles docs</p>
+  </div>
+
+  <a href="#overview">Project Overview</a>
+  <a href="#architecture">Architecture &amp; Data Flow</a>
+
+  <span class="section-label">Shell Scripts</span>
+  <a href="#run-owasp">run-owasp-top10.sh</a>
+  <a href="#run-tcp">run-tcp-top1k.sh</a>
+  <a href="#run-udp">run-udp-top1k.sh</a>
+  <a href="#run-delta">run-delta-scan.sh</a>
+
+  <span class="section-label">Scan Profiles</span>
+  <a href="#config-owasp">owasp-top10.config.yaml</a>
+  <a href="#config-tcp">nmap-top1k-tcp.config.yaml</a>
+  <a href="#config-udp">nmap-top1k-udp.config.yaml</a>
+  <a href="#config-aggressive">aggressive-internal</a>
+  <a href="#config-standard">standard-external</a>
+  <a href="#config-stealth">stealth-external</a>
+  <a href="#config-delta">continuous-delta</a>
+  <a href="#config-hackerone">hackerone-safe</a>
+
+  <span class="section-label">Smart Workflow</span>
+  <a href="#smart-workflow">owasp-top10-smart.workflow</a>
+
+  <span class="section-label">Custom Templates</span>
+  <a href="#tpl-fingerprint">Fingerprint / tech-detect</a>
+  <a href="#tpl-api">API Templates (6)</a>
+  <a href="#tpl-web">Web Templates (7)</a>
+  <a href="#tpl-network">Network Templates (5)</a>
+
+  <span class="section-label">Support Files</span>
+  <a href="#support-files">Headers, Resolvers, Denylist</a>
+  <a href="#false-positives">False Positives</a>
+
+  <span class="section-label">Scanner UI</span>
+  <a href="#ui-server">Express Server</a>
+  <a href="#ui-store">Run Store</a>
+  <a href="#ui-runner">Process Runner</a>
+  <a href="#ui-routes-scans">Scans API</a>
+  <a href="#ui-routes-templates">Templates API</a>
+  <a href="#ui-routes-results">Results API</a>
+  <a href="#ui-frontend">React Frontend</a>
+  <a href="#ui-pages">Pages &amp; Components</a>
+
+  <span class="section-label">Reference</span>
+  <a href="#env-vars">Environment Variables</a>
+  <a href="#output-format">Output Format (JSONL)</a>
+  <a href="#quick-start">Quick Start Examples</a>
+</nav>
+
+<!-- ════════════════════════════════════════════════════════════════════════ -->
+<!-- MAIN CONTENT                                                             -->
+<!-- ════════════════════════════════════════════════════════════════════════ -->
+<main class="content">
+
+<!-- ──────────────────────────────── OVERVIEW ──────────────────────────── -->
+<h1 id="overview">WanAware Nuclei Profiles</h1>
+<p class="subtitle">Complete technical documentation of every script, program, template, and configuration in the repository.</p>
+
+<p>
+  This repository is WanAware's <strong>automated security scanning infrastructure</strong>, built on top of
+  <a href="https://github.com/projectdiscovery/nuclei">ProjectDiscovery Nuclei</a>. It combines
+  ~11,000 community templates with 19 custom WanAware templates, 4 orchestration shell scripts,
+  8 risk-tuned configuration profiles, a smart fingerprinting workflow, and a full-stack
+  TypeScript/React control UI for launching, monitoring, and reviewing scans.
+</p>
+
+<div class="card">
+  <h4>Key Components at a Glance</h4>
+  <table>
+    <tr><th>Component</th><th>Count</th><th>Purpose</th></tr>
+    <tr><td>Shell Scripts</td><td>4</td><td>Orchestrate nuclei, clean output, produce rollup JSONL</td></tr>
+    <tr><td>Config Profiles</td><td>8</td><td>Risk-tuned runtime settings (rate limits, templates, exclusions)</td></tr>
+    <tr><td>Smart Workflow</td><td>1</td><td>Fingerprint-first routing for 3&ndash;5&times; speed improvement</td></tr>
+    <tr><td>Custom Templates</td><td>19</td><td>WanAware-specific security checks (API, Web, Network)</td></tr>
+    <tr><td>Scanner UI</td><td>1 app</td><td>React + Express dashboard for launching and monitoring scans</td></tr>
+    <tr><td>Community Templates</td><td>~11,000</td><td>ProjectDiscovery nuclei-templates library (git-cloned)</td></tr>
+  </table>
+</div>
+
+
+<!-- ────────────────────────── ARCHITECTURE ────────────────────────────── -->
+<h2 id="architecture">Architecture &amp; Data Flow</h2>
+
+<p>The system works in a pipeline: the user triggers a scan (via CLI or the React UI), a shell script orchestrates the nuclei engine with the right config, and post-processing with <code>jq</code> produces structured JSONL rollup files.</p>
+
+<div class="flow">
+<span class="label">User Interface</span> (scanner-ui React app or CLI)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="arrow">&darr;</span><br>
+<span class="label">POST /api/scans/launch</span> <span class="comment">&mdash; Express API validates &amp; spawns</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="arrow">&darr;</span><br>
+<span class="label">runner.ts</span> <span class="comment">&mdash; spawn("bash", ["profiles/run-*.sh"])</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="arrow">&darr;</span><br>
+<span class="label">Shell Script</span> (run-owasp-top10.sh / run-tcp-top1k.sh / etc.)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="arrow">&darr;</span><br>
+<span class="label">nuclei</span> <span class="comment">&mdash; -config profile.yaml or -w workflow.yaml</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="arrow">&#9500;&#9472;&rarr;</span> <span class="comment">community templates (nuclei-templates/)</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="arrow">&#9500;&#9472;&rarr;</span> <span class="comment">custom templates (API/, Web/, Network/)</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="arrow">&#9492;&#9472;&rarr;</span> <span class="comment">fingerprint template (fingerprint/tech-detect.yaml)</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="arrow">&darr;</span><br>
+<span class="label">Output:</span> out/{SCAN_RUN_ID}.raw.jsonl<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="arrow">&darr;</span> <span class="comment">grep '^{.*}$'</span><br>
+<span class="label">Cleaned:</span> out/{SCAN_RUN_ID}.raw.clean.jsonl<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="arrow">&darr;</span> <span class="comment">jq -cs (rollup transform)</span><br>
+<span class="label">Rollup:</span> out/{SCAN_RUN_ID}.by_owasp.jsonl <span class="comment">(10 rows, one per OWASP category)</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="arrow">&darr;</span><br>
+<span class="label">SSE Stream</span> <span class="comment">&mdash; real-time output to React Terminal component</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="arrow">&darr;</span><br>
+<span class="label">Results Page</span> <span class="comment">&mdash; browse, filter, export findings</span>
+</div>
+
+
+<!-- ════════════════════════════════════════════════════════════════════════ -->
+<!-- SHELL SCRIPTS                                                            -->
+<!-- ════════════════════════════════════════════════════════════════════════ -->
+<h2>Shell Scripts</h2>
+<p>Each script follows an identical 5-phase structure: <strong>inputs &rarr; sanity checks &rarr; run nuclei &rarr; clean output &rarr; build rollup</strong>.</p>
+
+<!-- ── run-owasp-top10.sh ──────────────────────────────────────────────── -->
+<h3 id="run-owasp">profiles/run-owasp-top10.sh</h3>
+<div class="card">
+  <p><strong>Purpose:</strong> Run an OWASP Top 10 vulnerability scan and produce a 10-row rollup (one per OWASP category).</p>
+
+  <h4>Phase 1: Inputs</h4>
+  <p>Reads environment variables: <code>TARGET_URL</code>, <code>TARGETS_FILE</code>, <code>ORG_ID</code>, <code>SECURITY_SCAN_ID</code>, <code>SCAN_RUN_ID</code>, and <code>SMART</code>. If <code>SCAN_RUN_ID</code> is unset, auto-generates one with a timestamp (e.g., <code>owasp-20260404-152623</code>).</p>
+
+  <h4>Phase 2: Sanity Checks</h4>
+  <p>Verifies <code>nuclei</code> and <code>jq</code> are on <code>$PATH</code>. Fails hard if either is missing. Requires at least one target source.</p>
+
+  <h4>Phase 3: Build Nuclei Args &amp; Run</h4>
+  <p>Two modes based on the <code>SMART</code> flag:</p>
+  <ul>
+    <li><strong>SMART=false (default)</strong>: Uses <code>-config owasp-top10.config.yaml</code> &mdash; runs all OWASP-mapped templates directly.</li>
+    <li><strong>SMART=true</strong>: Uses <code>-w owasp-top10-smart.workflow.yaml</code> &mdash; fingerprints first, then routes only relevant templates (200&ndash;400 instead of 1,500+).</li>
+  </ul>
+  <p>Nuclei writes raw JSONL to <code>out/{SCAN_RUN_ID}.raw.jsonl</code>, stderr goes to <code>.errors.log</code>. The script runs from the repo root so relative paths in the config resolve correctly.</p>
+
+  <h4>Phase 4: Clean RAW Output</h4>
+  <p>Filters the raw file to keep only valid JSON lines using <code>grep -a '^{.*}$'</code>, producing <code>.raw.clean.jsonl</code>. This defends against nuclei's occasional non-JSON status lines.</p>
+
+  <h4>Phase 5: Build OWASP Rollup (the core logic)</h4>
+  <p>A <strong>single jq pipeline</strong> performs the entire classification in one pass:</p>
+  <ol>
+    <li><strong>Fingerprint function <code>fp($r)</code></strong>: Concatenates the template-id, file path, tags array, and template name into one lowercase string for regex matching.</li>
+    <li><strong>OWASP classifier <code>owasp($r)</code></strong>: Tests the fingerprint against regex patterns to bucket each finding into one of the 10 OWASP 2021 categories:
+      <ul>
+        <li>A01: <code>authorization|access.control|exposed.panels</code></li>
+        <li>A02: <code>cookie|httponly|secure|hsts|ssl|tls|crypt</code></li>
+        <li>A03: <code>sqli|xss|ssti|command.injection|rce|lfi|xxe</code></li>
+        <li>A04: <code>business.logic|race|insecure.design</code></li>
+        <li>A05: <code>misconfig|http.missing.security.headers|exposures</code></li>
+        <li>A06: <code>cve|outdated|vulnerable.component|version.disclosure</code></li>
+        <li>A07: <code>auth.bypass|default.login|weak.cred|session|jwt</code></li>
+        <li>A08: <code>ci.cd|supply.chain|integrity|sri|subresource</code></li>
+        <li>A09: <code>logging|monitoring|audit|rate.limit|alerting</code></li>
+        <li>A10: <code>ssrf|server.side.request.forgery</code></li>
+      </ul>
+    </li>
+    <li><strong>Severity ranking</strong>: <code>sev_rank</code> maps critical=5, high=4, medium=3, low=2, info=1.</li>
+    <li><strong>Rollup</strong>: For each of the 10 categories, finds the <em>highest-severity finding</em>. If a category has no findings, emits a "Passed" row with <code>severity: "none"</code>.</li>
+  </ol>
+  <p><strong>Output:</strong> Exactly 10 JSONL rows, one per OWASP category, always.</p>
+
+  <h4>Output Files</h4>
+  <table>
+    <tr><th>File</th><th>Contents</th></tr>
+    <tr><td><code>.raw.jsonl</code></td><td>Raw nuclei output (may contain non-JSON lines)</td></tr>
+    <tr><td><code>.raw.clean.jsonl</code></td><td>JSON-only lines extracted from raw</td></tr>
+    <tr><td><code>.by_owasp.jsonl</code></td><td>10 rows: one per OWASP category (highest severity per category)</td></tr>
+    <tr><td><code>.errors.log</code></td><td>nuclei stderr output</td></tr>
+  </table>
+</div>
+
+
+<!-- ── run-tcp-top1k.sh ────────────────────────────────────────────────── -->
+<h3 id="run-tcp">profiles/run-tcp-top1k.sh</h3>
+<div class="card">
+  <p><strong>Purpose:</strong> Scan the top 1,000 TCP ports for exposed services and produce a rollup grouped by 15 service buckets.</p>
+
+  <p>Follows the same 5-phase structure as the OWASP script. Key differences:</p>
+
+  <h4>TCP Bucket Classifier</h4>
+  <p>The <code>bucket($r)</code> function maps findings to 15 fixed service categories using regex on the composite fingerprint:</p>
+  <table>
+    <tr><th>Bucket</th><th>Matches</th></tr>
+    <tr><td>HTTP</td><td><code>\bhttp\b|web|webapp</code></td></tr>
+    <tr><td>SSL/TLS</td><td><code>\bssl\b|\btls\b|certificate|cipher</code></td></tr>
+    <tr><td>SSH</td><td><code>\bssh\b</code></td></tr>
+    <tr><td>FTP/SFTP/TFTP</td><td><code>\bftp\b|\btftp\b|\bsftp\b</code></td></tr>
+    <tr><td>SMB</td><td><code>\bsmb\b|\bcifs\b</code></td></tr>
+    <tr><td>RDP/VNC/WinRM</td><td><code>\brdp\b|\bvnc\b|\bwinrm\b</code></td></tr>
+    <tr><td>Mail (SMTP/IMAP/POP3)</td><td><code>\bsmtp\b|\bimap\b|\bpop3\b</code></td></tr>
+    <tr><td>Databases (SQL/NoSQL)</td><td><code>mysql|postgres|redis|mongodb|elastic</code></td></tr>
+    <tr><td>Directory/Auth</td><td><code>\bldap\b|kerberos|active.directory</code></td></tr>
+    <tr><td>DNS (TCP)</td><td><code>\bdns\b|bind|named</code></td></tr>
+    <tr><td>SNMP (TCP)</td><td><code>\bsnmp\b</code></td></tr>
+    <tr><td>NTP (TCP)</td><td><code>\bntp\b</code></td></tr>
+    <tr><td>Message Brokers</td><td><code>rabbitmq|kafka|activemq|mqtt|nats</code></td></tr>
+    <tr><td>Infra/Mgmt</td><td><code>ipmi|bgp|docker|kubernetes|rpc|telnet</code></td></tr>
+    <tr><td>Other TCP</td><td>Catch-all for unmatched findings</td></tr>
+  </table>
+
+  <p><strong>Output:</strong> 15 JSONL rows (one per bucket), each showing the highest-severity finding or "Passed".</p>
+</div>
+
+
+<!-- ── run-udp-top1k.sh ────────────────────────────────────────────────── -->
+<h3 id="run-udp">profiles/run-udp-top1k.sh</h3>
+<div class="card">
+  <p><strong>Purpose:</strong> Scan the top 1,000 UDP ports for common services and produce an 11-bucket rollup.</p>
+
+  <h4>UDP Bucket Classifier</h4>
+  <table>
+    <tr><th>Bucket</th><th>Matches</th></tr>
+    <tr><td>DNS (UDP)</td><td><code>\bdns\b|bind|named|zone.transfer|axfr</code></td></tr>
+    <tr><td>SNMP</td><td><code>\bsnmp\b|community</code></td></tr>
+    <tr><td>NTP</td><td><code>\bntp\b</code></td></tr>
+    <tr><td>TFTP</td><td><code>\btftp\b</code></td></tr>
+    <tr><td>DHCP/BOOTP</td><td><code>\bdhcp\b|bootp</code></td></tr>
+    <tr><td>RADIUS</td><td><code>\bradius\b</code></td></tr>
+    <tr><td>NetBIOS/SMB (UDP)</td><td><code>netbios|nbns|\bsmb\b</code></td></tr>
+    <tr><td>mDNS</td><td><code>\bmdns\b|multicast.dns|5353</code></td></tr>
+    <tr><td>SSDP/UPnP</td><td><code>\bssdp\b|upnp|igd</code></td></tr>
+    <tr><td>Syslog</td><td><code>\bsyslog\b|rfc3164|514</code></td></tr>
+    <tr><td>Other UDP</td><td>Catch-all</td></tr>
+  </table>
+
+  <p>Identical structure to TCP script. Protocol field is hardcoded to <code>"udp"</code>.</p>
+</div>
+
+
+<!-- ── run-delta-scan.sh ───────────────────────────────────────────────── -->
+<h3 id="run-delta">profiles/run-delta-scan.sh</h3>
+<div class="card">
+  <p><strong>Purpose:</strong> Run only templates that were added or modified in the last N days. Designed for fast recurring monitoring scans.</p>
+
+  <h4>Delta Template Discovery</h4>
+  <p>Uses <code>find</code> with <code>-mtime</code> to discover recently modified YAML files:</p>
+  <pre>find "$TEMPLATES_DIR" -name "*.yaml" -mtime "-${DELTA_DAYS}"  # community
+find "$CUSTOM_API" "$CUSTOM_WEB" "$CUSTOM_NETWORK" -name "*.yaml"  # always include custom</pre>
+  <p>All WanAware custom templates are <strong>always included</strong> regardless of modification date. The combined list is written to a temporary file and passed to nuclei via <code>-list</code>.</p>
+
+  <h4>Delta Rollup Format</h4>
+  <p>Unlike the other scripts, the delta rollup produces a <strong>single JSON object</strong> (not per-category rows):</p>
+  <pre>{
+  "organization_id": "acme-corp",
+  "templates_checked": 147,
+  "delta_days": 7,
+  "finding_count": 3,
+  "actionable_count": 2,
+  "status": "Open",
+  "findings": [
+    { "template_id": "...", "severity": "high", "actionable": true, ... },
+    ...
+  ]
+}</pre>
+  <p>Findings are sorted by severity (highest first). The temporary template list file is cleaned up after the scan.</p>
+
+  <div class="success">
+    <strong>Performance benefit:</strong> A delta scan with DELTA_DAYS=7 typically fires 50&ndash;200 templates vs. the full 11,000+ library, finishing in seconds rather than minutes.
+  </div>
+</div>
+
+
+<!-- ════════════════════════════════════════════════════════════════════════ -->
+<!-- CONFIG PROFILES                                                          -->
+<!-- ════════════════════════════════════════════════════════════════════════ -->
+<h2>Scan Configuration Profiles</h2>
+<p>Each <code>.config.yaml</code> file controls which templates nuclei loads, the rate/concurrency limits, and safety exclusions. They represent different risk postures.</p>
+
+<div class="card">
+  <table>
+    <tr><th>Profile</th><th>Rate</th><th>Concurrency</th><th>Risk Level</th><th>Use Case</th></tr>
+    <tr><td><code>owasp-top10</code></td><td>50 RPS</td><td>50</td><td><span class="badge low">External</span></td><td>Standard OWASP Top 10 web scan</td></tr>
+    <tr><td><code>nmap-top1k-tcp</code></td><td>200 RPS</td><td>100</td><td><span class="badge low">External</span></td><td>TCP service discovery on 1,000 ports</td></tr>
+    <tr><td><code>nmap-top1k-udp</code></td><td>120 RPS</td><td>60</td><td><span class="badge low">External</span></td><td>UDP service discovery</td></tr>
+    <tr><td><code>aggressive-internal</code></td><td>200 RPS</td><td>100</td><td><span class="badge critical">Internal</span></td><td>Full library + brute-force + fuzzing + DoS</td></tr>
+    <tr><td><code>standard-external</code></td><td>50 RPS</td><td>50</td><td><span class="badge low">External</span></td><td>Comprehensive external scan, no destructive checks</td></tr>
+    <tr><td><code>stealth-external</code></td><td>12 RPS</td><td>10</td><td><span class="badge medium">Stealth</span></td><td>Bug bounty / sensitive targets, read-only</td></tr>
+    <tr><td><code>continuous-delta</code></td><td>30 RPS</td><td>30</td><td><span class="badge info">Delta</span></td><td>Scheduled recurring scans with changed templates only</td></tr>
+    <tr><td><code>hackerone-safe</code></td><td>15 RPS</td><td>20</td><td><span class="badge medium">Stealth</span></td><td>HackerOne-style bug bounty programs</td></tr>
+  </table>
+</div>
+
+
+<!-- ── owasp-top10 config ──────────────────────────────────────────────── -->
+<h3 id="config-owasp">owasp-top10.config.yaml</h3>
+<div class="card">
+  <p><strong>Logic:</strong> Maps templates to OWASP categories. Each section loads specific template directories:</p>
+  <ul>
+    <li><strong>A01 (Broken Access Control)</strong>: authorization, idor, exposed-panels, tokens, files, directories</li>
+    <li><strong>A02 (Cryptographic Failures)</strong>: ssl, cookies, hsts, exposed keys</li>
+    <li><strong>A03 (Injection)</strong>: sqli, xss, ssti, command-injection, xxe, xpath, deserialization, headless/DOM checks</li>
+    <li><strong>A04/A05 (Design/Misconfig)</strong>: misconfiguration, exposures, default-logins, admin-panels</li>
+    <li><strong>A06 (Vulnerable Components)</strong>: CVEs, technology fingerprinting</li>
+    <li><strong>A07 (Authentication)</strong>: auth-bypass, jwt, oauth, session, default-logins</li>
+    <li><strong>A08 (Integrity)</strong>: ci-cd, configs, package, git, npm, github-workflows</li>
+    <li><strong>A09 (Logging)</strong>: rate-limit checks</li>
+    <li><strong>A10 (SSRF)</strong>: ssrf templates</li>
+  </ul>
+  <p>Also includes curated community workflows: <code>owasp-top-10.yaml</code> and <code>cwe-top25.yaml</code>.</p>
+  <p><strong>Runtime:</strong> 50 RPS, 50 concurrency, 15s timeout, 1 retry, stats every 5 seconds.</p>
+</div>
+
+
+<!-- ── nmap-top1k-tcp config ───────────────────────────────────────────── -->
+<h3 id="config-tcp">nmap-top1k-tcp.config.yaml</h3>
+<div class="card">
+  <p><strong>Logic:</strong> Loads templates for all major TCP service families: SSH, Telnet, RDP, VNC, FTP, SMB, NFS, SMTP, IMAP, POP3, MySQL, MSSQL, PostgreSQL, Redis, MongoDB, Elasticsearch, Memcached, LDAP, Kerberos, Docker, Kubernetes, and more.</p>
+  <p><strong>Port list:</strong> Contains the complete Nmap Top-1000 TCP port range as a compact comma-separated list (e.g., <code>1,3-4,6-7,9,...,65389</code>).</p>
+  <p><strong>Safety:</strong> Excludes DoS, fuzz, intrusive, and brute-force tags. Restricted to <code>http, ssl, dns, network</code> protocol stacks.</p>
+  <p><strong>Runtime:</strong> 200 RPS, 100 concurrency, 7s timeout.</p>
+</div>
+
+
+<!-- ── nmap-top1k-udp config ───────────────────────────────────────────── -->
+<h3 id="config-udp">nmap-top1k-udp.config.yaml</h3>
+<div class="card">
+  <p><strong>Logic:</strong> Limited to UDP-capable template families: SNMP, NTP, DNS, TFTP. Nuclei's UDP coverage is inherently more limited than TCP.</p>
+  <p><strong>Port list:</strong> Complete Nmap Top-1000 UDP port range.</p>
+  <p><strong>Runtime:</strong> 120 RPS, 60 concurrency, 7s timeout. Gentler pacing for UDP reliability.</p>
+</div>
+
+
+<!-- ── aggressive-internal config ──────────────────────────────────────── -->
+<h3 id="config-aggressive">aggressive-internal.config.yaml</h3>
+<div class="card">
+  <div class="warning">
+    <strong>WARNING:</strong> DO NOT use against external or customer targets. This profile enables brute-force, fuzzing, and DoS-adjacent templates that could disrupt services or trigger account lockouts.
+  </div>
+  <p><strong>Logic:</strong> Loads the <em>entire</em> community template library (http, ssl, dns, network, cves, headless, workflows) plus all WanAware custom templates. Includes tags: <code>brute-force</code>, <code>fuzz</code>, <code>fuzzing</code>, <code>dos</code>, <code>takeover</code>.</p>
+  <p><strong>Runtime:</strong> 200 RPS, 100 concurrency, 50 bulk-size, 2 retries, headless enabled. Custom header: <code>WanAware-InternalScan/1.0</code>.</p>
+</div>
+
+
+<!-- ── standard-external config ────────────────────────────────────────── -->
+<h3 id="config-standard">standard-external.config.yaml</h3>
+<div class="card">
+  <p><strong>Logic:</strong> Extends the OWASP Top 10 template set with all WanAware custom templates (API/, Web/, Network/). Actively <strong>excludes</strong> dangerous template families:</p>
+  <ul>
+    <li><code>http/brute-force</code>, <code>http/fuzzing</code>, <code>**/dos*</code></li>
+    <li><code>http/vulnerabilities/file-upload</code>, <code>http/takeovers</code>, <code>**/oast*</code></li>
+  </ul>
+  <p><strong>Excluded tags:</strong> dos, brute-force, fuzz, fuzzing, takeover</p>
+  <p><strong>Runtime:</strong> 50 RPS, 50 concurrency, headless enabled. Custom header: <code>WanAware-Scanner/1.0</code>.</p>
+</div>
+
+
+<!-- ── stealth-external config ─────────────────────────────────────────── -->
+<h3 id="config-stealth">stealth-external.config.yaml</h3>
+<div class="card">
+  <p><strong>Logic:</strong> <em>Read-only, safe templates only.</em> Restricted to: technologies, exposed-panels, exposure checks, SSL/TLS, headers, cookies, and 10 specific WanAware templates. Excludes all active exploitation (sqli, xss, ssti, command-injection, rce, deserialization, file-upload, default-logins).</p>
+  <p><strong>Stealth features:</strong></p>
+  <ul>
+    <li><code>random-agent: true</code> &mdash; rotates User-Agent per request</li>
+    <li>12 RPS, 10 concurrency, 5 bulk-size &mdash; minimal traffic footprint</li>
+    <li>20s timeout &mdash; longer to avoid connection errors at low rate</li>
+    <li>No headless mode &mdash; reduces browser fingerprint</li>
+    <li>Generic Accept/Accept-Language headers to blend with normal traffic</li>
+  </ul>
+</div>
+
+
+<!-- ── continuous-delta config ──────────────────────────────────────────── -->
+<h3 id="config-delta">continuous-delta.config.yaml</h3>
+<div class="card">
+  <p><strong>Logic:</strong> Intentionally has <em>no <code>templates:</code> block</em>. The companion script <code>run-delta-scan.sh</code> dynamically generates a template list via <code>find -mtime</code> and passes it with <code>-list</code>. This config provides runtime settings only.</p>
+  <p>Same safety exclusions as standard-external (no brute-force, fuzzing, DoS, takeover).</p>
+  <p><strong>Runtime:</strong> 30 RPS, 30 concurrency. Custom header: <code>WanAware-DeltaScan/1.0</code>.</p>
+</div>
+
+
+<!-- ── hackerone-safe config ────────────────────────────────────────────── -->
+<h3 id="config-hackerone">hackerone-safe.config.yaml</h3>
+<div class="card">
+  <p><strong>Logic:</strong> Designed for bug bounty programs with strict rules. Includes extensive recon/fingerprinting, full OWASP coverage, and headless DOM checks. However, it excludes brute-force, fuzzing, DoS, file-upload, takeover, and OAST/Interactsh checks.</p>
+  <p><strong>Special features:</strong></p>
+  <ul>
+    <li><code>markdown-export: ./out/h1-findings.md</code> &mdash; also generates a Markdown report</li>
+    <li><code>resolvers: ./resolvers.txt</code> &mdash; uses curated DNS resolvers</li>
+    <li><code>denylist: ./denylist.txt</code> &mdash; blocks SSO IdPs and payment processors</li>
+    <li>Host exclusions: google accounts, microsoft login, paypal, CDNs</li>
+    <li>Custom headers: <code>WanAware-H1-SafeScan/1.0</code> and <code>X-Contact: info@wanaware.com</code></li>
+  </ul>
+  <p><strong>Runtime:</strong> 15 RPS, 20 concurrency, headless enabled.</p>
+</div>
+
+
+<!-- ════════════════════════════════════════════════════════════════════════ -->
+<!-- SMART WORKFLOW                                                           -->
+<!-- ════════════════════════════════════════════════════════════════════════ -->
+<h2 id="smart-workflow">Smart Workflow: owasp-top10-smart.workflow.yaml</h2>
+
+<div class="success">
+  <strong>Key benefit:</strong> 3&ndash;5&times; faster scans. Fires 200&ndash;400 templates instead of 1,500+ by intelligently routing based on detected technology.
+</div>
+
+<div class="card">
+  <p>The smart workflow operates in 3 phases:</p>
+
+  <h4>Step 1: Fingerprint</h4>
+  <p>Runs <code>fingerprint/tech-detect.yaml</code> against the target. Named matchers return detection results (e.g., "wordpress", "django", "aws") which trigger conditional subtemplates.</p>
+
+  <h4>Step 2: Conditional Tech-Specific Templates</h4>
+  <p>Based on what the fingerprinter detects, only relevant template families fire:</p>
+  <table>
+    <tr><th>Detected Tech</th><th>Templates Loaded</th></tr>
+    <tr><td>WordPress</td><td>WordPress tag, default-logins, login panel, misconfiguration, configs, files, sqli, xss</td></tr>
+    <tr><td>Drupal</td><td>Drupal tag, default-logins, misconfiguration, configs, sqli, xss, path-traversal</td></tr>
+    <tr><td>Joomla</td><td>Joomla tag, default-logins, misconfiguration, configs, sqli, xss</td></tr>
+    <tr><td>Node.js / Express</td><td>nodejs tag, configs, npm, xss, ssti, open-redirect, jwt + custom CORS, GraphQL, OpenAPI, source-map templates</td></tr>
+    <tr><td>Django / Python</td><td>django tag, ssti, sqli, ssrf, configs + custom debug-mode, CORS templates</td></tr>
+    <tr><td>Ruby on Rails</td><td>rails tag, sqli, ssti, open-redirect, configs + custom debug-mode</td></tr>
+    <tr><td>Spring Boot / Java</td><td>spring + java tags, spring-actuator, xxe, deserialization, ssrf + custom CORS, OpenAPI, Swagger</td></tr>
+    <tr><td>Nginx</td><td>nginx tag, misconfiguration, configs</td></tr>
+    <tr><td>Apache HTTPD</td><td>apache tag, misconfiguration, configs + custom directory-listing</td></tr>
+    <tr><td>IIS</td><td>iis tag, misconfiguration, configs + custom directory-listing</td></tr>
+    <tr><td>Tomcat</td><td>tomcat tag, exposed-panels, path-traversal</td></tr>
+    <tr><td>AWS</td><td>aws tag + custom cloud-metadata-ssrf, token exposures</td></tr>
+    <tr><td>GCP</td><td>gcp tag + custom cloud-metadata-ssrf</td></tr>
+    <tr><td>Azure</td><td>azure tag + custom cloud-metadata-ssrf</td></tr>
+  </table>
+
+  <h4>Step 3: Always-On Hygiene (runs regardless of tech stack)</h4>
+  <ul>
+    <li><code>Web/missing-security-headers.yaml</code> &mdash; HSTS, CSP, X-Frame-Options, etc.</li>
+    <li><code>nuclei-templates/ssl</code> &mdash; full SSL/TLS checks</li>
+    <li><code>cookies-without-httponly.yaml</code> &amp; <code>cookies-without-secure.yaml</code></li>
+    <li><code>API/cors-misconfiguration.yaml</code></li>
+    <li>All 9 WanAware custom templates (GraphQL, Swagger, OpenAPI, API key, admin panel, open redirect, directory listing, debug mode, source maps)</li>
+  </ul>
+</div>
+
+
+<!-- ════════════════════════════════════════════════════════════════════════ -->
+<!-- CUSTOM TEMPLATES                                                         -->
+<!-- ════════════════════════════════════════════════════════════════════════ -->
+<h2>Custom WanAware Templates</h2>
+<p>19 templates with consistent ID pattern: <code>wanaware-{category}-{name}</code>.</p>
+
+
+<!-- ── Fingerprint ─────────────────────────────────────────────────────── -->
+<h3 id="tpl-fingerprint">fingerprint/tech-detect.yaml</h3>
+<div class="card">
+  <p><strong>ID:</strong> <code>wanaware-fingerprint-tech-detect</code><br>
+  <strong>Severity:</strong> <span class="badge info">info</span><br>
+  <strong>Purpose:</strong> Detects the target's technology stack via HTTP response fingerprinting.</p>
+
+  <p><strong>Logic:</strong> Sends a GET request to the base URL, then checks the response headers and body against named matchers:</p>
+  <ul>
+    <li><strong>wordpress</strong>: Looks for <code>wp-content</code>, <code>wp-includes</code>, or <code>WordPress</code> in body</li>
+    <li><strong>drupal</strong>: Looks for <code>Drupal</code>, <code>sites/default/files</code>, or <code>X-Generator: Drupal</code></li>
+    <li><strong>joomla</strong>: Looks for <code>/media/jui/</code>, <code>/components/com_</code>, or <code>Joomla!</code></li>
+    <li><strong>nodejs</strong>: Checks for <code>X-Powered-By: Express</code> or <code>node.js</code> patterns</li>
+    <li><strong>django</strong>: Checks for <code>csrfmiddlewaretoken</code>, <code>Django</code>, or <code>X-Frame-Options: DENY</code> + Python patterns</li>
+    <li><strong>rails</strong>: Checks for <code>X-Request-Id</code> + <code>_csrf_token</code>, or <code>Ruby on Rails</code></li>
+    <li><strong>spring</strong>: Checks for <code>X-Application-Context</code>, <code>Whitelabel Error Page</code>, or Spring Boot patterns</li>
+    <li><strong>nginx, apache, iis, tomcat</strong>: Server header detection</li>
+    <li><strong>aws, gcp, azure</strong>: Cloud-specific response headers (e.g., <code>x-amz-</code>, <code>x-goog-</code>, <code>x-ms-</code>)</li>
+  </ul>
+  <p>The matcher names are consumed by the smart workflow to trigger conditional subtemplates.</p>
+</div>
+
+
+<!-- ── API Templates ───────────────────────────────────────────────────── -->
+<h3 id="tpl-api">API Templates (6)</h3>
+
+<div class="card">
+  <h4>API/graphql-introspection.yaml</h4>
+  <p><strong>ID:</strong> <code>wanaware-api-graphql-introspection</code> &bull; <span class="badge medium">Medium</span></p>
+  <p><strong>Logic:</strong> Sends a POST request with <code>{"query":"{ __schema { types { name } } }"}</code> to common GraphQL endpoints (<code>/graphql</code>, <code>/api/graphql</code>, <code>/graphql/v1</code>). If the response contains <code>__schema</code> with <code>types</code>, introspection is enabled &mdash; exposing the full API schema to attackers.</p>
+  <span class="tag">graphql</span><span class="tag">api</span><span class="tag">misconfiguration</span>
+</div>
+
+<div class="card">
+  <h4>API/cors-misconfiguration.yaml</h4>
+  <p><strong>ID:</strong> <code>wanaware-api-cors-misconfiguration</code> &bull; <span class="badge medium">Medium</span></p>
+  <p><strong>Logic:</strong> Sends requests with <code>Origin: https://evil.com</code> header. Checks if the response reflects <code>Access-Control-Allow-Origin: https://evil.com</code> with <code>Access-Control-Allow-Credentials: true</code>. This combination allows arbitrary origins to steal authenticated data.</p>
+  <span class="tag">cors</span><span class="tag">api</span><span class="tag">misconfiguration</span>
+</div>
+
+<div class="card">
+  <h4>API/jwt-none-algorithm.yaml</h4>
+  <p><strong>ID:</strong> <code>wanaware-api-jwt-none-algorithm</code> &bull; <span class="badge high">High</span></p>
+  <p><strong>Logic:</strong> Crafts a JWT token with <code>"alg": "none"</code> in the header and an empty signature. Sends it in the Authorization header. If the server accepts it, the JWT validation can be completely bypassed &mdash; attackers can forge arbitrary tokens.</p>
+  <span class="tag">jwt</span><span class="tag">authentication</span><span class="tag">api</span>
+</div>
+
+<div class="card">
+  <h4>API/open-openapi-spec.yaml</h4>
+  <p><strong>ID:</strong> <code>wanaware-api-open-openapi-spec</code> &bull; <span class="badge low">Low</span></p>
+  <p><strong>Logic:</strong> Checks common OpenAPI specification paths (<code>/openapi.json</code>, <code>/openapi.yaml</code>, <code>/api-docs</code>, <code>/v2/api-docs</code>, <code>/v3/api-docs</code>). Looks for <code>"openapi":</code> or <code>swagger:</code> in the response. An exposed API spec reveals all endpoints, parameters, and data models.</p>
+  <span class="tag">openapi</span><span class="tag">exposure</span><span class="tag">api</span>
+</div>
+
+<div class="card">
+  <h4>API/open-swagger-ui.yaml</h4>
+  <p><strong>ID:</strong> <code>wanaware-api-open-swagger-ui</code> &bull; <span class="badge low">Low</span></p>
+  <p><strong>Logic:</strong> Checks for accessible Swagger UI pages (<code>/swagger-ui.html</code>, <code>/swagger-ui/</code>, <code>/api/swagger</code>, etc.). Detects the presence of <code>swagger-ui</code> in response body. Swagger UI provides an interactive API explorer that may allow unauthenticated API calls.</p>
+  <span class="tag">swagger</span><span class="tag">exposure</span><span class="tag">api</span>
+</div>
+
+<div class="card">
+  <h4>API/api-key-in-url.yaml</h4>
+  <p><strong>ID:</strong> <code>wanaware-api-api-key-in-url</code> &bull; <span class="badge medium">Medium</span></p>
+  <p><strong>Logic:</strong> Scans HTTP responses for patterns where API keys appear in URLs: <code>api_key=</code>, <code>apikey=</code>, <code>access_token=</code>, <code>api-key=</code> in query parameters. API keys in URLs get logged in server logs, browser history, and proxy caches &mdash; a common credential leak vector.</p>
+  <span class="tag">api-key</span><span class="tag">exposure</span><span class="tag">leak</span>
+</div>
+
+
+<!-- ── Web Templates ───────────────────────────────────────────────────── -->
+<h3 id="tpl-web">Web Templates (7)</h3>
+
+<div class="card">
+  <h4>Web/debug-mode-enabled.yaml</h4>
+  <p><strong>ID:</strong> <code>wanaware-web-debug-mode-enabled</code> &bull; <span class="badge high">High</span></p>
+  <p><strong>Logic:</strong> Sends requests designed to trigger error pages and checks for debug mode indicators across multiple frameworks:</p>
+  <ul>
+    <li><strong>Flask/Werkzeug</strong>: Looks for <code>Werkzeug Debugger</code> or <code>Traceback (most recent call</code></li>
+    <li><strong>Django</strong>: Looks for <code>Django Version</code> or <code>Traceback</code> in HTML error pages</li>
+    <li><strong>Rails</strong>: Looks for <code>Action Controller: Exception</code> or <code>Rails.root</code></li>
+    <li><strong>Spring Boot</strong>: Looks for <code>Whitelabel Error Page</code> with stack traces</li>
+  </ul>
+  <p>Debug mode exposes internal paths, environment variables, and can enable remote code execution (especially Flask's Werkzeug debugger).</p>
+  <span class="tag">debug</span><span class="tag">misconfiguration</span><span class="tag">rce</span>
+</div>
+
+<div class="card">
+  <h4>Web/exposed-admin-panel.yaml</h4>
+  <p><strong>ID:</strong> <code>wanaware-web-exposed-admin-panel</code> &bull; <span class="badge medium">Medium</span></p>
+  <p><strong>Logic:</strong> Probes common admin panel paths: <code>/admin</code>, <code>/admin/login</code>, <code>/administrator</code>, <code>/wp-admin</code>, <code>/manage</code>, <code>/dashboard</code>, <code>/cpanel</code>, <code>/phpmyadmin</code>. Checks for login forms or admin UI indicators in the response. An accessible admin panel is a high-value target for brute-force attacks.</p>
+  <span class="tag">admin</span><span class="tag">exposure</span><span class="tag">panel</span>
+</div>
+
+<div class="card">
+  <h4>Web/missing-security-headers.yaml</h4>
+  <p><strong>ID:</strong> <code>wanaware-web-missing-security-headers</code> &bull; <span class="badge low">Low</span></p>
+  <p><strong>Logic:</strong> Sends a GET request and checks for the <em>absence</em> of critical security headers:</p>
+  <ul>
+    <li><code>Strict-Transport-Security</code> (HSTS) &mdash; prevents protocol downgrade attacks</li>
+    <li><code>X-Frame-Options</code> &mdash; prevents clickjacking</li>
+    <li><code>Content-Security-Policy</code> &mdash; prevents XSS</li>
+    <li><code>X-Content-Type-Options</code> &mdash; prevents MIME sniffing</li>
+  </ul>
+  <p>Each missing header is reported as a separate finding. This template replaces the generic community <code>http-missing-security-headers</code> template with more actionable output.</p>
+  <span class="tag">headers</span><span class="tag">misconfiguration</span><span class="tag">best-practice</span>
+</div>
+
+<div class="card">
+  <h4>Web/cloud-metadata-ssrf.yaml</h4>
+  <p><strong>ID:</strong> <code>wanaware-web-cloud-metadata-ssrf</code> &bull; <span class="badge high">High</span></p>
+  <p><strong>Logic:</strong> Attempts to access cloud instance metadata endpoints through common SSRF vectors. Tests all three major cloud providers:</p>
+  <ul>
+    <li><strong>AWS</strong>: <code>http://169.254.169.254/latest/meta-data/</code></li>
+    <li><strong>GCP</strong>: <code>http://metadata.google.internal/computeMetadata/v1/</code></li>
+    <li><strong>Azure</strong>: <code>http://169.254.169.254/metadata/instance</code></li>
+  </ul>
+  <p>Injects these URLs into common parameters (<code>url=</code>, <code>redirect=</code>, <code>path=</code>) to test for SSRF. A successful hit can leak IAM credentials, service account tokens, and infrastructure details.</p>
+  <span class="tag">ssrf</span><span class="tag">cloud</span><span class="tag">metadata</span>
+</div>
+
+<div class="card">
+  <h4>Web/open-redirect.yaml</h4>
+  <p><strong>ID:</strong> <code>wanaware-web-open-redirect</code> &bull; <span class="badge medium">Medium</span></p>
+  <p><strong>Logic:</strong> Injects external URLs into redirect parameters (<code>redirect=</code>, <code>url=</code>, <code>next=</code>, <code>return=</code>, <code>returnTo=</code>, <code>goto=</code>) and checks if the response issues a 3xx redirect to the injected domain. Open redirects are used in phishing attacks and OAuth token theft.</p>
+  <span class="tag">redirect</span><span class="tag">phishing</span><span class="tag">owasp</span>
+</div>
+
+<div class="card">
+  <h4>Web/directory-listing.yaml</h4>
+  <p><strong>ID:</strong> <code>wanaware-web-directory-listing</code> &bull; <span class="badge low">Low</span></p>
+  <p><strong>Logic:</strong> Requests directory paths and checks for <code>Index of /</code>, <code>Directory listing for</code>, or Apache/Nginx directory listing HTML patterns. Enabled directory listing allows attackers to enumerate all files and find sensitive resources.</p>
+  <span class="tag">directory</span><span class="tag">exposure</span><span class="tag">misconfiguration</span>
+</div>
+
+<div class="card">
+  <h4>Web/source-map-exposed.yaml</h4>
+  <p><strong>ID:</strong> <code>wanaware-web-source-map-exposed</code> &bull; <span class="badge low">Low</span></p>
+  <p><strong>Logic:</strong> Checks if JavaScript source map files (<code>.js.map</code>) are accessible in production. Looks for <code>sourceMappingURL</code> references in JavaScript files, then attempts to fetch the <code>.map</code> file. Exposed source maps reveal the original, unminified source code &mdash; including comments, variable names, and potentially hardcoded secrets.</p>
+  <span class="tag">source-map</span><span class="tag">disclosure</span><span class="tag">javascript</span>
+</div>
+
+
+<!-- ── Network Templates ───────────────────────────────────────────────── -->
+<h3 id="tpl-network">Network Templates (5)</h3>
+
+<div class="card">
+  <h4>Network/mongodb-unauthenticated.yaml</h4>
+  <p><strong>ID:</strong> <code>wanaware-network-mongodb-unauthenticated</code> &bull; <span class="badge critical">Critical</span></p>
+  <p><strong>Logic:</strong> Connects to port 27017 and sends a MongoDB <code>isMaster</code> command. If the database responds without requiring authentication, it is exposed to the internet unauthenticated &mdash; the #1 cause of MongoDB ransomware attacks.</p>
+  <span class="tag">mongodb</span><span class="tag">database</span><span class="tag">unauthenticated</span>
+</div>
+
+<div class="card">
+  <h4>Network/redis-unauthenticated.yaml</h4>
+  <p><strong>ID:</strong> <code>wanaware-network-redis-unauthenticated</code> &bull; <span class="badge critical">Critical</span></p>
+  <p><strong>Logic:</strong> Connects to port 6379 and sends the <code>INFO</code> command. If Redis responds with server information without requiring <code>AUTH</code>, the instance is wide open. Unauthenticated Redis can be exploited for data theft and remote code execution via <code>CONFIG SET</code> or Lua scripting.</p>
+  <span class="tag">redis</span><span class="tag">database</span><span class="tag">unauthenticated</span>
+</div>
+
+<div class="card">
+  <h4>Network/elasticsearch-unauthenticated.yaml</h4>
+  <p><strong>ID:</strong> <code>wanaware-network-elasticsearch-unauthenticated</code> &bull; <span class="badge critical">Critical</span></p>
+  <p><strong>Logic:</strong> Sends a GET request to port 9200 (Elasticsearch default). If the response contains the cluster name and version information without authentication, the entire index is accessible. Commonly exposes PII, logs, and business data.</p>
+  <span class="tag">elasticsearch</span><span class="tag">database</span><span class="tag">unauthenticated</span>
+</div>
+
+<div class="card">
+  <h4>Network/docker-api-exposed.yaml</h4>
+  <p><strong>ID:</strong> <code>wanaware-network-docker-api-exposed</code> &bull; <span class="badge critical">Critical</span></p>
+  <p><strong>Logic:</strong> Sends GET to <code>/version</code> and <code>/containers/json</code> on ports 2375/2376. If the Docker daemon API responds, an attacker can create privileged containers, escape to the host, and achieve full system compromise.</p>
+  <span class="tag">docker</span><span class="tag">container</span><span class="tag">rce</span>
+</div>
+
+<div class="card">
+  <h4>Network/kubernetes-api-exposed.yaml</h4>
+  <p><strong>ID:</strong> <code>wanaware-network-kubernetes-api-exposed</code> &bull; <span class="badge critical">Critical</span></p>
+  <p><strong>Logic:</strong> Sends GET to <code>/api</code> and <code>/version</code> on ports 6443/8443/10250. If the Kubernetes API server responds without authentication, attackers can enumerate pods, deploy workloads, and pivot across the cluster.</p>
+  <span class="tag">kubernetes</span><span class="tag">k8s</span><span class="tag">infrastructure</span>
+</div>
+
+<div class="card">
+  <h4>Network/default-ssh-banner.yaml</h4>
+  <p><strong>ID:</strong> <code>wanaware-network-default-ssh-banner</code> &bull; <span class="badge info">Info</span></p>
+  <p><strong>Logic:</strong> Connects to port 22 and reads the SSH banner string. Reports the SSH server version (e.g., <code>OpenSSH_8.9</code>). Informational &mdash; useful for identifying outdated SSH versions that may have known vulnerabilities.</p>
+  <span class="tag">ssh</span><span class="tag">network</span><span class="tag">detection</span>
+</div>
+
+
+<!-- ════════════════════════════════════════════════════════════════════════ -->
+<!-- SUPPORT FILES                                                            -->
+<!-- ════════════════════════════════════════════════════════════════════════ -->
+<h2 id="support-files">Support Files</h2>
+
+<div class="card">
+  <h4>profiles/common-headers.yaml</h4>
+  <p>Default HTTP headers injected into every scan request:</p>
+  <pre>User-Agent: WanAware-Scanner/1.0
+Accept: text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8</pre>
+  <p>Identifies scan traffic clearly for target IR teams.</p>
+</div>
+
+<div class="card">
+  <h4>profiles/resolvers.txt</h4>
+  <p>Curated list of trusted DNS resolvers used for DNS template resolution:</p>
+  <pre>8.8.8.8    (Google)
+8.8.4.4    (Google)
+1.1.1.1    (Cloudflare)
+1.0.0.1    (Cloudflare)
+9.9.9.9    (Quad9)</pre>
+</div>
+
+<div class="card">
+  <h4>profiles/denylist.txt</h4>
+  <p>Hosts that must <strong>never</strong> be scanned &mdash; SSO identity providers and payment processors:</p>
+  <pre>accounts.google.com
+login.microsoftonline.com
+paypal.com
+*.akamaihd.net
+*.cloudfront.net</pre>
+</div>
+
+
+<!-- ── False Positives ─────────────────────────────────────────────────── -->
+<h3 id="false-positives">profiles/false-positives.yaml</h3>
+<div class="card">
+  <p>Defines template IDs to suppress from scan results. Each entry has a <code>template-id</code> and <code>reason</code>:</p>
+  <table>
+    <tr><th>Template ID</th><th>Reason for Suppression</th></tr>
+    <tr><td><code>wildcard-tls</code></td><td>CDN-issued wildcard certs expected for Cloudflare/AWS/Fastly</td></tr>
+    <tr><td><code>ssl-issuer</code></td><td>Informational only &mdash; not a vulnerability</td></tr>
+    <tr><td><code>ssl-dns-names</code></td><td>SAN entries in certs &mdash; not a vulnerability</td></tr>
+    <tr><td><code>ssl-certificate-expiry</code></td><td>Monitored by infra team separately</td></tr>
+    <tr><td><code>tech-detect</code></td><td>Used internally for routing, not a customer finding</td></tr>
+    <tr><td><code>wappalyzer</code></td><td>Technology fingerprinting &mdash; informational</td></tr>
+    <tr><td><code>http-missing-security-headers</code></td><td>Generic; superseded by <code>wanaware-web-missing-security-headers</code></td></tr>
+    <tr><td><code>x-content-type-options-missing</code></td><td>Low-signal alone; only actionable with content injection</td></tr>
+    <tr><td><code>dns-waf-detect</code></td><td>WAF detection is informational only</td></tr>
+    <tr><td><code>nameserver-fingerprint</code></td><td>DNS provider disclosure is not a vulnerability</td></tr>
+  </table>
+</div>
+
+
+<!-- ════════════════════════════════════════════════════════════════════════ -->
+<!-- SCANNER UI                                                               -->
+<!-- ════════════════════════════════════════════════════════════════════════ -->
+<h2>Scanner UI (TypeScript/React)</h2>
+<p>A full-stack application in <code>scanner-ui/</code> for controlling nuclei scans via a web browser.</p>
+
+
+<!-- ── Express Server ──────────────────────────────────────────────────── -->
+<h3 id="ui-server">server/index.ts &mdash; Express Server</h3>
+<div class="card">
+  <p><strong>Logic:</strong></p>
+  <ol>
+    <li>Creates an Express app on port 3001 (configurable via <code>PORT</code> env).</li>
+    <li>In development: enables CORS for <code>localhost:5173</code> (Vite dev server).</li>
+    <li>Mounts three API routers: <code>/api/scans</code>, <code>/api/templates</code>, <code>/api/results</code>.</li>
+    <li>In production: serves the built React app from <code>dist/</code> as static files with SPA fallback.</li>
+    <li>Global error handler catches unhandled exceptions and returns JSON error responses.</li>
+    <li>On boot: calls <code>loadRuns()</code> to restore previous run state from <code>runs.json</code>.</li>
+  </ol>
+  <p>Listens on <code>127.0.0.1</code> in dev, <code>0.0.0.0</code> in production.</p>
+</div>
+
+
+<!-- ── Run Store ───────────────────────────────────────────────────────── -->
+<h3 id="ui-store">server/lib/store.ts &mdash; Run Persistence Store</h3>
+<div class="card">
+  <p><strong>Logic:</strong> In-memory <code>Map&lt;string, RunRecord&gt;</code> with JSON file persistence to <code>runs.json</code>.</p>
+
+  <h4>Data Structure (RunRecord)</h4>
+  <pre>{
+  id: string,          // 12-char hex (crypto.randomBytes)
+  label: string,       // "owasp-top10 &rarr; https://target.com"
+  command: string,     // "bash" or "nuclei"
+  args: string[],      // ["profiles/run-owasp-top10.sh"]
+  env: Record&lt;string, string&gt;,  // TARGET_URL, ORG_ID, etc.
+  status: "running" | "completed" | "failed" | "killed",
+  startedAt: string,   // ISO timestamp
+  finishedAt?: string,
+  exitCode?: number,
+  outputFile?: string, // "out/scan-123.by_owasp.jsonl"
+  lines: string[]      // buffered output (max 2000 in memory, 200 persisted)
+}</pre>
+
+  <h4>Key Behaviors</h4>
+  <ul>
+    <li><strong>Load:</strong> On startup, any runs that were "running" when the server crashed are automatically marked "failed".</li>
+    <li><strong>Save:</strong> Persists only the last 200 lines per run to keep the JSON file small.</li>
+    <li><strong>Buffer:</strong> In memory, keeps up to 2,000 lines per run (FIFO eviction via <code>shift()</code>).</li>
+    <li><strong>Sorted:</strong> <code>listRuns()</code> returns runs sorted by start time (newest first).</li>
+  </ul>
+</div>
+
+
+<!-- ── Process Runner ──────────────────────────────────────────────────── -->
+<h3 id="ui-runner">server/lib/runner.ts &mdash; Process Spawning &amp; SSE Streaming</h3>
+<div class="card">
+  <p><strong>Logic:</strong> Manages child process lifecycle and real-time output streaming.</p>
+
+  <h4>spawnRun()</h4>
+  <ol>
+    <li>Generates a 12-char hex run ID.</li>
+    <li>Creates an EventEmitter (max 50 listeners) for SSE fan-out.</li>
+    <li>Spawns the process using <code>child_process.spawn()</code> &mdash; <strong>never uses <code>shell: true</code></strong> (command injection prevention).</li>
+    <li>Working directory is set to the repo root (one level up from <code>scanner-ui/</code>).</li>
+    <li>Inherits host environment plus scan-specific env vars.</li>
+    <li>Pipes stdout and stderr through a <code>handleData</code> function that splits by newlines and emits each line.</li>
+  </ol>
+
+  <h4>Security: Line Masking</h4>
+  <p>The <code>maskLine()</code> function redacts the <code>SECURITY_SCAN_ID</code> value from all output lines (it may contain customer names). It preserves <code>SCAN_RUN_ID</code> since that's a technical identifier needed for file path references.</p>
+  <pre>// Example: "owasp-q2-acme-corp" becomes "owas[REDACTED]"</pre>
+
+  <h4>streamRun() &mdash; SSE Endpoint</h4>
+  <ol>
+    <li>Sets response headers: <code>Content-Type: text/event-stream</code>, <code>Cache-Control: no-cache</code>, <code>X-Accel-Buffering: no</code>.</li>
+    <li><strong>Replays</strong> all buffered lines to late subscribers (so they see history).</li>
+    <li>If the run is already finished, immediately sends a <code>done</code> event and closes.</li>
+    <li>Otherwise, attaches to the emitter for real-time line-by-line streaming.</li>
+    <li>Cleans up listeners when the client disconnects.</li>
+  </ol>
+
+  <h4>killRun()</h4>
+  <p>Sends <code>SIGTERM</code> to the child process and updates the run status to "killed".</p>
+
+  <h4>Process Lifecycle</h4>
+  <p>On child close: determines status from exit code (0=completed, null=killed, other=failed). Saves runs to disk. Keeps the emitter alive for 5 seconds for late SSE subscribers, then cleans up.</p>
+</div>
+
+
+<!-- ── Scans API ───────────────────────────────────────────────────────── -->
+<h3 id="ui-routes-scans">server/routes/scans.ts &mdash; Scan Management API</h3>
+<div class="card">
+  <h4>POST /api/scans/launch</h4>
+  <p><strong>Logic:</strong> Validates and launches a new scan.</p>
+  <ol>
+    <li><strong>Profile validation:</strong> Checks against 8 allowed profile IDs: <code>owasp-top10</code>, <code>tcp-top1k</code>, <code>udp-top1k</code>, <code>smart</code>, <code>delta</code>, <code>aggressive-internal</code>, <code>standard-external</code>, <code>stealth-external</code>.</li>
+    <li><strong>Target validation:</strong> Requires at least one of <code>targetUrl</code> or <code>targetsFile</code>.</li>
+    <li><strong>Metadata validation:</strong> <code>orgId</code>, <code>securityScanId</code>, <code>scanRunId</code> are required. <code>scanRunId</code> must match <code>/^[a-zA-Z0-9_-]+$/</code> (safe ID regex).</li>
+    <li><strong>Flag allowlist:</strong> Only these extra flags are permitted: <code>-silent</code>, <code>-v</code>, <code>-debug</code>, <code>-stats</code>, <code>-no-color</code>, <code>-timeout</code>, <code>-retries</code>, <code>-rate-limit</code>.</li>
+    <li><strong>Path traversal guard:</strong> <code>targetsFile</code> must not contain <code>..</code></li>
+    <li><strong>Profile routing:</strong> Each profile maps to either a bash script or direct nuclei invocation:
+      <ul>
+        <li>Script profiles (owasp, tcp, udp, delta): <code>command: "bash"</code>, targets via env vars.</li>
+        <li>Direct profiles (smart, aggressive, standard, stealth): <code>command: "nuclei"</code>, targets via CLI flags (<code>-u</code> / <code>-list</code>).</li>
+      </ul>
+    </li>
+  </ol>
+  <p>Returns: <code>{ runId: "a1b2c3d4e5f6" }</code></p>
+
+  <h4>GET /api/scans/runs</h4>
+  <p>Lists all runs (newest first), omitting the <code>lines</code> array to reduce payload size.</p>
+
+  <h4>GET /api/scans/runs/:id</h4>
+  <p>Returns the full run record including buffered output lines.</p>
+
+  <h4>GET /api/scans/runs/:id/stream</h4>
+  <p>SSE endpoint &mdash; delegates to <code>runner.streamRun()</code>. Streams real-time output to the frontend Terminal component.</p>
+
+  <h4>DELETE /api/scans/runs/:id</h4>
+  <p>Kills a running scan by sending SIGTERM to the child process.</p>
+</div>
+
+
+<!-- ── Templates API ───────────────────────────────────────────────────── -->
+<h3 id="ui-routes-templates">server/routes/templates.ts &mdash; Template Introspection API</h3>
+<div class="card">
+  <h4>GET /api/templates</h4>
+  <p><strong>Logic:</strong> Walks the <code>API/</code>, <code>Web/</code>, and <code>Network/</code> directories recursively, parsing each YAML file with the <code>yaml</code> library. Extracts: <code>id</code>, <code>name</code>, <code>severity</code>, <code>tags</code>, <code>description</code>, and relative <code>path</code>. Returns an array of <code>TemplateInfo</code> objects.</p>
+
+  <h4>POST /api/templates/validate</h4>
+  <p><strong>Logic:</strong> Validates a template by spawning <code>nuclei -t {path} -validate</code>. Enforces path safety: rejects paths containing <code>..</code> and checks the resolved path is inside one of the allowed template directories. Returns a run ID for SSE streaming of validation output.</p>
+
+  <h4>POST /api/templates/update</h4>
+  <p><strong>Logic:</strong> Runs <code>git -C nuclei-templates pull origin main</code> to update the community template library. Returns a run ID for SSE streaming of the git output.</p>
+
+  <h4>GET /api/templates/new-additions</h4>
+  <p><strong>Logic:</strong> Reads the <code>nuclei-templates/.new-additions</code> file (maintained by ProjectDiscovery) which lists recently added templates. Returns the raw content.</p>
+</div>
+
+
+<!-- ── Results API ─────────────────────────────────────────────────────── -->
+<h3 id="ui-routes-results">server/routes/results.ts &mdash; Results Browser API</h3>
+<div class="card">
+  <h4>GET /api/results</h4>
+  <p><strong>Logic:</strong> Lists all <code>.jsonl</code> files in the <code>out/</code> directory, sorted by modification time (newest first). Returns file name, path, size, and mtime.</p>
+
+  <h4>GET /api/results/:filename</h4>
+  <p><strong>Logic:</strong> Stream-parses a JSONL results file with full filtering support:</p>
+  <ul>
+    <li><strong>Path traversal protection:</strong> Rejects filenames containing <code>..</code>, <code>/</code>, or <code>\</code>. Verifies resolved path is inside the results directory.</li>
+    <li><strong>Severity filter:</strong> <code>?severity=critical,high</code> &mdash; comma-separated</li>
+    <li><strong>Actionable filter:</strong> <code>?actionable=true</code> &mdash; only critical/high/medium findings</li>
+    <li><strong>Search:</strong> <code>?search=wordpress</code> &mdash; matches against host, templateId, matched URL, template name</li>
+    <li><strong>Pagination:</strong> <code>?limit=100&amp;offset=0</code> (max 500 per page)</li>
+  </ul>
+  <p>Each raw nuclei record is normalized into a <code>FindingRecord</code> with clean field names.</p>
+</div>
+
+
+<!-- ── React Frontend ──────────────────────────────────────────────────── -->
+<h3 id="ui-frontend">React Frontend Architecture</h3>
+<div class="card">
+  <p><strong>Stack:</strong> React 18 + React Router + Tailwind CSS + Vite (port 5173 in dev, proxies <code>/api</code> to port 3001).</p>
+
+  <h4>App.tsx &mdash; Layout &amp; Routing</h4>
+  <p>Renders a sidebar with 4 navigation links (Dashboard, Launch Scan, Results, Templates) and a main content area with routes:</p>
+  <table>
+    <tr><th>Path</th><th>Component</th></tr>
+    <tr><td><code>/</code></td><td>Dashboard</td></tr>
+    <tr><td><code>/launch</code></td><td>LaunchScan</td></tr>
+    <tr><td><code>/runs/:id</code></td><td>RunDetail</td></tr>
+    <tr><td><code>/results</code></td><td>Results</td></tr>
+    <tr><td><code>/templates</code></td><td>Templates</td></tr>
+  </table>
+</div>
+
+
+<!-- ── Pages & Components ──────────────────────────────────────────────── -->
+<h3 id="ui-pages">Pages &amp; Components</h3>
+
+<div class="card">
+  <h4>Dashboard.tsx</h4>
+  <p><strong>Logic:</strong></p>
+  <ul>
+    <li><strong>Quick Launch:</strong> Three shortcut buttons (OWASP Top 10, Smart Scan, Delta Scan) that open a modal with target URL and metadata inputs. Submits to <code>POST /api/scans/launch</code> and redirects to the run detail page.</li>
+    <li><strong>Active Runs:</strong> Polls <code>GET /api/scans/runs</code> every 3 seconds. Shows a table of running scans with real-time elapsed time and a Kill button.</li>
+    <li><strong>Recent Runs:</strong> Shows the 20 most recent completed/failed/killed scans. Clicking a row navigates to the run detail page.</li>
+    <li><strong>Elapsed Time:</strong> Recalculates every 3 seconds by forcing a tick state update.</li>
+  </ul>
+</div>
+
+<div class="card">
+  <h4>LaunchScan.tsx</h4>
+  <p><strong>Logic:</strong> Full scan configuration form with 4 sections:</p>
+  <ol>
+    <li><strong>Profile Selector:</strong> Radio card grid showing all 8 profiles with descriptions, rate limits, and risk badges (External/Internal/Stealth/Delta). Shows a red warning banner when Aggressive Internal is selected.</li>
+    <li><strong>Target:</strong> Toggle between single URL or targets file path.</li>
+    <li><strong>Metadata:</strong> Reusable <code>EnvVarForm</code> component with ORG_ID, SECURITY_SCAN_ID, SCAN_RUN_ID fields. The SCAN_RUN_ID has an auto-generate button.</li>
+    <li><strong>Advanced Flags:</strong> Checkbox toggles for allowed flags only &mdash; no free-text input. Displays allowed flags as clickable chips.</li>
+  </ol>
+  <p>On submit: validates and posts to <code>/api/scans/launch</code>, then redirects to <code>/runs/:id</code>.</p>
+</div>
+
+<div class="card">
+  <h4>RunDetail.tsx</h4>
+  <p><strong>Logic:</strong></p>
+  <ul>
+    <li>Fetches run record from <code>GET /api/scans/runs/:id</code> on mount.</li>
+    <li>Connects to <code>GET /api/scans/runs/:id/stream</code> via the <code>useSSE</code> hook for real-time output.</li>
+    <li>SSE provides all lines (replays buffer + new). Falls back to <code>record.lines</code> on first load before SSE connects.</li>
+    <li>When SSE reports "done", re-fetches the record to get final status and exit code.</li>
+    <li>While running: shows a ticking elapsed timer (1-second interval) and a Kill button.</li>
+    <li><strong>Layout:</strong> 2-column &mdash; Terminal component on the left, metadata sidebar on the right (start time, duration, exit code, command, output file link, masked environment variables).</li>
+    <li><strong>Env masking:</strong> Values are displayed as first 4 characters + asterisks (e.g., <code>owas********</code>).</li>
+  </ul>
+</div>
+
+<div class="card">
+  <h4>Results.tsx</h4>
+  <p><strong>Logic:</strong></p>
+  <ul>
+    <li><strong>File picker:</strong> Dropdown populated from <code>GET /api/results</code>. Shows file size in KB.</li>
+    <li><strong>Filter bar:</strong> Severity chip toggles (critical/high/medium/low/info), actionable-only checkbox, text search input.</li>
+    <li><strong>Findings table:</strong> Expandable rows &mdash; click to reveal matched URL, extracted results, protocol, timestamp. Sorted by severity (highest first).</li>
+    <li><strong>Pagination:</strong> 100 findings per page with prev/next buttons. Server-side pagination via query params.</li>
+    <li><strong>Export:</strong> "Export filtered" button downloads the current filtered findings as JSONL (client-side Blob download).</li>
+    <li>URL sync: selected file is stored in the URL query string (<code>?file=...</code>) for bookmarking.</li>
+  </ul>
+</div>
+
+<div class="card">
+  <h4>Templates.tsx</h4>
+  <p><strong>Logic:</strong></p>
+  <ul>
+    <li>Fetches all WanAware templates from <code>GET /api/templates</code>.</li>
+    <li><strong>Filter bar:</strong> Directory dropdown, severity dropdown, text search.</li>
+    <li><strong>Table:</strong> Shows directory, ID, name, severity badge, and up to 4 tags per template.</li>
+    <li><strong>Validate:</strong> Each row has a Validate button that triggers <code>POST /api/templates/validate</code> and opens a modal with streaming nuclei validation output.</li>
+    <li><strong>Update:</strong> "Update community templates" button triggers <code>POST /api/templates/update</code> (git pull) with live terminal output in a modal.</li>
+    <li><strong>New Additions:</strong> Expandable panel showing the <code>.new-additions</code> file from the community template repository.</li>
+  </ul>
+</div>
+
+<div class="card">
+  <h4>useSSE.ts Hook</h4>
+  <p><strong>Logic:</strong> Custom React hook for Server-Sent Events connection:</p>
+  <ol>
+    <li>Creates an <code>EventSource</code> connection to the provided URL.</li>
+    <li>On each <code>message</code> event: JSON-parses the data and appends to the lines array.</li>
+    <li>Listens for a custom <code>done</code> event to signal stream completion.</li>
+    <li><strong>Auto-retry:</strong> On connection error, retries up to 3 times with exponential backoff (1s, 2s, 3s).</li>
+    <li>Cleans up the EventSource on unmount or URL change.</li>
+  </ol>
+</div>
+
+<div class="card">
+  <h4>Terminal.tsx Component</h4>
+  <p><strong>Logic:</strong> A themed terminal display with:</p>
+  <ul>
+    <li>macOS-style title bar with red/yellow/green dots and line counter.</li>
+    <li><strong>Auto-scroll:</strong> Follows new output when user is at the bottom. Stops auto-scrolling if user scrolls up.</li>
+    <li><strong>Jump to bottom:</strong> Floating button appears when not at bottom.</li>
+    <li><strong>Color coding:</strong> Red for errors/FAIL, yellow for warnings, green for info/success, default green-400 for normal output.</li>
+  </ul>
+</div>
+
+<div class="card">
+  <h4>EnvVarForm.tsx Component</h4>
+  <p><strong>Logic:</strong> Reusable 3-column form for scan metadata. Provides an auto-generate button for SCAN_RUN_ID that creates IDs like <code>scan-20260404-152623</code> from the current timestamp. Used in both Dashboard quick-launch modal and LaunchScan page.</p>
+</div>
+
+
+<!-- ════════════════════════════════════════════════════════════════════════ -->
+<!-- ENVIRONMENT VARIABLES                                                    -->
+<!-- ════════════════════════════════════════════════════════════════════════ -->
+<h2 id="env-vars">Environment Variables</h2>
+<div class="card">
+  <table>
+    <tr><th>Variable</th><th>Default</th><th>Purpose</th></tr>
+    <tr><td><code>TARGET_URL</code></td><td><em>none</em></td><td>Single target URL or IP (e.g., <code>https://app.example.com</code>)</td></tr>
+    <tr><td><code>TARGETS_FILE</code></td><td><em>none</em></td><td>Path to a newline-delimited file of targets</td></tr>
+    <tr><td><code>ORG_ID</code></td><td><code>wanaware-local</code></td><td>Customer or organization identifier</td></tr>
+    <tr><td><code>SECURITY_SCAN_ID</code></td><td>varies by script</td><td>Scan engagement label (e.g., <code>owasp-q2</code>). Masked in UI output.</td></tr>
+    <tr><td><code>SCAN_RUN_ID</code></td><td>auto-generated</td><td>Unique run identifier (e.g., <code>owasp-20260404-152623</code>). Used in output filenames.</td></tr>
+    <tr><td><code>SMART</code></td><td><code>false</code></td><td>Enable fingerprinting-first smart workflow (OWASP script only)</td></tr>
+    <tr><td><code>DELTA_DAYS</code></td><td><code>7</code></td><td>Templates modified in the last N days (delta script only)</td></tr>
+    <tr><td><code>PORT</code></td><td><code>3001</code></td><td>Scanner UI Express server port</td></tr>
+    <tr><td><code>NODE_ENV</code></td><td><code>development</code></td><td>Set to <code>production</code> to serve built frontend</td></tr>
+    <tr><td><code>RESULTS_DIR</code></td><td><code>../out</code></td><td>Override the results directory path</td></tr>
+  </table>
+</div>
+
+
+<!-- ════════════════════════════════════════════════════════════════════════ -->
+<!-- OUTPUT FORMAT                                                            -->
+<!-- ════════════════════════════════════════════════════════════════════════ -->
+<h2 id="output-format">Output Format (JSONL)</h2>
+<p>Every rollup row follows this schema:</p>
+<div class="card">
+<pre>{
+  "organization_id":    "acme-corp",
+  "security_scan_id":   "owasp-top10",
+  "scan_run_id":        "owasp-20260404-152623",
+  "target_id":          "https://app.example.com",
+  "target":             "https://app.example.com/admin",
+  "nuclei_template_id": "wanaware-web-exposed-admin-panel",
+  "finding_id":         "wanaware-web-exposed-admin-panel|https://app.example.com/admin",
+  "title":              "A05: Security Misconfiguration (3 findings)",
+  "severity":           "medium",
+  "tags":               "admin,exposure,panel",
+  "description":        "Admin panel is accessible without authentication",
+  "evidence_ref":       "/admin/login detected",
+  "status":             "Open",
+  "actionable":         true,
+  "service":            "http",
+  "port":               443,
+  "protocol":           "https",
+  "owasp_category":     "A05: Security Misconfiguration"
+}</pre>
+</div>
+
+<div class="note">
+  <strong>Actionable flag:</strong> Set to <code>true</code> when severity is critical, high, or medium. This allows downstream systems to filter for findings that require customer action.
+</div>
+
+
+<!-- ════════════════════════════════════════════════════════════════════════ -->
+<!-- QUICK START                                                              -->
+<!-- ════════════════════════════════════════════════════════════════════════ -->
+<h2 id="quick-start">Quick Start Examples</h2>
+
+<div class="card">
+  <h4>1. Standard OWASP Scan (CLI)</h4>
+  <pre>TARGET_URL="https://app.example.com" ./profiles/run-owasp-top10.sh</pre>
+
+  <h4>2. Smart Fingerprint-First Scan (3&ndash;5&times; faster)</h4>
+  <pre>SMART=true TARGET_URL="https://app.example.com" ./profiles/run-owasp-top10.sh</pre>
+
+  <h4>3. TCP Service Discovery</h4>
+  <pre>TARGET_URL="203.0.113.10" ./profiles/run-tcp-top1k.sh</pre>
+
+  <h4>4. UDP Service Discovery</h4>
+  <pre>TARGET_URL="192.168.1.50" ./profiles/run-udp-top1k.sh</pre>
+
+  <h4>5. Delta Scan (only new/changed templates)</h4>
+  <pre>DELTA_DAYS=7 TARGET_URL="https://internal-app.corp" ./profiles/run-delta-scan.sh</pre>
+
+  <h4>6. Direct Nuclei with Config Profile</h4>
+  <pre>nuclei -u https://target.com -config profiles/stealth-external.config.yaml</pre>
+
+  <h4>7. Multi-Target from File</h4>
+  <pre>TARGETS_FILE=profiles/targets.txt ORG_ID="acme-corp" \
+  SECURITY_SCAN_ID="q2-audit" ./profiles/run-owasp-top10.sh</pre>
+
+  <h4>8. Launch via Scanner UI</h4>
+  <pre>cd scanner-ui
+npm install
+npm run dev        # Express on :3001, React on :5173
+# Open http://localhost:5173
+# Click "Launch Scan" &rarr; select profile &rarr; enter target &rarr; launch</pre>
+</div>
+
+
+<!-- ════════════════════════════════════════════════════════════════════════ -->
+<!-- FOOTER                                                                   -->
+<!-- ════════════════════════════════════════════════════════════════════════ -->
+<div style="margin-top: 64px; padding-top: 24px; border-top: 1px solid var(--border); text-align: center;">
+  <p style="color: var(--muted); font-size: 12px;">
+    WanAware Nuclei Profiles &mdash; Technical Documentation<br>
+    Generated from source code analysis. All logic descriptions reflect the actual implementation.
+  </p>
+</div>
+
+</main>
+</div>
+</body>
+</html>
