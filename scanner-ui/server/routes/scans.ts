@@ -16,7 +16,8 @@ const ALLOWED_FLAGS = new Set([
 type ProfileId =
   | 'owasp-top10' | 'tcp-top1k' | 'udp-top1k'
   | 'smart' | 'delta'
-  | 'aggressive-internal' | 'standard-external' | 'stealth-external';
+  | 'aggressive-internal' | 'standard-external' | 'stealth-external'
+  | 'cname-uri-host';
 
 interface ProfileDef {
   command: string;
@@ -24,6 +25,63 @@ interface ProfileDef {
   /** Whether target must be passed as CLI flags (nuclei) vs env vars (bash scripts) */
   cliTarget: boolean;
   outputSuffix: string;
+  /**
+   * Optional asset-aware dispatcher. Returns extra args (typically `-t` flags)
+   * to inject based on the resolved target shape. Lets a single profile pick
+   * the DNS / HTTP / TCP lanes that fit the asset instead of always running
+   * everything. Production routing eventually moves to the Go portal service;
+   * this is the local-test stand-in.
+   */
+  dispatch?: (input: { targetUrl?: string; targetsFile?: string }) => string[];
+}
+
+// ---------------------------------------------------------------------------
+// Asset-aware dispatcher (cname-uri-host profile)
+// ---------------------------------------------------------------------------
+
+type Lane = 'dns' | 'http' | 'tcp';
+
+const LANE_PATHS: Record<Lane, string[]> = {
+  dns: [
+    'worker-manager/custom-nuclei-templates/dns',          // wanaware CNAME + DMARC
+    'nuclei-templates/dns/detect-dangling-cname.yaml',
+    'nuclei-templates/dns/azure-takeover-detection.yaml',
+  ],
+  http: [
+    'worker-manager/custom-nuclei-templates/api',          // wanaware .env exposure
+    'nuclei-templates/http/exposures/configs',
+    'nuclei-templates/http/exposures/tokens',
+  ],
+  tcp: [
+    'worker-manager/custom-nuclei-templates/network',      // wanaware memcached
+  ],
+};
+
+const ALL_LANES: Lane[] = ['dns', 'http', 'tcp'];
+
+/** Pick lanes based on the shape of a single target. */
+function selectLanes(target: string): Lane[] {
+  // host:port → service / TCP probe
+  if (/^[a-z0-9.-]+:\d+$/i.test(target))            return ['tcp'];
+  // bare IPv4 → TCP probe (no DNS, no scheme)
+  if (/^\d+\.\d+\.\d+\.\d+$/.test(target))          return ['tcp'];
+  // URL → HTTP, plus DNS so CNAME/DMARC checks fire on the hostname
+  if (/^https?:\/\//i.test(target))                 return ['http', 'dns'];
+  // bare FQDN / hostname → DNS only
+  if (/^[a-z0-9]([a-z0-9.-]*[a-z0-9])?$/i.test(target)) return ['dns'];
+  // unknown shape — run everything
+  return ALL_LANES;
+}
+
+function lanesToArgs(lanes: Lane[]): string[] {
+  return lanes.flatMap(lane => LANE_PATHS[lane].flatMap(p => ['-t', p]));
+}
+
+function dispatchCnameUriHost(input: { targetUrl?: string; targetsFile?: string }): string[] {
+  // Target lists may mix asset types — run all lanes rather than guessing.
+  if (input.targetsFile) return lanesToArgs(ALL_LANES);
+  if (input.targetUrl)   return lanesToArgs(selectLanes(input.targetUrl));
+  return lanesToArgs(ALL_LANES);
 }
 
 const PROFILES: Record<ProfileId, ProfileDef> = {
@@ -35,6 +93,15 @@ const PROFILES: Record<ProfileId, ProfileDef> = {
   'aggressive-internal':  { command: 'nuclei', args: ['-config', 'profiles/aggressive-internal.config.yaml', '-jsonl'], cliTarget: true, outputSuffix: 'raw' },
   'standard-external':    { command: 'nuclei', args: ['-config', 'profiles/standard-external.config.yaml', '-jsonl'], cliTarget: true, outputSuffix: 'raw' },
   'stealth-external':     { command: 'nuclei', args: ['-config', 'profiles/stealth-external.config.yaml', '-jsonl'], cliTarget: true, outputSuffix: 'raw' },
+  'cname-uri-host':       {
+    command: 'nuclei',
+    // Template `-t` paths are NOT static here — they're chosen per target by
+    // `dispatchCnameUriHost`. The base args carry only the runtime config.
+    args: ['-config', 'profiles/cname-uri-host.config.yaml', '-jsonl'],
+    cliTarget: true,
+    outputSuffix: 'raw',
+    dispatch: dispatchCnameUriHost,
+  },
 };
 
 // ---------------------------------------------------------------------------
@@ -128,6 +195,11 @@ router.post('/launch', (req: Request, res: Response): void => {
     // Build args — each value is a separate array element, never shell-interpolated
     const args = [...def.args];
 
+    // Asset-aware dispatch: inject `-t` flags chosen by target shape
+    if (def.dispatch) {
+      args.push(...def.dispatch({ targetUrl, targetsFile }));
+    }
+
     if (def.cliTarget) {
       // Direct nuclei invocations: pass target as CLI flags
       if (targetUrl) {
@@ -156,7 +228,8 @@ router.post('/launch', (req: Request, res: Response): void => {
     const outputFile = `out/${scanRunId}.${def.outputSuffix}.jsonl`;
     const label = `${profile} → ${targetUrl ?? targetsFile ?? ''}`;
 
-    const runId = runner.spawnRun({ label, command: def.command, args, env, outputFile });
+    const target = targetUrl || targetsFile || '';
+    const runId = runner.spawnRun({ label, command: def.command, args, env, outputFile, target, scanType: profile });
 
     res.json({ runId });
   } catch (err) {

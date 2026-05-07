@@ -1,0 +1,73 @@
+id: wanaware-api-env-file-exposure
+
+info:
+  name: Exposed .env File With Plaintext Secrets
+  author: wanaware
+  severity: high
+  description: |
+    A `.env` configuration file is reachable over HTTP and returns plaintext
+    environment variables in the response body. `.env` files typically hold
+    database credentials (DATABASE_URL, DB_PASSWORD), framework signing keys
+    (APP_KEY, SECRET_KEY_BASE), and cloud provider credentials
+    (AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY) — any of which is sufficient
+    for full application or account compromise.
+  classification:
+    cwe-id: CWE-538
+    cvss-metrics: CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N
+    cvss-score: 7.5
+  metadata:
+    max-request: 3
+    asset_types:
+      - api
+      - web-application
+    worker_lane: api
+    target_shape: url
+    portal_category: api-exposure
+    safe_for_continuous_scan: true
+    false_positive_notes: |
+      Some frameworks serve a sample `.env.example` with placeholder values —
+      confirm the matched value is non-trivial (not literally "your-key-here"
+      or an empty string) before treating as an exploitable secret leak.
+    remediation: |
+      Block `.env*` paths at the web server / CDN layer, move secrets into a
+      vault or cloud secret manager, and rotate any credential that was
+      reachable over HTTP.
+  tags: wanaware,api,exposure,secret,env,custom
+
+http:
+  - method: GET
+    path:
+      - "{{BaseURL}}/.env"
+      - "{{BaseURL}}/.env.local"
+      - "{{BaseURL}}/.env.production"
+
+    matchers-condition: and
+    matchers:
+      - type: status
+        status:
+          - 200
+
+      - type: word
+        part: body
+        words:
+          - "APP_KEY="
+          - "DATABASE_URL="
+          - "DB_PASSWORD="
+          - "AWS_ACCESS_KEY_ID="
+          - "AWS_SECRET_ACCESS_KEY="
+          - "SECRET_KEY_BASE="
+        condition: or
+
+      - type: word
+        part: header
+        words:
+          - "text/html"
+        negative: true
+
+    extractors:
+      - type: regex
+        part: body
+        regex:
+          - '(APP_KEY|DATABASE_URL|DB_PASSWORD|AWS_ACCESS_KEY_ID|AWS_SECRET_ACCESS_KEY|SECRET_KEY_BASE)=([^\s"''<>]{6})'
+        group: 0
+        name: secret-prefix

@@ -1,0 +1,31 @@
+# cname-uri-host.config.yaml
+# Smoke-test profile that exercises the three wanaware custom-template lanes:
+#   - CNAME       (dns:)
+#   - URI         (http:)
+#   - Hostname    (tcp:)
+#
+# IMPORTANT: this config holds *runtime parameters only*. All template paths
+# are passed via `-t` flags by scanner-ui/server/routes/scans.ts, because:
+#   1. `templates:` paths in `-config` files are resolved relative to nuclei's
+#      global templates directory (~/nuclei-templates/), not relative to this
+#      file or the repo, so repo-local paths like `worker-manager/...` cannot
+#      be expressed here.
+#   2. When `-t` flags are present alongside `-config`, the `-t` set replaces
+#      the config's `templates:` list rather than merging with it.
+#
+# The runner therefore enumerates every template path explicitly via `-t`.
+
+# === RUNTIME ===
+severity: ["info","low","medium","high","critical","unknown"]
+rate-limit: 50
+concurrency: 50
+retries: 1
+timeout: 15
+no-color: true
+silent: true
+stats: true
+stats-interval: 5
+
+header:
+  - "User-Agent: WanAware-Scanner/1.0"
+  - "X-Scan-Source: wanaware-cname-uri-host"

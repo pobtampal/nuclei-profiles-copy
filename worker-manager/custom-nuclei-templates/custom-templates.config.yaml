@@ -1,0 +1,13 @@
+# Registers the wanaware custom nuclei templates with worker-manager.
+# Paths are relative to this file's directory.
+
+customDnsTemplates: []
+
+customCnameTemplates:
+  - ./dns/wanaware-cname-dangling-subdomain-takeover.yaml
+
+customNetworkTemplates:
+  - ./network/wanaware-network-memcached-unauthenticated.yaml
+
+customApiTemplates:
+  - ./api/wanaware-api-env-file-exposure.yaml

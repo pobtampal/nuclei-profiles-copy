@@ -1,0 +1,56 @@
+id: wanaware-dns-missing-dmarc-policy
+
+info:
+  name: Missing or Permissive DMARC Policy on Hostname
+  author: wanaware
+  severity: medium
+  description: |
+    The hostname has no DMARC TXT record at `_dmarc.<host>`, or has one with
+    `p=none` (monitor-only). Without an enforcing DMARC policy, attackers can
+    forge mail that appears to come from this domain — the foundation of
+    most business-email-compromise and phishing campaigns. This template
+    fires whenever the published policy is missing or weaker than
+    `p=quarantine`.
+  classification:
+    cwe-id: CWE-358
+    cvss-metrics: CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:N/I:L/A:N
+    cvss-score: 4.3
+  metadata:
+    max-request: 1
+    asset_types:
+      - hostname
+      - fqdn
+    worker_lane: dns
+    target_shape: fqdn
+    portal_category: dns-hygiene
+    safe_for_continuous_scan: true
+    false_positive_notes: |
+      Subdomains commonly inherit DMARC from the registered apex domain via
+      DNS lookup chain — a missing record on `app.example.com` is benign if
+      `example.com` has an enforcing policy. Confirm by querying `_dmarc`
+      on the apex before treating subdomain matches as exploitable.
+    remediation: |
+      Publish a TXT record at `_dmarc.<domain>` with at minimum
+      `v=DMARC1; p=quarantine; rua=mailto:dmarc-reports@<domain>`. For full
+      enforcement, use `p=reject`. Monitor aggregate reports for at least
+      30 days before tightening from quarantine to reject.
+  tags: wanaware,dns,dmarc,email,hostname,custom
+
+dns:
+  - name: "_dmarc.{{FQDN}}"
+    type: TXT
+
+    matchers:
+      - type: regex
+        part: answer
+        regex:
+          - 'v=DMARC1[^"]*p=(quarantine|reject)'
+        negative: true
+
+    extractors:
+      - type: regex
+        part: answer
+        regex:
+          - '"(v=DMARC1[^"]*)"'
+        group: 1
+        name: dmarc-record

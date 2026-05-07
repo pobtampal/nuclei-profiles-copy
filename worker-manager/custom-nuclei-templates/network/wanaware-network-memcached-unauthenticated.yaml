@@ -1,0 +1,57 @@
+id: wanaware-network-memcached-unauthenticated
+
+info:
+  name: Memcached — Unauthenticated Access on Port 11211
+  author: wanaware
+  severity: high
+  description: |
+    A Memcached service is accepting the `stats` command without authentication
+    on TCP port 11211. Unauthenticated Memcached allows any network-reachable
+    attacker to enumerate the keyspace, read and poison cached session data or
+    tokens, and — when the UDP listener is also exposed — abuse the server as
+    a high-amplification DDoS reflector (amplification factor up to ~51,000x).
+  classification:
+    cwe-id: CWE-306
+    cvss-metrics: CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:L/A:L
+    cvss-score: 8.2
+  metadata:
+    max-request: 1
+    asset_types:
+      - public-ip
+      - service
+    worker_lane: network
+    target_shape: host-port
+    portal_category: exposed-service
+    safe_for_continuous_scan: true
+    false_positive_notes: |
+      Must see both `STAT pid` and `STAT version` in the response — a partial
+      banner or proxy echoing the `stats` command back is not a true positive.
+    remediation: |
+      Bind Memcached to localhost (-l 127.0.0.1), enable SASL authentication
+      (-S), and firewall port 11211/tcp and 11211/udp from external networks.
+  tags: wanaware,network,memcached,unauthenticated,custom,tcp
+
+tcp:
+  - inputs:
+      - data: "stats\r\n"
+
+    host:
+      - "{{Hostname}}"
+    port: 11211
+    read-size: 4096
+
+    matchers-condition: and
+    matchers:
+      - type: word
+        words:
+          - "STAT pid"
+          - "STAT version"
+          - "STAT uptime"
+        condition: and
+
+    extractors:
+      - type: regex
+        regex:
+          - 'STAT version ([0-9][0-9a-zA-Z\.\-\_]+)'
+        group: 1
+        name: memcached-version

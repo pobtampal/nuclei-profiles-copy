@@ -1,0 +1,52 @@
+id: wanaware-cname-dangling-subdomain-takeover
+
+info:
+  name: Dangling CNAME to Takeover-Prone Third-Party Service
+  author: wanaware
+  severity: high
+  description: |
+    A CNAME record points to a third-party hosting service (AWS S3, GitHub Pages,
+    Heroku, Azure App Service, CloudFront, Azure Cloud Apps) whose underlying
+    resource can be claimed by anyone if left unregistered. When the backing
+    bucket, app, or site is deleted or was never provisioned, an attacker can
+    register it and serve arbitrary content under the victim's subdomain —
+    enabling phishing, cookie theft, and OAuth redirect abuse.
+  classification:
+    cwe-id: CWE-16
+    cvss-metrics: CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:C/C:H/I:H/A:N
+    cvss-score: 8.1
+  metadata:
+    max-request: 1
+    asset_types:
+      - hostname
+      - cname
+    worker_lane: dns
+    target_shape: fqdn
+    portal_category: dns-misconfiguration
+    safe_for_continuous_scan: true
+    false_positive_notes: |
+      A matching CNAME is only a takeover indicator — the target bucket/app may
+      be legitimately owned. Confirm by HTTP-probing the CNAME target for a
+      provider "not found" error page before treating this as exploitable.
+    remediation: |
+      Remove CNAME records that point to unclaimed third-party resources, or
+      re-register the backing bucket/app under your own account.
+  tags: wanaware,dns,cname,subdomain-takeover,custom
+
+dns:
+  - name: "{{FQDN}}"
+    type: CNAME
+
+    matchers:
+      - type: regex
+        part: answer
+        regex:
+          - '(?i)\.(s3(?:-website)?(?:[.-][a-z0-9-]+)?\.amazonaws\.com|github\.io|herokuapp\.com|herokudns\.com|azurewebsites\.net|cloudapp\.net|trafficmanager\.net|cloudfront\.net|bitbucket\.io|ghost\.io|readthedocs\.io|netlify\.app|pantheonsite\.io|zendesk\.com|helpjuice\.com|wpengine\.com|shopify\.com|statuspage\.io)\.?$'
+
+    extractors:
+      - type: regex
+        part: answer
+        regex:
+          - '(?i)IN\s+CNAME\s+([a-z0-9.-]+)\.?$'
+        group: 1
+        name: cname-target
