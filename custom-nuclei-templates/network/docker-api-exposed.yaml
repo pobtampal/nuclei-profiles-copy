@@ -25,6 +25,18 @@ info:
     max-request: 2
     shodan-query: 'port:2375 "Docker"'
     fofa-query: 'port="2375" && body="ApiVersion"'
+    asset_types:
+      - ip
+      - host_port
+    worker_lane: network
+    target_shape: host_port
+    portal_category: exposed-service
+    safe_for_continuous_scan: true
+    false_positive_notes: |
+      Docker honeypots return realistic responses to /version and /info
+      requests. Confirm via independent containers/list query before
+      reporting. Some development hosts intentionally expose 2375 inside
+      private networks; confirm the IP is publicly reachable.
     remediation: |
       1. Never expose the Docker daemon on TCP without TLS client authentication.
          Use Unix socket (/var/run/docker.sock) for local access only.

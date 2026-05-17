@@ -25,6 +25,18 @@ info:
     max-request: 4
     shodan-query: 'http.html:"Traceback (most recent call last)"'
     fofa-query: 'body="Traceback (most recent call last)"'
+    asset_types:
+      - url
+    worker_lane: api
+    target_shape: url
+    portal_category: web-misconfiguration
+    safe_for_continuous_scan: true
+    false_positive_notes: |
+      Staging and development environments commonly enable debug mode.
+      Confirm host is production before raising severity. Framework
+      error pages (e.g. Django DEBUG=True) leak source paths and
+      secrets — extract those for impact assessment rather than treating
+      the debug page itself as the whole finding.
     remediation: |
       1. Set DEBUG=False in all production Django settings files.
       2. For Flask: never run with app.run(debug=True) in production; use a WSGI

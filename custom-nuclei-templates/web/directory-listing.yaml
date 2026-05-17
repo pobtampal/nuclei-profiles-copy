@@ -24,6 +24,17 @@ info:
     max-request: 6
     shodan-query: 'http.html:"Index of /"'
     fofa-query: 'body="Index of /"'
+    asset_types:
+      - url
+    worker_lane: api
+    target_shape: url
+    portal_category: web-misconfiguration
+    safe_for_continuous_scan: true
+    false_positive_notes: |
+      Some sites intentionally publish file indexes (FTP mirrors, archive
+      pages, public software downloads). Severity should track the
+      sensitivity of listed files: a fonts directory is informational; an
+      /uploads or /backup directory is high.
     remediation: |
       1. Disable directory listing at the web server level:
          - Nginx: remove `autoindex on;` from server/location blocks.

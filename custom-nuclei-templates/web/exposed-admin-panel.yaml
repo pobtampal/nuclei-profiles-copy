@@ -23,6 +23,18 @@ info:
     max-request: 7
     shodan-query: 'http.title:"Admin Panel"'
     fofa-query: 'title="Admin Panel" || title="Dashboard" || title="Administration"'
+    asset_types:
+      - url
+    worker_lane: api
+    target_shape: url
+    portal_category: web-exposure
+    safe_for_continuous_scan: true
+    false_positive_notes: |
+      A reachable login page is not itself a vulnerability —
+      exploitability depends on whether default credentials, weak auth,
+      or auth-bypass apply. Treat as enumeration data unless follow-up
+      checks confirm a defect. Some customer-portal logins are
+      intentionally public.
     remediation: |
       1. Restrict admin panels to internal network ranges (VPN or private subnet).
       2. Require multi-factor authentication for all admin accounts.

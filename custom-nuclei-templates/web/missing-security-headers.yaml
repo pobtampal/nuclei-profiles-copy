@@ -24,6 +24,17 @@ info:
     max-request: 1
     shodan-query: '-http.headers:"Strict-Transport-Security"'
     fofa-query: 'header!="Strict-Transport-Security"'
+    asset_types:
+      - url
+    worker_lane: api
+    target_shape: url
+    portal_category: web-misconfiguration
+    safe_for_continuous_scan: true
+    false_positive_notes: |
+      Static-asset hosts and CDN edges often skip security headers by
+      design. Severity should be assessed per route: a public marketing
+      page missing HSTS is low; an authenticated dashboard missing CSP
+      is medium-to-high. Multiple missing headers compound risk.
     remediation: |
       Add these headers to all HTTP responses:
       1. Strict-Transport-Security: max-age=31536000; includeSubDomains; preload

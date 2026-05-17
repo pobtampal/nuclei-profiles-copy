@@ -21,6 +21,17 @@ info:
     max-request: 4
     shodan-query: 'http.title:"Swagger UI"'
     fofa-query: 'title="Swagger UI"'
+    asset_types:
+      - url
+    worker_lane: api
+    target_shape: url
+    portal_category: api-exposure
+    safe_for_continuous_scan: true
+    false_positive_notes: |
+      Some products ship Swagger UI intentionally for partner integration.
+      Confirm the host is meant to be private before treating as a leak.
+      The exposed UI itself is recon — exploitability depends on the
+      backing API still enforcing auth on every documented endpoint.
     remediation: |
       1. Restrict Swagger UI to internal networks or authenticated sessions only.
       2. In Spring Boot, configure springdoc or springfox to require auth:

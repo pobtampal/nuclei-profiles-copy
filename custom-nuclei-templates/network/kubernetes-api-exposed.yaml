@@ -25,6 +25,19 @@ info:
     max-request: 2
     shodan-query: 'port:8080 "APIVersions"'
     fofa-query: 'port="8080" && body="APIVersions"'
+    asset_types:
+      - ip
+      - host_port
+    worker_lane: network
+    target_shape: host_port
+    portal_category: exposed-service
+    safe_for_continuous_scan: true
+    false_positive_notes: |
+      The :8080 insecure-port was deprecated in Kubernetes 1.20 and
+      removed in 1.24, so this template will only fire on older clusters.
+      Some kubelet read-only endpoints look similar — confirm the
+      response is from kube-apiserver (look for /apis or
+      /api/v1/namespaces) before reporting.
     remediation: |
       1. Disable anonymous authentication: set `--anonymous-auth=false` on the
          API server.

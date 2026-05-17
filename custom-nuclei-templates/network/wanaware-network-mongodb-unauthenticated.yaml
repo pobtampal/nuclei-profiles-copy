@@ -24,6 +24,18 @@ info:
     max-request: 1
     shodan-query: 'port:27017 "MongoDB"'
     fofa-query: 'port="27017" && protocol="mongodb"'
+    asset_types:
+      - ip
+      - host_port
+    worker_lane: network
+    target_shape: host_port
+    portal_category: exposed-service
+    safe_for_continuous_scan: true
+    false_positive_notes: |
+      MongoDB honeypots mimic the wire-protocol response. Instances with
+      security.authorization: enabled return an AuthenticationFailed BSON
+      error — that case should be excluded by the matcher. Managed Atlas
+      instances require IP allowlists; confirm network reachability.
     remediation: |
       1. Enable MongoDB authentication: set `security.authorization: enabled` in
          mongod.conf and create admin users before restarting.

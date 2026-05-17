@@ -25,6 +25,18 @@ info:
     max-request: 7
     shodan-query: 'http.html:"ami-id"'
     fofa-query: 'body="ami-id" || body="instance-id"'
+    asset_types:
+      - url
+    worker_lane: api
+    target_shape: url
+    portal_category: web-vulnerability
+    safe_for_continuous_scan: false
+    false_positive_notes: |
+      Active probe that abuses the application's HTTP-fetch surface to
+      reach 169.254.169.254. WAFs may log this as an SSRF attack —
+      confirm with customer before deploying as continuous monitor. A
+      small number of apps intentionally proxy to cloud metadata for
+      legitimate reasons; audit business purpose before reporting.
     remediation: |
       1. Implement a server-side allowlist for outbound HTTP requests — block
          RFC-1918 addresses (10.x, 172.16-31.x, 192.168.x) and 169.254.x.x.

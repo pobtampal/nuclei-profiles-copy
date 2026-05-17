@@ -20,6 +20,17 @@ info:
     max-request: 3
     shodan-query: 'http.html:"__schema"'
     fofa-query: 'body="__schema"'
+    asset_types:
+      - url
+    worker_lane: api
+    target_shape: url
+    portal_category: api-exposure
+    safe_for_continuous_scan: true
+    false_positive_notes: |
+      Dev and staging environments commonly enable introspection
+      intentionally. Confirm host is production before raising severity.
+      Some gateways gate introspection behind an API key — those
+      responses won't match this template's positive matcher.
     remediation: |
       1. Disable introspection in production. In Apollo Server, pass
          `introspection: false` to the ApolloServer constructor.

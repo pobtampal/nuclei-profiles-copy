@@ -25,6 +25,17 @@ info:
     max-request: 4
     shodan-query: 'http.html:"sourceMappingURL"'
     fofa-query: 'body="sourceMappingURL"'
+    asset_types:
+      - url
+    worker_lane: api
+    target_shape: url
+    portal_category: web-exposure
+    safe_for_continuous_scan: true
+    false_positive_notes: |
+      Open-source projects and many SPAs intentionally publish source
+      maps for debugging. Treat as exposure only when the maps reveal
+      proprietary business logic, internal API endpoints, or hardcoded
+      secrets. Extract the sourceRoot/sources list to assess impact.
     remediation: |
       1. Do not deploy .map files to production web servers.
       2. In webpack, set devtool: false or devtool: 'nosources-source-map'

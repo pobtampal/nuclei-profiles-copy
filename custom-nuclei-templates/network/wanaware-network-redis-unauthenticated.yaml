@@ -25,6 +25,18 @@ info:
     max-request: 1
     shodan-query: 'port:6379 "+PONG"'
     fofa-query: 'port="6379" && protocol="redis"'
+    asset_types:
+      - ip
+      - host_port
+    worker_lane: network
+    target_shape: host_port
+    portal_category: exposed-service
+    safe_for_continuous_scan: true
+    false_positive_notes: |
+      Redis honeypots return identical +PONG responses. Confirm the
+      upstream service before reporting. Managed providers (ElastiCache,
+      MemoryStore) require both auth and ACLs — confirm the network ACL
+      allows unauthenticated ingress before treating as exploitable.
     remediation: |
       1. Enable Redis authentication: set `requirepass <strong-password>` in
          redis.conf and restart the service.

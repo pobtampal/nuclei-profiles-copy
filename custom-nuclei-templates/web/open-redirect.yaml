@@ -25,6 +25,17 @@ info:
     max-request: 6
     shodan-query: 'http.html:"redirect"'
     fofa-query: 'body="redirect" && body="url="'
+    asset_types:
+      - url
+    worker_lane: api
+    target_shape: url
+    portal_category: web-vulnerability
+    safe_for_continuous_scan: true
+    false_positive_notes: |
+      Some redirects are intentional (login flows with return_to, OAuth
+      callbacks). Inspect the destination parameter: redirecting to an
+      attacker-controlled host is a finding; redirecting only to
+      same-origin paths or a documented allowlist is not.
     remediation: |
       1. Use an allowlist of permitted redirect destinations — never redirect to
          arbitrary user-supplied URLs.

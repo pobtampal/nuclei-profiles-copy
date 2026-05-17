@@ -25,6 +25,19 @@ info:
     max-request: 2
     shodan-query: 'port:9200 "cluster_name"'
     fofa-query: 'port="9200" && body="cluster_name"'
+    asset_types:
+      - ip
+      - host_port
+    worker_lane: network
+    target_shape: host_port
+    portal_category: exposed-service
+    safe_for_continuous_scan: true
+    false_positive_notes: |
+      Some public dashboards back into ES with intentionally open
+      read-only ports (archives, public log indexes). Confirm the cluster
+      contains sensitive data before treating as exploitable. Managed
+      providers (Elastic Cloud, OpenSearch Service) usually require auth
+      plus an IP allowlist — confirm the network ACL allows ingress.
     remediation: |
       1. Enable Elasticsearch security (X-Pack): set `xpack.security.enabled: true`
          in elasticsearch.yml and configure built-in users.

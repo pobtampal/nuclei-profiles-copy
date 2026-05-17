@@ -25,6 +25,18 @@ info:
     max-request: 1
     shodan-query: 'port:22 "SSH-2.0-OpenSSH_7"'
     fofa-query: 'protocol="ssh" && banner="OpenSSH"'
+    asset_types:
+      - ip
+      - host_port
+    worker_lane: network
+    target_shape: host_port
+    portal_category: exposed-service
+    safe_for_continuous_scan: true
+    false_positive_notes: |
+      OpenSSH banner version can be misleading: Debian/RHEL backport
+      security fixes onto older versions, so a banner of 7.x does not
+      necessarily mean a vulnerable build. Cross-reference distribution
+      patch level before treating as exploitable.
     remediation: |
       1. Upgrade OpenSSH to the latest stable version (8.x+ or distribution-current).
          On Debian/Ubuntu: `apt-get update && apt-get upgrade openssh-server`.

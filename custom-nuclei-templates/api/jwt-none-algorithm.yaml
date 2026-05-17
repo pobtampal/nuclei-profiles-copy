@@ -25,6 +25,18 @@ info:
     max-request: 4
     shodan-query: 'http.html:"jwt" "authorization"'
     fofa-query: 'body="jwt" && body="token"'
+    asset_types:
+      - url
+    worker_lane: api
+    target_shape: url
+    portal_category: api-vulnerability
+    safe_for_continuous_scan: false
+    false_positive_notes: |
+      This template sends a crafted JWT with alg=none — a WAF or security
+      monitor may log the request as an attack. Confirm with customer
+      before deploying as a continuous monitor. Some apps accept the
+      token but enforce additional checks elsewhere; verify the request
+      actually returns authenticated data.
     remediation: |
       1. Always explicitly whitelist accepted algorithms server-side — never accept
          "none" or allow the algorithm to be specified by the client.

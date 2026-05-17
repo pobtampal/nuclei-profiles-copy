@@ -22,6 +22,16 @@ info:
     max-request: 4
     shodan-query: 'http.html:"openapi"'
     fofa-query: 'body="openapi" && body="paths"'
+    asset_types:
+      - url
+    worker_lane: api
+    target_shape: url
+    portal_category: api-exposure
+    safe_for_continuous_scan: true
+    false_positive_notes: |
+      Public-API providers (Stripe, GitHub, etc.) intentionally publish
+      OpenAPI schemas — those are not findings on customer-owned APIs.
+      Confirm the host is one the customer expects to be private.
     remediation: |
       1. Restrict access to API specification files to authenticated users or
          internal networks only.

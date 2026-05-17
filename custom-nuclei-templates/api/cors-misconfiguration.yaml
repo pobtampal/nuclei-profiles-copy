@@ -24,6 +24,17 @@ info:
     max-request: 2
     shodan-query: 'Access-Control-Allow-Credentials: true'
     fofa-query: 'header="Access-Control-Allow-Credentials: true"'
+    asset_types:
+      - url
+    worker_lane: api
+    target_shape: url
+    portal_category: api-misconfiguration
+    safe_for_continuous_scan: true
+    false_positive_notes: |
+      Public-data APIs may intentionally allow credentialed cross-origin
+      requests. Confirm the affected endpoint actually requires
+      authentication (returns user-specific data) before treating as
+      exploitable.
     remediation: |
       1. Never reflect the request Origin back into Access-Control-Allow-Origin
          when Access-Control-Allow-Credentials is true.
