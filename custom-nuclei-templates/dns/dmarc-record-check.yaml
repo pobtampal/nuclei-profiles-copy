@@ -1,0 +1,66 @@
+id: dmarc-record-check
+
+info:
+  name: Missing or Permissive DMARC Policy
+  author: wanaware
+  severity: medium
+  description: |
+    The domain has no DMARC TXT record at `_dmarc.<domain>`, or has one
+    that does not enforce a policy (`p=none`, or `p=` clause absent).
+    Without an enforcing DMARC policy, receiving mail servers do not
+    reject spoofed messages claiming to be from this domain, leaving it
+    open as a phishing-from address. `p=none` is monitor-only and does
+    not block delivery.
+  classification:
+    cwe-id: CWE-358
+    cvss-metrics: CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:N/I:L/A:N
+    cvss-score: 4.3
+  remediation: |
+    Publish a TXT record at `_dmarc.<domain>` enforcing at minimum
+    `v=DMARC1; p=quarantine; rua=mailto:dmarc-reports@example.com`.
+    For full enforcement, use `p=reject`. The `rua=` field is required
+    so receiving servers can send aggregate reports; without it you have
+    no visibility into spoofing attempts. Validate the record using a
+    DMARC parser before rolling out enforcement.
+  reference:
+    - https://dmarc.org/overview/
+    - https://datatracker.ietf.org/doc/html/rfc7489
+  metadata:
+    max-request: 1
+    asset_types:
+      - hostname
+      - fqdn
+    worker_lane: dns
+    target_shape: fqdn
+    portal_category: dns-hygiene
+    safe_for_continuous_scan: true
+    false_positive_notes: |
+      Subdomains may rely on a parent domain's DMARC policy via the
+      `sp=` (subdomain policy) directive on the apex. Verify the
+      registered apex domain (e.g. `example.com`) has a DMARC record
+      with `sp=quarantine|reject` before treating a subdomain match as
+      exploitable. Hosted-email providers (Google Workspace, M365) do
+      not auto-publish DMARC — customer must add the record manually.
+    remediation: |
+      Publish `_dmarc` TXT record with `p=quarantine` or `p=reject`
+      and an `rua=` reporting address.
+  tags: wanaware,dns,dmarc,email,hygiene
+
+dns:
+  - name: "_dmarc.{{FQDN}}"
+    type: TXT
+
+    matchers:
+      - type: regex
+        part: answer
+        regex:
+          - 'v=DMARC1[^"]*p=(?:quarantine|reject)'
+        negative: true
+
+    extractors:
+      - type: regex
+        part: answer
+        regex:
+          - '(v=DMARC1[^"]*)'
+        group: 1
+        name: dmarc-record

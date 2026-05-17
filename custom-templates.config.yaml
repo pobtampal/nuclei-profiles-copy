@@ -1,0 +1,41 @@
+# Registers the wanaware custom nuclei templates with worker-manager.
+# This file is a documentation stub — the future Go category resolver
+# will read these four arrays and load the corresponding templates from
+# the directories under this folder.
+#
+# Paths are relative to this file's directory (custom-nuclei-templates/).
+#
+# Naming convention: the four payload field names map 1:1 onto the lane
+# subdirectories below. Add new template filenames here when the worker
+# resolver lands.
+
+customDnsTemplates:
+  - dns/dangling-cname.yaml
+  - dns/dmarc-record-check.yaml
+  - dns/wanaware-dns-missing-dmarc-policy.yaml
+
+customCnameTemplates:
+  - cname/third-party-service-fingerprint.yaml
+  - cname/wanaware-cname-dangling-subdomain-takeover.yaml
+
+customNetworkTemplates:
+  - network/mongodb-unauthenticated.yaml
+  - network/redis-unauthenticated.yaml
+  - network/wanaware-network-memcached-unauthenticated.yaml
+  - network/wanaware-network-mongodb-unauthenticated.yaml
+  - network/wanaware-network-redis-unauthenticated.yaml
+  - network/default-ssh-banner.yaml
+  - network/docker-api-exposed.yaml
+  - network/elasticsearch-unauthenticated.yaml
+  - network/kubernetes-api-exposed.yaml
+
+customApiTemplates:
+  - api/graphql-introspection.yaml
+  - api/openapi-schema-exposure.yaml
+  - api/wanaware-api-env-file-exposure.yaml
+  - api/wanaware-api-graphql-introspection.yaml
+  - api/api-key-in-url.yaml
+  - api/cors-misconfiguration.yaml
+  - api/jwt-none-algorithm.yaml
+  - api/open-openapi-spec.yaml
+  - api/open-swagger-ui.yaml

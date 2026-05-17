@@ -1,0 +1,65 @@
+id: third-party-service-fingerprint
+
+info:
+  name: Hostname CNAME Points to Third-Party Provider
+  author: wanaware
+  severity: info
+  description: |
+    The hostname has a CNAME record that resolves to a recognised third
+    party — a CDN, SaaS, PaaS, mail provider, or DNS-managed service.
+    This is informational reconnaissance, not a vulnerability. The
+    fingerprint tells WanAware which provider sits behind the hostname,
+    which downstream checks (TLS, takeover, vendor-specific CVEs) can
+    use to scope further work. Compare with the dangling-CNAME
+    template — that one only fires on a narrower takeover-prone subset
+    and emits at high severity.
+  classification:
+    cwe-id: CWE-200
+  remediation: |
+    No action required — this finding records vendor placement for
+    inventory and downstream scan routing. Review only if the recorded
+    provider is unexpected for this asset.
+  reference:
+    - https://docs.projectdiscovery.io/templates/protocols/dns
+  metadata:
+    max-request: 1
+    asset_types:
+      - hostname
+      - cname
+    worker_lane: cname
+    target_shape: fqdn
+    portal_category: dns-reconnaissance
+    safe_for_continuous_scan: true
+    false_positive_notes: |
+      A match is not a finding to action — it is fingerprint data. Severity
+      MUST stay at info. Multiple matches per hostname are possible when a
+      CNAME chains through several providers (e.g. apex → CDN → load
+      balancer); only the first hop is captured here.
+    remediation: |
+      None — informational only.
+  tags: wanaware,dns,cname,fingerprint,reconnaissance
+
+dns:
+  - name: "{{FQDN}}"
+    type: CNAME
+
+    matchers:
+      - type: regex
+        part: answer
+        regex:
+          - '(?i)\.(cloudflare\.net|cloudflare\.com|fastly\.net|akamaiedge\.net|akamai\.net|akamaized\.net|edgekey\.net|edgesuite\.net|cloudfront\.net|googleusercontent\.com|appspot\.com|run\.app|web\.app|firebaseapp\.com|herokuapp\.com|herokudns\.com|azureedge\.net|azurefd\.net|azurewebsites\.net|trafficmanager\.net|cloudapp\.net|s3(?:-website)?(?:[.-][a-z0-9-]+)?\.amazonaws\.com|elasticbeanstalk\.com|elb\.amazonaws\.com|vercel\.app|vercel-dns\.com|netlify\.app|github\.io|githubusercontent\.com|pages\.dev|workers\.dev|fly\.dev|render\.com|onrender\.com|wpengine\.com|kinsta\.cloud|squarespace\.com|webflow\.io|shopify\.com|myshopify\.com|wixsite\.com|hubspot\.com|sendgrid\.net|mandrillapp\.com|mailgun\.org|outlook\.com|protection\.outlook\.com|googlemail\.com|salesforce\.com|force\.com|zendesk\.com|freshdesk\.com|intercom\.io|statuspage\.io|datadoghq\.com|newrelic\.com)\.?$'
+
+    extractors:
+      - type: regex
+        part: answer
+        regex:
+          - '(?i)IN\s+CNAME\s+([a-z0-9.\-]+)\.?$'
+        group: 1
+        name: cname-target
+
+      - type: regex
+        part: answer
+        regex:
+          - '(?i)\.([a-z0-9-]+\.(?:com|net|org|io|app|cloud|dev|sh))\.?$'
+        group: 1
+        name: provider-suffix

@@ -1,0 +1,74 @@
+id: redis-unauthenticated
+
+info:
+  name: Redis — Unauthenticated Access
+  author: wanaware
+  severity: critical
+  description: |
+    A Redis instance accepts the `INFO` command without authentication on
+    TCP/6379. Unauthenticated Redis lets any network-reachable attacker
+    read every key (sessions, tokens, PII), overwrite cached data to
+    poison application state, enumerate the keyspace, and in many
+    deployments achieve remote code execution by writing SSH
+    `authorized_keys`, cron jobs, or Redis modules to disk. This is a
+    common path to full server compromise in cloud environments.
+  classification:
+    cwe-id: CWE-306
+    cvss-metrics: CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H
+    cvss-score: 9.8
+  remediation: |
+    1. Enable Redis authentication by setting `requirepass <strong-password>`
+       in `redis.conf` and restart the service.
+    2. Bind Redis to `127.0.0.1` or a private interface only (`bind`
+       directive in `redis.conf`).
+    3. Firewall TCP/6379 from external networks.
+    4. On Redis 6+, configure ACLs to restrict commands per user.
+  reference:
+    - https://redis.io/docs/management/security/
+    - https://redis.io/docs/management/security/acl/
+  metadata:
+    max-request: 1
+    asset_types:
+      - ip
+      - host_port
+    worker_lane: network
+    target_shape: host_port
+    portal_category: exposed-service
+    safe_for_continuous_scan: true
+    false_positive_notes: |
+      A Redis honeypot will respond identically — investigate the upstream
+      service before reporting. Some managed Redis providers (ElastiCache,
+      MemoryStore) require both auth and network ACLs; if a finding fires
+      on a managed instance, confirm the network ACL allows unauthorised
+      ingress before treating as exploitable.
+    remediation: |
+      Enable `requirepass`, bind to localhost, and firewall TCP/6379 from
+      external networks.
+  tags: wanaware,network,redis,unauthenticated,database
+
+tcp:
+  - inputs:
+      - data: "INFO\r\n"
+
+    host:
+      - "{{Hostname}}"
+    port: 6379
+    read-size: 4096
+
+    matchers-condition: and
+    matchers:
+      - type: word
+        words:
+          - "redis_version:"
+
+      - type: word
+        words:
+          - "NOAUTH Authentication required"
+        negative: true
+
+    extractors:
+      - type: regex
+        regex:
+          - 'redis_version:([0-9][0-9a-zA-Z.\-_]+)'
+        group: 1
+        name: redis-version

@@ -1,0 +1,78 @@
+id: mongodb-unauthenticated
+
+info:
+  name: MongoDB — Unauthenticated Access
+  author: wanaware
+  severity: critical
+  description: |
+    A MongoDB instance answers the `isMaster` administrative command on
+    TCP/27017 without authentication, exposing server configuration
+    (wire version, BSON limits, session timeout). Unauthenticated
+    MongoDB allows any network-reachable attacker to enumerate
+    databases, read collections, modify or delete data, and in some
+    deployments achieve code execution through stored JavaScript or
+    GridFS writes. Historic mass-ransom campaigns targeted exactly
+    this exposure.
+  classification:
+    cwe-id: CWE-306
+    cvss-metrics: CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H
+    cvss-score: 9.8
+  remediation: |
+    1. Enable authentication by setting `security.authorization: enabled`
+       in `mongod.conf` and create administrative users.
+    2. Bind MongoDB to a private interface only (`net.bindIp`).
+    3. Firewall TCP/27017 from external networks.
+    4. Rotate any credentials or data that may have been exposed while
+       the instance was unauthenticated.
+  reference:
+    - https://www.mongodb.com/docs/manual/administration/security-checklist/
+    - https://www.mongodb.com/docs/manual/core/authentication/
+  metadata:
+    max-request: 1
+    asset_types:
+      - ip
+      - host_port
+    worker_lane: network
+    target_shape: host_port
+    portal_category: exposed-service
+    safe_for_continuous_scan: true
+    false_positive_notes: |
+      A MongoDB instance with `security.authorization: enabled` will reject
+      `isMaster` with an `AuthenticationFailed` BSON error — that case is
+      excluded by the negative matcher. Honeypots that mimic MongoDB will
+      trigger this template; confirm the upstream service before reporting.
+    remediation: |
+      Enable `security.authorization`, bind to a private interface, and
+      firewall TCP/27017 from external networks.
+  tags: wanaware,network,mongodb,unauthenticated,database
+
+tcp:
+  - inputs:
+      # OP_QUERY wire-protocol message for db.adminCommand({isMaster: 1}).
+      # 58-byte frame: 16-byte header (opcode 2004) + flags + "admin.$cmd\0"
+      # + numToSkip + numToReturn(-1) + BSON {isMaster: 1}.
+      - data: "3a0000000100000000000000d40700000000000061646d696e2e24636d640000000000ffffffff130000001069734d6173746572000100000000"
+        type: hex
+
+    host:
+      - "{{Hostname}}"
+    port: 27017
+    read-size: 4096
+
+    matchers-condition: and
+    matchers:
+      - type: word
+        words:
+          - "maxBsonObjectSize"
+
+      - type: word
+        words:
+          - "AuthenticationFailed"
+        negative: true
+
+    extractors:
+      - type: regex
+        regex:
+          - '"version"[\x00- ]*([0-9][0-9.]+)'
+        group: 1
+        name: mongo-version

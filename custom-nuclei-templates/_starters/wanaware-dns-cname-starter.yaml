@@ -1,0 +1,43 @@
+# Copy this file into worker-manager/custom-nuclei-templates/dns/ or
+# worker-manager/custom-nuclei-templates/cname/ and rename it before referencing
+# it in customDnsTemplates or customCnameTemplates.
+id: wanaware-dns-template-name
+
+info:
+  name: Replace With Finding Name
+  author: wanaware
+  severity: medium
+  description: |
+    Describe one exact DNS or CNAME condition this template detects.
+  classification:
+    cwe-id: CWE-16
+    cvss-metrics: CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:L/A:N
+    cvss-score: 6.5
+  metadata:
+    max-request: 1
+    asset_types:
+      - hostname
+      - cname
+    worker_lane: dns
+    target_shape: fqdn
+    portal_category: dns-misconfiguration
+    safe_for_continuous_scan: true
+    false_positive_notes: Replace with the DNS edge cases that need manual review.
+    remediation: Replace with one short remediation note.
+  tags: wanaware,dns,cname,custom
+
+dns:
+  - name: "{{FQDN}}"
+    type: CNAME
+
+    matchers:
+      - type: regex
+        part: answer
+        regex:
+          - "replace-with-dns-proof-pattern"
+
+    extractors:
+      - type: regex
+        part: answer
+        regex:
+          - "replace-with-record-extractor"

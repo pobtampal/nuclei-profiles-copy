@@ -1,0 +1,85 @@
+id: openapi-schema-exposure
+
+info:
+  name: Swagger / OpenAPI Schema or UI Exposure
+  author: wanaware
+  severity: low
+  description: |
+    A Swagger or OpenAPI schema document, or the interactive Swagger UI, is
+    publicly reachable at a common path. Public API schemas reveal every
+    endpoint, parameter, and response shape, and the UI lets unauthenticated
+    visitors issue requests against the live API. Both make targeted
+    enumeration and authorisation testing dramatically easier for attackers.
+  classification:
+    cwe-id: CWE-200
+    cvss-metrics: CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:N
+    cvss-score: 5.3
+  remediation: |
+    Restrict access to API documentation and schema endpoints to
+    authenticated internal users, or move them off the production host.
+    If the documentation must remain public, ensure the live API still
+    enforces authentication and rate limits on every documented endpoint.
+  reference:
+    - https://swagger.io/docs/specification/about/
+    - https://owasp.org/API-Security/editions/2023/en/0xa9-improper-inventory-management/
+  metadata:
+    max-request: 8
+    asset_types:
+      - url
+    worker_lane: api
+    target_shape: url
+    portal_category: api-exposure
+    safe_for_continuous_scan: true
+    false_positive_notes: |
+      Public API providers (Stripe, GitHub, etc.) intentionally publish
+      schemas — those are not findings on customer-owned assets. Confirm the
+      host is one the customer expects to be private. Some catch-all SPAs
+      return 200 with an app shell on every path; the body matchers below
+      are tuned to avoid that case, but unusual SPAs may still trip them.
+    remediation: |
+      Move schema and Swagger UI endpoints behind authentication, or
+      restrict to internal network only.
+  tags: wanaware,api,swagger,openapi,exposure
+
+http:
+  - method: GET
+    path:
+      - "{{BaseURL}}/swagger.json"
+      - "{{BaseURL}}/openapi.json"
+      - "{{BaseURL}}/api-docs"
+      - "{{BaseURL}}/v2/api-docs"
+      - "{{BaseURL}}/v3/api-docs"
+      - "{{BaseURL}}/swagger-ui.html"
+      - "{{BaseURL}}/swagger-ui/"
+      - "{{BaseURL}}/docs/"
+
+    matchers-condition: and
+    matchers:
+      - type: status
+        status:
+          - 200
+
+      - type: word
+        part: body
+        words:
+          - '"swagger":'
+          - '"openapi":'
+          - 'swagger-ui'
+          - 'Swagger UI'
+          - 'redoc'
+        condition: or
+
+    extractors:
+      - type: regex
+        part: body
+        regex:
+          - '"(?:swagger|openapi)"\s*:\s*"([0-9]+\.[0-9]+(?:\.[0-9]+)?)"'
+        group: 1
+        name: spec-version
+
+      - type: regex
+        part: body
+        regex:
+          - '"title"\s*:\s*"([^"]{1,80})"'
+        group: 1
+        name: api-title

@@ -43,17 +43,19 @@ type Lane = 'dns' | 'http' | 'tcp';
 
 const LANE_PATHS: Record<Lane, string[]> = {
   dns: [
-    'worker-manager/custom-nuclei-templates/dns',          // wanaware CNAME + DMARC
+    'custom-nuclei-templates/dns',                         // wanaware DNS/DMARC + dangling-cname
+    'custom-nuclei-templates/cname',                       // wanaware CNAME takeover + fingerprint
     'nuclei-templates/dns/detect-dangling-cname.yaml',
     'nuclei-templates/dns/azure-takeover-detection.yaml',
   ],
   http: [
-    'worker-manager/custom-nuclei-templates/api',          // wanaware .env exposure
+    'custom-nuclei-templates/api',                         // wanaware API + .env exposure + graphql + openapi
+    'custom-nuclei-templates/web',                         // wanaware Web/* (admin panels, headers, source maps, etc.)
     'nuclei-templates/http/exposures/configs',
     'nuclei-templates/http/exposures/tokens',
   ],
   tcp: [
-    'worker-manager/custom-nuclei-templates/network',      // wanaware memcached
+    'custom-nuclei-templates/network',                     // wanaware network + memcached + redis + mongo + etc.
   ],
 };
 

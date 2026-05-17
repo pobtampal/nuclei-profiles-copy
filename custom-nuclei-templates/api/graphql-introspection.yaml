@@ -1,0 +1,79 @@
+id: graphql-introspection
+
+info:
+  name: GraphQL Introspection Enabled
+  author: wanaware
+  severity: medium
+  description: |
+    The GraphQL endpoint answers an unauthenticated introspection query and
+    returns its schema. Exposing the schema reveals every type, query,
+    mutation, field, and argument supported by the API — accelerating
+    targeted attacks against business logic, authorisation gaps, and
+    sensitive fields. Introspection should be disabled in production.
+  classification:
+    cwe-id: CWE-200
+    cvss-metrics: CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:N
+    cvss-score: 5.3
+  remediation: |
+    Disable GraphQL introspection in production. In Apollo Server, set
+    `introspection: false`. In graphql-php / graphql-ruby / graphene, gate
+    the introspection resolver behind authentication or environment flag.
+    Keep introspection on only in development.
+  reference:
+    - https://owasp.org/www-project-web-security-testing-guide/v42/4-Web_Application_Security_Testing/12-API_Testing/01-Testing_GraphQL
+    - https://graphql.org/learn/introspection/
+  metadata:
+    max-request: 4
+    asset_types:
+      - url
+    worker_lane: api
+    target_shape: url
+    portal_category: api-exposure
+    safe_for_continuous_scan: true
+    false_positive_notes: |
+      Development and staging environments commonly enable introspection
+      intentionally. Confirm the matched host is production before raising
+      severity. Some GraphQL gateways return the schema only when a valid
+      API key is presented — those responses are not findings.
+    remediation: |
+      Disable introspection in production GraphQL servers.
+  tags: wanaware,api,graphql,introspection,exposure
+
+http:
+  - method: POST
+    path:
+      - "{{BaseURL}}/graphql"
+      - "{{BaseURL}}/api/graphql"
+      - "{{BaseURL}}/v1/graphql"
+      - "{{BaseURL}}/query"
+
+    headers:
+      Content-Type: application/json
+    body: |
+      {"query":"{__schema{types{name}}}"}
+
+    matchers-condition: and
+    matchers:
+      - type: status
+        status:
+          - 200
+
+      - type: word
+        part: header
+        words:
+          - "application/json"
+
+      - type: word
+        part: body
+        words:
+          - '"__schema"'
+          - '"types"'
+        condition: and
+
+    extractors:
+      - type: regex
+        part: body
+        regex:
+          - '"name"\s*:\s*"([A-Za-z_][A-Za-z0-9_]{2,40})"'
+        group: 1
+        name: schema-type-name

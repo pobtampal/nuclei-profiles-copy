@@ -1,0 +1,68 @@
+id: dangling-cname
+
+info:
+  name: Dangling CNAME to Takeover-Prone Provider
+  author: wanaware
+  severity: high
+  description: |
+    The hostname has a CNAME record pointing to a third-party service
+    whose backing resource (S3 bucket, GitHub Pages site, Heroku app,
+    Azure Web App, etc.) can be claimed by anyone if it is left
+    unregistered. When the underlying resource is deleted or was never
+    provisioned, an attacker can register it under their own account and
+    serve arbitrary content from the customer's subdomain — enabling
+    phishing, cookie theft, and OAuth-redirect abuse.
+  classification:
+    cwe-id: CWE-16
+    cvss-metrics: CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:C/C:H/I:H/A:N
+    cvss-score: 8.1
+  remediation: |
+    1. Verify the customer still owns and uses the third-party resource.
+    2. If the resource is no longer in use, delete the CNAME from DNS.
+    3. If the resource is still in use, re-register or re-claim it under
+       the customer's own provider account.
+    4. Audit subdomain inventory periodically — dangling CNAMEs commonly
+       appear after deprovisioning cloud resources.
+  reference:
+    - https://github.com/EdOverflow/can-i-take-over-xyz
+    - https://0xpatrik.com/subdomain-takeover-basics/
+    - https://docs.projectdiscovery.io/templates/protocols/dns
+  metadata:
+    max-request: 1
+    asset_types:
+      - hostname
+      - fqdn
+    worker_lane: dns
+    target_shape: fqdn
+    portal_category: dns-misconfiguration
+    safe_for_continuous_scan: true
+    false_positive_notes: |
+      A matching CNAME indicates *takeover-prone shape*, not confirmed
+      takeover — most matched CNAMEs point to resources the customer
+      legitimately owns. Confirm exploitability by HTTP-probing the CNAME
+      target for the provider's "not found" or "unclaimed bucket" error
+      page before treating as exploitable. NXDOMAIN of the CNAME target
+      is not checked here because nuclei DNS templates cannot follow the
+      CNAME chain in a single template.
+    remediation: |
+      Remove the CNAME if the resource is no longer used, or re-register
+      the backing service under the customer's account.
+  tags: wanaware,dns,cname,subdomain-takeover
+
+dns:
+  - name: "{{FQDN}}"
+    type: CNAME
+
+    matchers:
+      - type: regex
+        part: answer
+        regex:
+          - '(?i)\.(s3(?:-website)?(?:[.-][a-z0-9-]+)?\.amazonaws\.com|github\.io|herokuapp\.com|herokudns\.com|azurewebsites\.net|cloudapp\.net|trafficmanager\.net|cloudfront\.net|bitbucket\.io|ghost\.io|readthedocs\.io|netlify\.app|pantheonsite\.io|zendesk\.com|helpjuice\.com|wpengine\.com|myshopify\.com|statuspage\.io|surge\.sh|fastly\.net|tumblr\.com)\.?$'
+
+    extractors:
+      - type: regex
+        part: answer
+        regex:
+          - '(?i)IN\s+CNAME\s+([a-z0-9.\-]+)\.?$'
+        group: 1
+        name: cname-target

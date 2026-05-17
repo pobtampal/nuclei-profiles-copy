@@ -1,0 +1,48 @@
+# Copy this file into worker-manager/custom-nuclei-templates/api/ and rename it
+# before referencing it in customApiTemplates.
+id: wanaware-api-template-name
+
+info:
+  name: Replace With Finding Name
+  author: wanaware
+  severity: medium
+  description: |
+    Describe one exact API or HTTP exposure this template detects.
+  classification:
+    cwe-id: CWE-200
+    cvss-metrics: CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:N
+    cvss-score: 5.3
+  metadata:
+    max-request: 3
+    asset_types:
+      - api
+      - web-application
+    worker_lane: api
+    target_shape: url
+    portal_category: api-exposure
+    safe_for_continuous_scan: true
+    false_positive_notes: Replace with the conditions that could make this noisy.
+    remediation: Replace with one short remediation note.
+  tags: wanaware,api,custom
+
+http:
+  - method: GET
+    path:
+      - "{{BaseURL}}/replace-path"
+
+    matchers-condition: and
+    matchers:
+      - type: status
+        status:
+          - 200
+
+      - type: word
+        part: body
+        words:
+          - "replace-with-proof-string"
+
+    extractors:
+      - type: regex
+        part: body
+        regex:
+          - "replace-with-evidence-pattern"
