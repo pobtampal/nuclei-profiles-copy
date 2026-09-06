@@ -1,0 +1,11 @@
+{"duration":"0:00:05","errors":"0","hosts":"1","matched":"0","percent":"8","requests":"460","rps":"87","startedAt":"2026-04-08T20:26:40.249492-07:00","templates":"1891","total":"5247"}
+{"duration":"0:00:10","errors":"0","hosts":"1","matched":"0","percent":"12","requests":"637","rps":"62","startedAt":"2026-04-08T20:26:40.249492-07:00","templates":"1891","total":"5247"}
+{"duration":"0:00:15","errors":"0","hosts":"1","matched":"0","percent":"25","requests":"1350","rps":"88","startedAt":"2026-04-08T20:26:40.249492-07:00","templates":"1891","total":"5247"}
+{"duration":"0:00:20","errors":"0","hosts":"1","matched":"0","percent":"29","requests":"1559","rps":"76","startedAt":"2026-04-08T20:26:40.249492-07:00","templates":"1891","total":"5247"}
+{"duration":"0:00:25","errors":"0","hosts":"1","matched":"0","percent":"32","requests":"1717","rps":"67","startedAt":"2026-04-08T20:26:40.249492-07:00","templates":"1891","total":"5247"}
+{"duration":"0:00:30","errors":"19","hosts":"1","matched":"0","percent":"36","requests":"1930","rps":"63","startedAt":"2026-04-08T20:26:40.249492-07:00","templates":"1891","total":"5247"}
+{"duration":"0:00:35","errors":"179","hosts":"1","matched":"0","percent":"39","requests":"2087","rps":"59","startedAt":"2026-04-08T20:26:40.249492-07:00","templates":"1891","total":"5247"}
+{"duration":"0:00:40","errors":"332","hosts":"1","matched":"0","percent":"43","requests":"2275","rps":"56","startedAt":"2026-04-08T20:26:40.249492-07:00","templates":"1891","total":"5247"}
+{"duration":"0:00:45","errors":"332","hosts":"1","matched":"0","percent":"43","requests":"2288","rps":"50","startedAt":"2026-04-08T20:26:40.249492-07:00","templates":"1891","total":"5247"}
+{"duration":"0:00:48","errors":"332","hosts":"1","matched":"0","percent":"43","requests":"2288","rps":"47","startedAt":"2026-04-08T20:26:40.249492-07:00","templates":"1891","total":"5247"}
+{"duration":"0:00:48","errors":"332","hosts":"1","matched":"0","percent":"43","requests":"2288","rps":"47","startedAt":"2026-04-08T20:26:40.249492-07:00","templates":"1891","total":"5247"}

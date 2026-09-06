@@ -76,4 +76,42 @@
   .data-table tbody tr:hover td {
     @apply bg-wa-surface2/50;
   }
+
+  /* Chat markdown rendering */
+  .chat-markdown h1 { @apply text-lg font-bold text-white mt-3 mb-2; }
+  .chat-markdown h2 { @apply text-base font-bold text-white mt-3 mb-1.5; }
+  .chat-markdown h3 { @apply text-sm font-semibold text-white mt-2 mb-1; }
+  .chat-markdown p  { @apply mb-2 leading-relaxed; }
+  .chat-markdown p:last-child { @apply mb-0; }
+  .chat-markdown strong { @apply text-white font-semibold; }
+  .chat-markdown em { @apply italic text-gray-300; }
+  .chat-markdown ul { @apply list-disc pl-5 mb-2 space-y-0.5; }
+  .chat-markdown ol { @apply list-decimal pl-5 mb-2 space-y-0.5; }
+  .chat-markdown li { @apply text-gray-300; }
+  .chat-markdown hr { @apply border-wa-border my-3; }
+  .chat-markdown code {
+    @apply bg-wa-surface2 text-wa-accent px-1.5 py-0.5 rounded text-xs font-mono;
+  }
+  .chat-markdown pre {
+    @apply bg-wa-bg border border-wa-border rounded-lg p-3 my-2 overflow-x-auto;
+  }
+  .chat-markdown pre code {
+    @apply bg-transparent p-0 text-gray-300;
+  }
+  .chat-markdown table {
+    @apply w-full text-xs border-collapse my-2;
+  }
+  .chat-markdown thead th {
+    @apply text-left text-xs font-semibold text-wa-muted px-3 py-2
+           bg-wa-bg border-b border-wa-border;
+  }
+  .chat-markdown tbody td {
+    @apply px-3 py-1.5 border-b border-wa-border/40 text-gray-300;
+  }
+  .chat-markdown a {
+    @apply text-wa-accent underline underline-offset-2 hover:text-blue-400;
+  }
+  .chat-markdown blockquote {
+    @apply border-l-2 border-wa-accent/40 pl-3 my-2 text-gray-400 italic;
+  }
 }

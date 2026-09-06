@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WanAware Scanner — Usage Guide</title>
+  <style>
+    :root {
+      --bg: #0f1117;
+      --surface: #1a1d27;
+      --surface2: #22263a;
+      --border: #2e3350;
+      --accent: #4f8ef7;
+      --accent2: #7c5cfc;
+      --green: #3ecf8e;
+      --yellow: #f5a623;
+      --red: #f76f6f;
+      --muted: #7a7f9a;
+      --text: #e8eaf0;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      line-height: 1.7;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ── Hero ── */
+    .hero {
+      text-align: center;
+      padding: 80px 24px 60px;
+      background: linear-gradient(180deg, #161a2a 0%, var(--bg) 100%);
+      border-bottom: 1px solid var(--border);
+    }
+    .hero-badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: var(--accent);
+      background: rgba(79, 142, 247, 0.1);
+      border: 1px solid rgba(79, 142, 247, 0.25);
+      border-radius: 20px;
+      padding: 4px 14px;
+      margin-bottom: 20px;
+    }
+    .hero h1 {
+      font-size: 42px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      margin-bottom: 12px;
+    }
+    .hero h1 span { color: var(--accent); }
+    .hero p {
+      font-size: 17px;
+      color: var(--muted);
+      max-width: 540px;
+      margin: 0 auto;
+    }
+
+    /* ── Layout ── */
+    .container {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* ── Table of Contents ── */
+    .toc {
+      margin: 48px auto;
+      padding: 32px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+    }
+    .toc h2 {
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+      color: var(--muted);
+      margin-bottom: 16px;
+    }
+    .toc ol {
+      list-style: none;
+      counter-reset: toc;
+    }
+    .toc ol li { counter-increment: toc; }
+    .toc ol li a {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 0;
+      text-decoration: none;
+      color: var(--text);
+      font-size: 15px;
+      border-bottom: 1px solid rgba(46, 51, 80, 0.5);
+      transition: color 0.2s;
+    }
+    .toc ol li:last-child a { border-bottom: none; }
+    .toc ol li a:hover { color: var(--accent); }
+    .toc ol li a::before {
+      content: counter(toc);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    /* ── Sections ── */
+    section {
+      margin: 56px 0;
+    }
+    section h2 {
+      font-size: 26px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    section h2 .icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      font-size: 18px;
+      margin-right: 10px;
+      vertical-align: middle;
+    }
+    section .subtitle {
+      color: var(--muted);
+      font-size: 15px;
+      margin-bottom: 28px;
+    }
+
+    /* ── Cards ── */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 28px;
+      margin-bottom: 20px;
+    }
+    .card h3 {
+      font-size: 16px;
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+    .card p, .card li {
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .card ul {
+      padding-left: 20px;
+      margin-top: 8px;
+    }
+    .card ul li {
+      margin-bottom: 6px;
+    }
+
+    /* ── Steps ── */
+    .steps {
+      position: relative;
+      padding-left: 40px;
+    }
+    .steps::before {
+      content: '';
+      position: absolute;
+      left: 15px;
+      top: 8px;
+      bottom: 8px;
+      width: 2px;
+      background: var(--border);
+      border-radius: 1px;
+    }
+    .step {
+      position: relative;
+      margin-bottom: 32px;
+    }
+    .step:last-child { margin-bottom: 0; }
+    .step-number {
+      position: absolute;
+      left: -40px;
+      top: 0;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: var(--surface2);
+      border: 2px solid var(--accent);
+      color: var(--accent);
+      font-size: 13px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .step h3 {
+      font-size: 16px;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+    .step p {
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    /* ── Screenshot placeholder ── */
+    .screenshot {
+      margin: 16px 0;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface2);
+      overflow: hidden;
+    }
+    .screenshot-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 14px;
+      background: rgba(0,0,0,0.25);
+      border-bottom: 1px solid var(--border);
+    }
+    .screenshot-bar .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+    .screenshot-bar .dot.r { background: var(--red); opacity: 0.7; }
+    .screenshot-bar .dot.y { background: var(--yellow); opacity: 0.7; }
+    .screenshot-bar .dot.g { background: var(--green); opacity: 0.7; }
+    .screenshot-body {
+      padding: 32px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 160px;
+    }
+    .screenshot-body .mock-sidebar {
+      width: 140px;
+      background: var(--surface);
+      border-radius: 8px;
+      padding: 12px;
+      margin-right: 16px;
+      flex-shrink: 0;
+      border: 1px solid var(--border);
+    }
+    .screenshot-body .mock-sidebar .item {
+      padding: 6px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .screenshot-body .mock-sidebar .item.active {
+      background: var(--surface2);
+      color: var(--accent);
+      border-left: 2px solid var(--accent);
+    }
+    .screenshot-body .mock-main {
+      flex: 1;
+      background: var(--bg);
+      border-radius: 8px;
+      padding: 16px;
+      border: 1px solid var(--border);
+      min-height: 130px;
+    }
+    .screenshot-body .mock-main .mock-title {
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 4px;
+      color: var(--text);
+    }
+    .screenshot-body .mock-main .mock-sub {
+      font-size: 10px;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+    .mock-chat-bubble {
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 10px;
+      margin-bottom: 6px;
+      max-width: 80%;
+    }
+    .mock-chat-bubble.bot {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-bottom-left-radius: 3px;
+    }
+    .mock-chat-bubble.user {
+      background: var(--accent);
+      color: white;
+      margin-left: auto;
+      border-bottom-right-radius: 3px;
+    }
+    .mock-input-bar {
+      display: flex;
+      gap: 6px;
+      margin-top: 10px;
+    }
+    .mock-input-bar .mock-input {
+      flex: 1;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 10px;
+      font-size: 9px;
+      color: var(--muted);
+    }
+    .mock-input-bar .mock-btn {
+      background: var(--accent);
+      color: white;
+      border-radius: 6px;
+      padding: 6px 12px;
+      font-size: 9px;
+      font-weight: 600;
+    }
+
+    /* ── Example prompts grid ── */
+    .prompts-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 16px;
+    }
+    .prompt-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      transition: border-color 0.2s;
+    }
+    .prompt-card:hover {
+      border-color: var(--accent);
+    }
+    .prompt-card .category {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    .prompt-card .category.crit { color: var(--red); }
+    .prompt-card .category.target { color: var(--accent); }
+    .prompt-card .category.type { color: var(--accent2); }
+    .prompt-card .category.trend { color: var(--green); }
+    .prompt-card .category.time { color: var(--yellow); }
+    .prompt-card .category.deep { color: #e879f9; }
+    .prompt-card .example {
+      font-size: 13px;
+      color: var(--text);
+      font-style: italic;
+    }
+
+    /* ── Callout ── */
+    .callout {
+      display: flex;
+      gap: 14px;
+      padding: 20px;
+      border-radius: 12px;
+      margin: 20px 0;
+      font-size: 14px;
+    }
+    .callout.info {
+      background: rgba(79, 142, 247, 0.08);
+      border: 1px solid rgba(79, 142, 247, 0.2);
+      color: #a3c4f7;
+    }
+    .callout.success {
+      background: rgba(62, 207, 142, 0.08);
+      border: 1px solid rgba(62, 207, 142, 0.2);
+      color: #8de8c0;
+    }
+    .callout.warn {
+      background: rgba(245, 166, 35, 0.08);
+      border: 1px solid rgba(245, 166, 35, 0.2);
+      color: #f5cf8a;
+    }
+    .callout .callout-icon {
+      font-size: 20px;
+      flex-shrink: 0;
+      margin-top: -1px;
+    }
+    .callout strong { color: var(--text); }
+
+    /* ── Severity badges ── */
+    .severity {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      padding: 2px 8px;
+      border-radius: 4px;
+    }
+    .severity.critical { background: rgba(247, 111, 111, 0.15); color: var(--red); }
+    .severity.high { background: rgba(245, 166, 35, 0.15); color: var(--yellow); }
+    .severity.medium { background: rgba(124, 92, 252, 0.15); color: var(--accent2); }
+    .severity.low { background: rgba(79, 142, 247, 0.15); color: var(--accent); }
+    .severity.info { background: rgba(122, 127, 154, 0.15); color: var(--muted); }
+
+    /* ── Nav page grid ── */
+    .nav-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    .nav-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+    }
+    .nav-item .nav-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      margin-bottom: 10px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+    }
+    .nav-item h4 {
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+    .nav-item p {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* ── FAQ ── */
+    .faq-item {
+      border-bottom: 1px solid var(--border);
+      padding: 20px 0;
+    }
+    .faq-item:last-child { border-bottom: none; }
+    .faq-item h4 {
+      font-size: 15px;
+      font-weight: 600;
+      margin-bottom: 8px;
+      color: var(--text);
+    }
+    .faq-item p {
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    /* ── Footer ── */
+    footer {
+      text-align: center;
+      padding: 48px 24px;
+      border-top: 1px solid var(--border);
+      margin-top: 64px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    footer strong { color: var(--text); }
+
+    /* ── Responsive ── */
+    @media (max-width: 640px) {
+      .hero h1 { font-size: 28px; }
+      .prompts-grid, .nav-grid { grid-template-columns: 1fr; }
+      .screenshot-body .mock-sidebar { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ═══════════════════ Hero ═══════════════════ -->
+  <header class="hero">
+    <div class="hero-badge">Usage Guide</div>
+    <h1><span>WanAware</span> Scanner</h1>
+    <p>Everything you need to know to launch scans, review results, and ask questions about your security data.</p>
+  </header>
+
+  <div class="container">
+
+    <!-- ═══════════════════ TOC ═══════════════════ -->
+    <nav class="toc">
+      <h2>In This Guide</h2>
+      <ol>
+        <li><a href="#overview">Overview &mdash; What the Scanner Does</a></li>
+        <li><a href="#getting-started">Getting Started</a></li>
+        <li><a href="#pages">Pages at a Glance</a></li>
+        <li><a href="#launching">Launching a Scan</a></li>
+        <li><a href="#results">Viewing Results</a></li>
+        <li><a href="#intelligence">Using Scan Intelligence (AI Chatbot)</a></li>
+        <li><a href="#severity">Understanding Severity Levels</a></li>
+        <li><a href="#faq">FAQ &amp; Troubleshooting</a></li>
+      </ol>
+    </nav>
+
+    <!-- ═══════════════════ 1. Overview ═══════════════════ -->
+    <section id="overview">
+      <h2><span class="icon" style="background:rgba(79,142,247,0.12);">&#x2B21;</span> Overview</h2>
+      <p class="subtitle">WanAware Scanner is a web-based control panel for running security scans and reviewing findings.</p>
+
+      <div class="card">
+        <h3>What does it do?</h3>
+        <p>The scanner runs automated security checks against websites, servers, and network services you specify. It tests for known vulnerabilities, misconfigurations, and exposed information &mdash; then reports what it finds in an organised dashboard.</p>
+        <ul>
+          <li><strong>Launch scans</strong> against one or more targets from the web UI</li>
+          <li><strong>Watch progress</strong> in real time via a live terminal feed</li>
+          <li><strong>Browse results</strong> filtered by severity, type, and target</li>
+          <li><strong>Ask questions</strong> in plain English using the AI chatbot</li>
+        </ul>
+      </div>
+
+      <div class="callout success">
+        <span class="callout-icon">&#x2714;</span>
+        <div><strong>Automatic storage.</strong> Every completed scan is automatically saved to a database. You do not need to download, export, or manually save anything.</div>
+      </div>
+    </section>
+
+    <!-- ═══════════════════ 2. Getting Started ═══════════════════ -->
+    <section id="getting-started">
+      <h2><span class="icon" style="background:rgba(62,207,142,0.12);">&#x25B6;</span> Getting Started</h2>
+      <p class="subtitle">What you need before your first scan.</p>
+
+      <div class="steps">
+        <div class="step">
+          <div class="step-number">1</div>
+          <h3>Open the Scanner UI</h3>
+          <p>In your browser, go to the URL provided by your team (typically <strong>http://localhost:5173</strong> during development). You will see the Dashboard page.</p>
+        </div>
+        <div class="step">
+          <div class="step-number">2</div>
+          <h3>Check the sidebar</h3>
+          <p>On the left side of the screen you will see five navigation links: <em>Dashboard</em>, <em>Launch Scan</em>, <em>Results</em>, <em>Templates</em>, and <em>Intelligence</em>. These are the main areas of the application.</p>
+        </div>
+        <div class="step">
+          <div class="step-number">3</div>
+          <h3>Have your target ready</h3>
+          <p>Before launching a scan, you need to know the website URL or IP address you want to scan. You will also need an <strong>Org ID</strong>, <strong>Security Scan ID</strong>, and <strong>Scan Run ID</strong> &mdash; your team lead will provide these.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════════ 3. Pages ═══════════════════ -->
+    <section id="pages">
+      <h2><span class="icon" style="background:rgba(124,92,252,0.12);">&#x2B1E;</span> Pages at a Glance</h2>
+      <p class="subtitle">A quick map of what each page does.</p>
+
+      <div class="nav-grid">
+        <div class="nav-item">
+          <div class="nav-icon">&#x2B21;</div>
+          <h4>Dashboard</h4>
+          <p>See all active and recently completed scans. Click any scan to view its live output or final status.</p>
+        </div>
+        <div class="nav-item">
+          <div class="nav-icon">&#x25B6;</div>
+          <h4>Launch Scan</h4>
+          <p>Configure and start a new security scan. Choose a profile, enter a target, and hit launch.</p>
+        </div>
+        <div class="nav-item">
+          <div class="nav-icon">&#x25C8;</div>
+          <h4>Results</h4>
+          <p>Browse raw scan output files. Open any file to see individual findings line by line.</p>
+        </div>
+        <div class="nav-item">
+          <div class="nav-icon">&#x229E;</div>
+          <h4>Templates</h4>
+          <p>View and manage the security check templates that scans use. Each template tests for a specific issue.</p>
+        </div>
+        <div class="nav-item" style="grid-column: 1 / -1;">
+          <div class="nav-icon" style="background:rgba(79,142,247,0.15); border-color: rgba(79,142,247,0.3);">&#x2726;</div>
+          <h4>Intelligence (AI Chatbot)</h4>
+          <p>Ask plain-English questions about your scan history. The AI searches your stored results and gives you a summary. Great for quick answers without digging through files.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════════ 4. Launching a Scan ═══════════════════ -->
+    <section id="launching">
+      <h2><span class="icon" style="background:rgba(62,207,142,0.12);">&#x25B6;</span> Launching a Scan</h2>
+      <p class="subtitle">Step-by-step instructions for starting a new security scan.</p>
+
+      <div class="steps">
+        <div class="step">
+          <div class="step-number">1</div>
+          <h3>Click &ldquo;Launch Scan&rdquo; in the sidebar</h3>
+          <p>This opens the scan configuration form.</p>
+        </div>
+        <div class="step">
+          <div class="step-number">2</div>
+          <h3>Choose a scan profile</h3>
+          <p>Each profile runs a different set of checks. Here are the most common choices:</p>
+          <div class="card" style="margin-top: 12px;">
+            <ul>
+              <li><strong>OWASP Top 10</strong> &mdash; Standard web security scan. Best for most websites.</li>
+              <li><strong>TCP Port Scan</strong> &mdash; Checks for exposed services and open ports.</li>
+              <li><strong>Standard External</strong> &mdash; Comprehensive scan without aggressive checks. Safe for production sites.</li>
+              <li><strong>Stealth External</strong> &mdash; Slow and quiet. Use when you want to avoid triggering alerts.</li>
+            </ul>
+          </div>
+          <div class="callout warn" style="margin-top: 12px;">
+            <span class="callout-icon">&#x26A0;</span>
+            <div><strong>Aggressive Internal</strong> is for internal infrastructure only. It includes brute-force and fuzzing checks that can disrupt services. Never use it against external targets you do not own.</div>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-number">3</div>
+          <h3>Enter your target</h3>
+          <p>Type a URL (e.g. <strong>https://example.com</strong>) or switch to &ldquo;Targets file&rdquo; mode to scan multiple hosts from a file.</p>
+        </div>
+        <div class="step">
+          <div class="step-number">4</div>
+          <h3>Fill in the Scan Metadata fields</h3>
+          <p>Enter the <strong>Org ID</strong>, <strong>Security Scan ID</strong>, and <strong>Scan Run ID</strong> provided by your team. These tag the results so they can be traced later.</p>
+        </div>
+        <div class="step">
+          <div class="step-number">5</div>
+          <h3>Click &ldquo;Launch Scan&rdquo;</h3>
+          <p>You will be taken to a live terminal view showing the scan's output as it runs. When it finishes, results are automatically saved.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════════ 5. Viewing Results ═══════════════════ -->
+    <section id="results">
+      <h2><span class="icon" style="background:rgba(245,166,35,0.12);">&#x25C8;</span> Viewing Results</h2>
+      <p class="subtitle">How to find and understand scan findings.</p>
+
+      <div class="card">
+        <h3>From the Dashboard</h3>
+        <p>The Dashboard shows your most recent scans with their status (running, completed, or failed). Click any scan to see its full output and results.</p>
+      </div>
+
+      <div class="card">
+        <h3>From the Results page</h3>
+        <p>The Results page lists all scan output files. Click a file to view parsed findings. Each finding shows the check name, severity, and where the issue was found.</p>
+      </div>
+
+      <div class="card">
+        <h3>From the Intelligence chatbot</h3>
+        <p>If you want a quick summary instead of reading raw output, go to the Intelligence page and ask a question like <em>&ldquo;What did we find on example.com?&rdquo;</em></p>
+      </div>
+    </section>
+
+    <!-- ═══════════════════ 6. Intelligence Chatbot ═══════════════════ -->
+    <section id="intelligence">
+      <h2><span class="icon" style="background:rgba(79,142,247,0.12);">&#x2726;</span> Scan Intelligence</h2>
+      <p class="subtitle">Ask questions about your scan history in plain English.</p>
+
+      <!-- Mock UI -->
+      <div class="screenshot">
+        <div class="screenshot-bar">
+          <div class="dot r"></div>
+          <div class="dot y"></div>
+          <div class="dot g"></div>
+        </div>
+        <div class="screenshot-body">
+          <div class="mock-sidebar">
+            <div class="item">&#x2B21; Dashboard</div>
+            <div class="item">&#x25B6; Launch Scan</div>
+            <div class="item">&#x25C8; Results</div>
+            <div class="item">&#x229E; Templates</div>
+            <div class="item active">&#x2726; Intelligence</div>
+          </div>
+          <div class="mock-main">
+            <div class="mock-title">Scan Intelligence</div>
+            <div class="mock-sub">Ask questions about your scan history</div>
+            <div class="mock-chat-bubble bot">Hi! I can answer questions about your scan history.</div>
+            <div class="mock-chat-bubble user">What critical findings did we find this week?</div>
+            <div class="mock-chat-bubble bot">I found 3 CRITICAL findings this week across 2 targets&hellip;</div>
+            <div class="mock-input-bar">
+              <div class="mock-input">Ask about your scan results&hellip;</div>
+              <div class="mock-btn">Send</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top: 24px;">
+        <h3>How it works</h3>
+        <p>When you type a question, the system:</p>
+        <ul>
+          <li>Translates your question into a database search</li>
+          <li>Retrieves matching scan findings (up to 20)</li>
+          <li>Summarises the results in plain English</li>
+        </ul>
+        <p style="margin-top: 8px;">You can ask follow-up questions &mdash; the chatbot remembers the last few messages for context.</p>
+      </div>
+
+      <h3 style="font-size: 16px; margin: 28px 0 4px;">Example Questions</h3>
+      <p class="subtitle" style="margin-bottom: 16px;">Click the Intelligence page, then try any of these.</p>
+
+      <div class="prompts-grid">
+        <div class="prompt-card">
+          <div class="category crit">Severity</div>
+          <div class="example">&ldquo;What critical findings did we find this week?&rdquo;</div>
+        </div>
+        <div class="prompt-card">
+          <div class="category target">By Target</div>
+          <div class="example">&ldquo;Show me all open issues on api.example.com&rdquo;</div>
+        </div>
+        <div class="prompt-card">
+          <div class="category type">By Scan Type</div>
+          <div class="example">&ldquo;Any exposed admin panels from TCP scans?&rdquo;</div>
+        </div>
+        <div class="prompt-card">
+          <div class="category trend">Trends</div>
+          <div class="example">&ldquo;How many high-severity findings do we have?&rdquo;</div>
+        </div>
+        <div class="prompt-card">
+          <div class="category time">Time Range</div>
+          <div class="example">&ldquo;Summarize last month's OWASP results&rdquo;</div>
+        </div>
+        <div class="prompt-card">
+          <div class="category deep">Deep Dive</div>
+          <div class="example">&ldquo;Which targets have the most vulnerabilities?&rdquo;</div>
+        </div>
+      </div>
+
+      <div class="callout info" style="margin-top: 24px;">
+        <span class="callout-icon">&#x1F4A1;</span>
+        <div><strong>Tip:</strong> If the chatbot says it found no results, try broadening your question. For example, change <em>&ldquo;today&rdquo;</em> to <em>&ldquo;this week&rdquo;</em> or remove the target filter.</div>
+      </div>
+    </section>
+
+    <!-- ═══════════════════ 7. Severity Levels ═══════════════════ -->
+    <section id="severity">
+      <h2><span class="icon" style="background:rgba(247,111,111,0.12);">&#x26A0;</span> Understanding Severity Levels</h2>
+      <p class="subtitle">Every finding is assigned a severity level. Here is what they mean.</p>
+
+      <div class="card">
+        <table style="width: 100%; border-collapse: collapse;">
+          <tr>
+            <td style="padding: 12px 0; border-bottom: 1px solid var(--border); width: 120px;">
+              <span class="severity critical">Critical</span>
+            </td>
+            <td style="padding: 12px 0; border-bottom: 1px solid var(--border); color: var(--muted); font-size: 14px;">
+              Immediate risk. An attacker could exploit this now to gain access, steal data, or take control of the system. <strong style="color: var(--text);">Act immediately.</strong>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding: 12px 0; border-bottom: 1px solid var(--border);">
+              <span class="severity high">High</span>
+            </td>
+            <td style="padding: 12px 0; border-bottom: 1px solid var(--border); color: var(--muted); font-size: 14px;">
+              Serious vulnerability that could lead to significant impact if exploited. Should be fixed within days.
+            </td>
+          </tr>
+          <tr>
+            <td style="padding: 12px 0; border-bottom: 1px solid var(--border);">
+              <span class="severity medium">Medium</span>
+            </td>
+            <td style="padding: 12px 0; border-bottom: 1px solid var(--border); color: var(--muted); font-size: 14px;">
+              Moderate risk. May require specific conditions to exploit. Plan a fix within the current sprint or cycle.
+            </td>
+          </tr>
+          <tr>
+            <td style="padding: 12px 0; border-bottom: 1px solid var(--border);">
+              <span class="severity low">Low</span>
+            </td>
+            <td style="padding: 12px 0; border-bottom: 1px solid var(--border); color: var(--muted); font-size: 14px;">
+              Minor issue or informational exposure with limited impact. Fix when convenient.
+            </td>
+          </tr>
+          <tr>
+            <td style="padding: 12px 0;">
+              <span class="severity info">Info</span>
+            </td>
+            <td style="padding: 12px 0; color: var(--muted); font-size: 14px;">
+              Informational finding. No direct security risk, but may be useful for hardening or compliance.
+            </td>
+          </tr>
+        </table>
+      </div>
+    </section>
+
+    <!-- ═══════════════════ 8. FAQ ═══════════════════ -->
+    <section id="faq">
+      <h2><span class="icon" style="background:rgba(122,127,154,0.12);">?</span> FAQ &amp; Troubleshooting</h2>
+      <p class="subtitle">Common questions and how to resolve them.</p>
+
+      <div class="card">
+        <div class="faq-item">
+          <h4>My scan says &ldquo;failed&rdquo; &mdash; what happened?</h4>
+          <p>A failed scan usually means the target was unreachable, the scan timed out, or there was a configuration error. Click the scan on the Dashboard to see its terminal output for details.</p>
+        </div>
+
+        <div class="faq-item">
+          <h4>The chatbot says &ldquo;Chat request failed&rdquo;</h4>
+          <p>This usually means the AI service is not configured. Ask your administrator to verify the API key is set up correctly in the server environment.</p>
+        </div>
+
+        <div class="faq-item">
+          <h4>The chatbot says it found no results, but I know we ran scans</h4>
+          <p>Results are only stored for scans that completed successfully (not failed or killed). Also, try broadening your question &mdash; for example, remove date filters or ask about all targets instead of a specific one.</p>
+        </div>
+
+        <div class="faq-item">
+          <h4>Can I scan multiple targets at once?</h4>
+          <p>Yes. On the Launch Scan page, switch to &ldquo;Targets file&rdquo; mode and provide a text file with one URL or IP per line.</p>
+        </div>
+
+        <div class="faq-item">
+          <h4>How long do scans take?</h4>
+          <p>It depends on the profile and target. An OWASP Top 10 scan against a single website typically takes 5&ndash;20 minutes. TCP/UDP port scans may take longer. The Stealth profile is intentionally slow to avoid detection.</p>
+        </div>
+
+        <div class="faq-item">
+          <h4>Can I stop a running scan?</h4>
+          <p>Yes. Go to the Dashboard, click the running scan, and use the stop/kill button on the Run Detail page.</p>
+        </div>
+
+        <div class="faq-item">
+          <h4>Where is my data stored?</h4>
+          <p>Scan results are stored in two places: as raw output files on disk, and as structured records in a MongoDB database. The database is what powers the Intelligence chatbot and enables fast searching.</p>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- ═══════════════════ Footer ═══════════════════ -->
+  <footer>
+    <strong>WanAware Scanner</strong> &middot; Usage Guide<br />
+    For technical setup instructions, see USAGE-GUIDE.md
+  </footer>
+
+</body>
+</html>

@@ -3,6 +3,7 @@ import { EventEmitter } from 'events';
 import * as path from 'path';
 import * as crypto from 'crypto';
 import * as store from './store';
+import { ingestScanResults } from './ingest';
 import type { Response } from 'express';
 
 // Repo root is one level above scanner-ui/
@@ -40,6 +41,8 @@ export interface SpawnOpts {
   args: string[];
   env: Record<string, string>;
   outputFile?: string;
+  target?: string;
+  scanType?: string;
 }
 
 /** Spawn a new child process, register it, return the run ID. */
@@ -57,6 +60,8 @@ export function spawnRun(opts: SpawnOpts): string {
     status: 'running',
     startedAt: new Date().toISOString(),
     outputFile: opts.outputFile,
+    target: opts.target,
+    scanType: opts.scanType,
     lines: [],
   };
 
@@ -95,11 +100,27 @@ export function spawnRun(opts: SpawnOpts): string {
     const status: store.RunStatus =
       code === 0 ? 'completed' : code === null ? 'killed' : 'failed';
 
+    const finishedAt = new Date().toISOString();
+
     store.updateRun(id, {
       status,
       exitCode: code ?? undefined,
-      finishedAt: new Date().toISOString(),
+      finishedAt,
     });
+
+    // Ingest scan results into MongoDB on successful completion
+    if (code === 0 && record.outputFile) {
+      const outputPath = path.resolve(REPO_ROOT, record.outputFile);
+      ingestScanResults({
+        runId: id,
+        scanType: opts.scanType || 'unknown',
+        target: opts.target || opts.env['TARGET_URL'] || 'unknown',
+        outputPath,
+        completedAt: new Date(finishedAt),
+      }).catch(err => {
+        console.warn(`[runner] ingest failed for run ${id}:`, err);
+      });
+    }
 
     emitter.emit('done', code);
     store.saveRuns();

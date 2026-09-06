@@ -1,10 +1,13 @@
+import 'dotenv/config';
 import express from 'express';
 import cors from 'cors';
 import * as path from 'path';
 import { loadRuns } from './lib/store';
+import { ensureIndexes } from './lib/mongo';
 import scansRouter     from './routes/scans';
 import templatesRouter from './routes/templates';
 import resultsRouter   from './routes/results';
+import chatRouter      from './routes/chat';
 
 const app  = express();
 const PORT = parseInt(process.env.PORT ?? '3001', 10);
@@ -27,6 +30,7 @@ if (!IS_PROD) {
 app.use('/api/scans',     scansRouter);
 app.use('/api/templates', templatesRouter);
 app.use('/api/results',   resultsRouter);
+app.use('/api/chat',      chatRouter);
 
 // ---------------------------------------------------------------------------
 // Serve built frontend in production
@@ -54,6 +58,7 @@ app.use((err: Error, _req: express.Request, res: express.Response, _next: expres
 // ---------------------------------------------------------------------------
 
 loadRuns();
+ensureIndexes().catch(err => console.warn('[mongo] index setup skipped:', err.message));
 
 const host = IS_PROD ? '0.0.0.0' : '127.0.0.1';
 

@@ -4,12 +4,14 @@ import LaunchScan  from './pages/LaunchScan';
 import RunDetail   from './pages/RunDetail';
 import Results     from './pages/Results';
 import Templates   from './pages/Templates';
+import Chatbot     from './pages/Chatbot';
 
 const NAV = [
-  { to: '/',          label: 'Dashboard',   icon: '⬡' },
-  { to: '/launch',    label: 'Launch Scan', icon: '▶' },
-  { to: '/results',   label: 'Results',     icon: '◈' },
-  { to: '/templates', label: 'Templates',   icon: '⊞' },
+  { to: '/',          label: 'Dashboard',    icon: '⬡' },
+  { to: '/launch',    label: 'Launch Scan',  icon: '▶' },
+  { to: '/results',   label: 'Results',      icon: '◈' },
+  { to: '/templates', label: 'Templates',    icon: '⊞' },
+  { to: '/chat',      label: 'Intelligence', icon: '✦' },
 ];
 
 export default function App() {
@@ -66,6 +68,7 @@ export default function App() {
           <Route path="/runs/:id"     element={<RunDetail />} />
           <Route path="/results"      element={<Results />} />
           <Route path="/templates"    element={<Templates />} />
+          <Route path="/chat"         element={<Chatbot />} />
         </Routes>
       </main>
     </div>

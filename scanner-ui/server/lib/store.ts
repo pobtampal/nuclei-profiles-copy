@@ -14,6 +14,8 @@ export interface RunRecord {
   finishedAt?: string;
   exitCode?: number;
   outputFile?: string;
+  target?: string;
+  scanType?: string;
   lines: string[];
 }
 

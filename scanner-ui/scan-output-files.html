@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Scan Output Files &mdash; WanAware</title>
+  <style>
+    :root {
+      --bg: #0f1117;
+      --surface: #1a1d27;
+      --surface2: #22263a;
+      --border: #2e3350;
+      --accent: #4f8ef7;
+      --accent2: #7c5cfc;
+      --green: #3ecf8e;
+      --yellow: #f5a623;
+      --red: #f76f6f;
+      --muted: #7a7f9a;
+      --text: #e8eaf0;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      line-height: 1.7;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .hero {
+      text-align: center;
+      padding: 72px 24px 56px;
+      background: linear-gradient(180deg, #161a2a 0%, var(--bg) 100%);
+      border-bottom: 1px solid var(--border);
+    }
+    .hero-badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: var(--accent);
+      background: rgba(79, 142, 247, 0.1);
+      border: 1px solid rgba(79, 142, 247, 0.25);
+      border-radius: 20px;
+      padding: 4px 14px;
+      margin-bottom: 18px;
+    }
+    .hero h1 {
+      font-size: 36px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      margin-bottom: 10px;
+    }
+    .hero h1 span { color: var(--accent); }
+    .hero p {
+      font-size: 16px;
+      color: var(--muted);
+      max-width: 640px;
+      margin: 0 auto;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Intro diagram */
+    .pipeline {
+      margin: 48px 0;
+      padding: 28px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+    }
+    .pipeline h2 {
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+      color: var(--muted);
+      margin-bottom: 20px;
+    }
+    .flow {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .flow-node {
+      flex: 1;
+      min-width: 130px;
+      text-align: center;
+      padding: 14px 8px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface2);
+      font-size: 12px;
+    }
+    .flow-node .node-title {
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 2px;
+    }
+    .flow-node .node-sub {
+      color: var(--muted);
+      font-size: 11px;
+    }
+    .flow-arrow {
+      color: var(--accent);
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+
+    /* File card */
+    .file-card {
+      margin: 32px 0;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+    }
+    .file-header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 20px 24px;
+      background: var(--surface2);
+      border-bottom: 1px solid var(--border);
+    }
+    .file-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .file-icon.raw       { background: rgba(124, 92, 252, 0.15); color: var(--accent2); }
+    .file-icon.clean     { background: rgba(62, 207, 142, 0.15); color: var(--green); }
+    .file-icon.by        { background: rgba(79, 142, 247, 0.15); color: var(--accent); }
+    .file-icon.errors    { background: rgba(247, 111, 111, 0.15); color: var(--red); }
+    .file-header .name {
+      font-family: 'SF Mono', 'Fira Code', Consolas, monospace;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .file-header .subtitle {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .file-body {
+      padding: 24px;
+    }
+    .file-body h3 {
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--muted);
+      margin: 20px 0 10px;
+    }
+    .file-body h3:first-child { margin-top: 0; }
+    .file-body p, .file-body li {
+      font-size: 14px;
+      color: var(--text);
+      margin-bottom: 8px;
+    }
+    .file-body ul { padding-left: 20px; }
+
+    /* Fact grid */
+    .facts {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 10px;
+      margin: 14px 0 8px;
+    }
+    .fact {
+      padding: 10px 14px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+    .fact .fact-label {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .fact .fact-value {
+      font-size: 13px;
+      color: var(--text);
+      font-weight: 600;
+      font-family: 'SF Mono', 'Fira Code', Consolas, monospace;
+    }
+
+    /* Code block */
+    pre {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      overflow-x: auto;
+      font-family: 'SF Mono', 'Fira Code', Consolas, monospace;
+      font-size: 12px;
+      line-height: 1.6;
+      color: var(--muted);
+      margin: 10px 0;
+    }
+    pre .k { color: var(--accent); }
+    pre .s { color: var(--green); }
+    pre .c { color: #5a5f7a; font-style: italic; }
+
+    /* Badges */
+    .badge {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      padding: 2px 8px;
+      border-radius: 4px;
+      margin-right: 6px;
+    }
+    .badge.green  { background: rgba(62, 207, 142, 0.15); color: var(--green); }
+    .badge.blue   { background: rgba(79, 142, 247, 0.15); color: var(--accent); }
+    .badge.purple { background: rgba(124, 92, 252, 0.15); color: var(--accent2); }
+    .badge.yellow { background: rgba(245, 166, 35, 0.15); color: var(--yellow); }
+    .badge.red    { background: rgba(247, 111, 111, 0.15); color: var(--red); }
+
+    /* Comparison table */
+    .comparison {
+      margin: 48px 0;
+      overflow-x: auto;
+    }
+    .comparison table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      min-width: 600px;
+    }
+    .comparison th, .comparison td {
+      text-align: left;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .comparison th {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--muted);
+      background: var(--surface2);
+    }
+    .comparison td { color: var(--text); }
+    .comparison td code {
+      background: var(--surface2);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 11px;
+      color: var(--accent);
+    }
+
+    /* Callout */
+    .callout {
+      display: flex;
+      gap: 14px;
+      padding: 16px 18px;
+      border-radius: 10px;
+      margin: 20px 0;
+      font-size: 13px;
+    }
+    .callout.info {
+      background: rgba(79, 142, 247, 0.08);
+      border: 1px solid rgba(79, 142, 247, 0.2);
+      color: #a3c4f7;
+    }
+    .callout.warn {
+      background: rgba(245, 166, 35, 0.08);
+      border: 1px solid rgba(245, 166, 35, 0.2);
+      color: #f5cf8a;
+    }
+    .callout strong { color: var(--text); }
+
+    footer {
+      text-align: center;
+      padding: 40px 24px;
+      border-top: 1px solid var(--border);
+      margin-top: 56px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    @media (max-width: 640px) {
+      .hero h1 { font-size: 26px; }
+      .flow { flex-direction: column; gap: 8px; }
+      .flow-arrow { transform: rotate(90deg); }
+      .flow-node { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Hero -->
+  <header class="hero">
+    <div class="hero-badge">Reference</div>
+    <h1><span>Scan Output</span> Files</h1>
+    <p>Every scan produces four files in the <code>out/</code> directory. Here's what each one contains, how it's generated, and when to use it.</p>
+  </header>
+
+  <div class="container">
+
+    <!-- Pipeline diagram -->
+    <div class="pipeline">
+      <h2>How the Files Are Generated</h2>
+      <div class="flow">
+        <div class="flow-node">
+          <div class="node-title">Nuclei Engine</div>
+          <div class="node-sub">runs templates against target</div>
+        </div>
+        <span class="flow-arrow">&rarr;</span>
+        <div class="flow-node">
+          <div class="node-title">stdout + stderr</div>
+          <div class="node-sub">piped to disk</div>
+        </div>
+        <span class="flow-arrow">&rarr;</span>
+        <div class="flow-node">
+          <div class="node-title">.raw.jsonl<br>.errors.log</div>
+          <div class="node-sub">direct capture</div>
+        </div>
+        <span class="flow-arrow">&rarr;</span>
+        <div class="flow-node">
+          <div class="node-title">grep + jq</div>
+          <div class="node-sub">filter + transform</div>
+        </div>
+        <span class="flow-arrow">&rarr;</span>
+        <div class="flow-node">
+          <div class="node-title">.raw.clean<br>.by_METHOD</div>
+          <div class="node-sub">final artifacts</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- File 1: raw.jsonl -->
+    <section class="file-card">
+      <div class="file-header">
+        <div class="file-icon raw">R</div>
+        <div>
+          <div class="name">{scanRunId}.raw.jsonl</div>
+          <div class="subtitle">Unfiltered output from Nuclei</div>
+        </div>
+      </div>
+      <div class="file-body">
+        <div class="facts">
+          <div class="fact">
+            <div class="fact-label">Format</div>
+            <div class="fact-value">JSONL</div>
+          </div>
+          <div class="fact">
+            <div class="fact-label">Source</div>
+            <div class="fact-value">nuclei -jsonl</div>
+          </div>
+          <div class="fact">
+            <div class="fact-label">Clean</div>
+            <div class="fact-value">No</div>
+          </div>
+          <div class="fact">
+            <div class="fact-label">Used by UI</div>
+            <div class="fact-value">No</div>
+          </div>
+        </div>
+
+        <h3>What's in it</h3>
+        <p>The raw stdout stream from the Nuclei engine. Each line <em>should</em> be a valid JSON object representing one finding, but this file may also contain progress bars, stats blocks, and other non-JSON chatter that Nuclei writes to stdout during a scan.</p>
+
+        <h3>Example line (trimmed)</h3>
+<pre><span class="c">// one finding per line</span>
+{<span class="k">"template"</span>: <span class="s">"ssl/tls-version.yaml"</span>,
+ <span class="k">"template-id"</span>: <span class="s">"tls-version"</span>,
+ <span class="k">"info"</span>: { <span class="k">"name"</span>: <span class="s">"TLS Version - Detect"</span>,
+           <span class="k">"severity"</span>: <span class="s">"info"</span>,
+           <span class="k">"tags"</span>: [<span class="s">"ssl"</span>,<span class="s">"tls"</span>] },
+ <span class="k">"host"</span>: <span class="s">"juice-shop.herokuapp.com"</span>,
+ <span class="k">"port"</span>: <span class="s">"443"</span>,
+ <span class="k">"matched-at"</span>: <span class="s">"juice-shop.herokuapp.com:443"</span>,
+ <span class="k">"matcher-status"</span>: true,
+ <span class="k">"timestamp"</span>: <span class="s">"2026-04-22T11:27:00-07:00"</span>}</pre>
+
+        <h3>When to use it</h3>
+        <ul>
+          <li>Debugging a failed or incomplete scan &mdash; the raw stdout may show what went wrong</li>
+          <li>Accessing fields Nuclei emits but the clean pipeline strips (full HTTP request/response bodies, etc.)</li>
+          <li>Manual post-processing with your own tools</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- File 2: raw.clean.jsonl -->
+    <section class="file-card">
+      <div class="file-header">
+        <div class="file-icon clean">C</div>
+        <div>
+          <div class="name">{scanRunId}.raw.clean.jsonl</div>
+          <div class="subtitle">Filtered, JSON-only version of the raw output</div>
+        </div>
+      </div>
+      <div class="file-body">
+        <div class="facts">
+          <div class="fact">
+            <div class="fact-label">Format</div>
+            <div class="fact-value">JSONL</div>
+          </div>
+          <div class="fact">
+            <div class="fact-label">Source</div>
+            <div class="fact-value">grep '^{...}$'</div>
+          </div>
+          <div class="fact">
+            <div class="fact-label">Clean</div>
+            <div class="fact-value">Yes</div>
+          </div>
+          <div class="fact">
+            <div class="fact-label">Used by UI</div>
+            <div class="fact-value">Yes (ingest)</div>
+          </div>
+        </div>
+
+        <h3>What's in it</h3>
+        <p>Same content as <code>.raw.jsonl</code>, but after passing through a filter that keeps only lines that look like standalone JSON objects (lines starting with <code>{</code> and ending with <code>}</code>). This is the "safe to parse" version &mdash; every line is guaranteed to be valid JSON.</p>
+
+        <h3>How it's built</h3>
+<pre><span class="c"># from profiles/run-owasp-top10.sh</span>
+grep -a <span class="s">'^{.*}$'</span> <span class="k">$RAW_FILE</span> &gt; <span class="k">$RAW_CLEAN</span></pre>
+
+        <h3>When to use it</h3>
+        <ul>
+          <li><strong>This is what the backend ingests into MongoDB.</strong> Every document in the <code>scan_results</code> collection originated here.</li>
+          <li>Pipelines that need strict one-JSON-per-line format without retry logic for malformed lines</li>
+          <li>Quick counts or filters with <code>jq</code></li>
+        </ul>
+
+        <div class="callout info">
+          <strong>&#9432; Note:</strong> Every line here is also in <code>.raw.jsonl</code>. The clean file is a strict subset with the noise removed.
+        </div>
+      </div>
+    </section>
+
+    <!-- File 3: by_METHOD.jsonl -->
+    <section class="file-card">
+      <div class="file-header">
+        <div class="file-icon by">B</div>
+        <div>
+          <div class="name">{scanRunId}.by_METHOD.jsonl</div>
+          <div class="subtitle">WanAware business-schema summary &mdash; one row per category</div>
+        </div>
+      </div>
+      <div class="file-body">
+        <div class="facts">
+          <div class="fact">
+            <div class="fact-label">Format</div>
+            <div class="fact-value">JSONL</div>
+          </div>
+          <div class="fact">
+            <div class="fact-label">Source</div>
+            <div class="fact-value">jq transform</div>
+          </div>
+          <div class="fact">
+            <div class="fact-label">Row count</div>
+            <div class="fact-value">Fixed (10 for OWASP)</div>
+          </div>
+          <div class="fact">
+            <div class="fact-label">Schema</div>
+            <div class="fact-value">WanAware</div>
+          </div>
+        </div>
+
+        <h3>What's in it</h3>
+        <p>Nuclei findings re-mapped to WanAware's business-facing schema &mdash; the schema used by the main platform dashboards, reports, and APIs (not the scanner UI's local MongoDB). Each row represents a <strong>category</strong>, not an individual finding. Every file contains a fixed set of rows even if no issues were found; categories with nothing to report emit a "Passed" row.</p>
+
+        <h3>Filename variants by profile</h3>
+        <div class="facts" style="grid-template-columns: 1fr 1fr;">
+          <div class="fact"><div class="fact-label">OWASP Top 10</div><div class="fact-value">.by_owasp.jsonl</div></div>
+          <div class="fact"><div class="fact-label">TCP Port Scan</div><div class="fact-value">.by_tcp.jsonl</div></div>
+          <div class="fact"><div class="fact-label">UDP Port Scan</div><div class="fact-value">.by_udp.jsonl</div></div>
+          <div class="fact"><div class="fact-label">Delta Scan</div><div class="fact-value">.by_delta.jsonl</div></div>
+        </div>
+
+        <h3>Example line (OWASP, passed category)</h3>
+<pre>{<span class="k">"organization_id"</span>: <span class="s">"juiceshop123"</span>,
+ <span class="k">"security_scan_id"</span>: <span class="s">"q2-audit"</span>,
+ <span class="k">"scan_run_id"</span>: <span class="s">"owasp-20260409-090954"</span>,
+ <span class="k">"title"</span>: <span class="s">"A01: Broken Access Control (no findings)"</span>,
+ <span class="k">"severity"</span>: <span class="s">"none"</span>,
+ <span class="k">"status"</span>: <span class="s">"Passed"</span>,
+ <span class="k">"owasp_category"</span>: <span class="s">"A01: Broken Access Control"</span>,
+ <span class="k">"actionable"</span>: false}</pre>
+
+        <h3>When to use it</h3>
+        <ul>
+          <li>Uploading scan summaries to the WanAware main platform</li>
+          <li>Generating category-level reports (fixed row count = predictable report layout)</li>
+          <li>Rolling up per-scan health into a customer-facing dashboard</li>
+        </ul>
+
+        <div class="callout warn">
+          <strong>&#9888; Heads up:</strong> Unlike the other JSONL files, this one aggregates findings into categories. If you need per-finding detail, use <code>.raw.clean.jsonl</code> instead.
+        </div>
+      </div>
+    </section>
+
+    <!-- File 4: errors.log -->
+    <section class="file-card">
+      <div class="file-header">
+        <div class="file-icon errors">E</div>
+        <div>
+          <div class="name">{scanRunId}.errors.log</div>
+          <div class="subtitle">Plain-text error output from the scanner</div>
+        </div>
+      </div>
+      <div class="file-body">
+        <div class="facts">
+          <div class="fact">
+            <div class="fact-label">Format</div>
+            <div class="fact-value">Text</div>
+          </div>
+          <div class="fact">
+            <div class="fact-label">Source</div>
+            <div class="fact-value">nuclei stderr</div>
+          </div>
+          <div class="fact">
+            <div class="fact-label">Expected size</div>
+            <div class="fact-value">Small / empty</div>
+          </div>
+          <div class="fact">
+            <div class="fact-label">Used by UI</div>
+            <div class="fact-value">No</div>
+          </div>
+        </div>
+
+        <h3>What's in it</h3>
+        <p>Everything Nuclei (and the wrapper shell script) wrote to stderr during the scan &mdash; warnings, fatal errors, rate-limit messages, template-parse issues, and the exit status.</p>
+
+        <h3>Example contents</h3>
+<pre>[FTL] Could not create runner: resource temporarily unavailable
+[!] nuclei exited with a non-zero status</pre>
+
+        <h3>When to use it</h3>
+        <ul>
+          <li><strong>Always check this first when a scan produces empty output</strong> or fewer findings than expected</li>
+          <li>Diagnosing crashes, missing templates, network issues, or permission errors</li>
+          <li>Confirming the scan ran cleanly &mdash; an empty errors.log is a good sign</li>
+        </ul>
+
+        <div class="callout info">
+          <strong>&#9432; Healthy scan indicator:</strong> If this file is empty or only contains warnings (not <code>[FTL]</code> or <code>[ERR]</code> lines), the scan completed successfully.
+        </div>
+      </div>
+    </section>
+
+    <!-- Comparison table -->
+    <section>
+      <h2 style="font-size: 22px; font-weight: 700; margin: 48px 0 12px;">Quick Comparison</h2>
+      <div class="comparison">
+        <table>
+          <thead>
+            <tr>
+              <th>File</th>
+              <th>Format</th>
+              <th>Granularity</th>
+              <th>Consumer</th>
+              <th>Safe to parse?</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="badge purple">raw</span><code>.raw.jsonl</code></td>
+              <td>JSONL (may have noise)</td>
+              <td>Per finding</td>
+              <td>Debugging / manual</td>
+              <td>No &mdash; may have non-JSON lines</td>
+            </tr>
+            <tr>
+              <td><span class="badge green">clean</span><code>.raw.clean.jsonl</code></td>
+              <td>JSONL (strict)</td>
+              <td>Per finding</td>
+              <td>Scanner UI + MongoDB</td>
+              <td>Yes</td>
+            </tr>
+            <tr>
+              <td><span class="badge blue">summary</span><code>.by_METHOD.jsonl</code></td>
+              <td>JSONL (strict)</td>
+              <td>Per category</td>
+              <td>WanAware platform</td>
+              <td>Yes</td>
+            </tr>
+            <tr>
+              <td><span class="badge red">errors</span><code>.errors.log</code></td>
+              <td>Plain text</td>
+              <td>N/A</td>
+              <td>Operator (human)</td>
+              <td>N/A</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- File lineage -->
+    <section>
+      <h2 style="font-size: 22px; font-weight: 700; margin: 48px 0 12px;">Relationship Between Files</h2>
+      <div class="file-card">
+        <div class="file-body">
+<pre>.raw.jsonl           <span class="c">← stdout from nuclei (everything)</span>
+    |
+    | grep '^{...}$'
+    v
+.raw.clean.jsonl     <span class="c">← same findings, but JSON-only lines</span>
+    |
+    | jq transform + group by category
+    v
+.by_METHOD.jsonl     <span class="c">← fixed set of category rows (WanAware schema)</span>
+
+.errors.log          <span class="c">← stderr from nuclei (separate stream, independent of above)</span></pre>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <footer>
+    <strong>WanAware Scanner</strong> &middot; Output File Reference
+  </footer>
+
+</body>
+</html>
